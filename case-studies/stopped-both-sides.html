@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" class="case-study-document">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="How Sam O’Brien-Olinger designed and developed Stopped: Both Sides, an independent learning resource about rights and Garda decision-making in Ireland.">
   <meta name="author" content="Sam O’Brien-Olinger">
-  <meta name="theme-color" content="#f7f9fc">
+  <meta name="theme-color" content="#f7f8f6">
   <title>Stopped: Both Sides case study | Sam Tim Solutions</title>
   <link rel="canonical" href="https://samobrienolinger.github.io/SamOBrienOlinger/case-studies/stopped-both-sides.html">
   <meta property="og:title" content="Stopped: Both Sides — a case study by Sam O’Brien-Olinger">
@@ -18,11 +18,12 @@
   <link rel="icon" href="../assets/images/underwater-favicon.png?v=20261113" type="image/png">
   <link rel="preload" href="../assets/fonts/together-sans/TogetherSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../styles.css">
-  <link rel="stylesheet" href="../case-studies.css">
+  <link rel="stylesheet" href="../pro-time.css?v=20261128-editorial">
+  <link rel="stylesheet" href="../case-studies.css?v=20261128-editorial">
   <script src="../font-readiness.js" defer></script>
-  <script src="../script.js" defer></script>
+  <script src="../script.js?v=20261128-editorial" defer></script>
 </head>
-<body class="case-study-page" id="top">
+<body class="case-study-page case-study-sbs" id="top">
   <a class="skip-link" href="#main">Skip to case study</a>
   <header class="site-header case-study-header" data-header>
     <div class="header-inner container">
@@ -43,18 +44,12 @@
 
   <main class="case-study-main container" id="main" tabindex="-1">
     <a class="text-link case-study-back" href="../index.html#work">Back to selected work</a>
-    <article aria-labelledby="case-study-title">
+    <article class="case-study-article" aria-labelledby="case-study-title">
       <header class="case-study-hero">
         <p class="case-study-kicker">Case study · Interactive learning</p>
         <h1 id="case-study-title">Stopped: Both Sides</h1>
         <p class="case-study-lede">One fictional encounter. Two perspectives. A way to explore the reasoning behind a decision.</p>
         <p>I created a browser-based resource about human and civil rights, responsibilities and Garda decision-making in the Republic of Ireland. People can respond as a member of the public or as a Garda, then compare both answers at the same moment.</p>
-        <dl class="case-study-meta">
-          <div><dt>My role</dt><dd>Project design, development and educational content</dd></div>
-          <div><dt>Audience</dt><dd>Individual learners and facilitated discussion groups</dd></div>
-          <div><dt>Built with</dt><dd>HTML, CSS and native JavaScript modules</dd></div>
-          <div><dt>Current scope</dt><dd>Independent educational prototype</dd></div>
-        </dl>
         <div class="case-study-actions">
           <a class="button primary" href="https://samobrienolinger.github.io/stopped-both-sides/">Explore the public perspective</a>
           <a class="button secondary" href="https://samobrienolinger.github.io/stopped-both-sides/garda/">Explore the Garda perspective</a>
@@ -67,61 +62,77 @@
         <figcaption>The live opening page, captured on 28 November 2026. Both entry points lead into the shared learning resource.</figcaption>
       </figure>
 
-      <nav class="case-study-toc" aria-label="Case study sections">
-        <a href="#problem">Problem</a><a href="#contribution">My contribution</a><a href="#decisions">Design decisions</a><a href="#implementation">Implementation</a><a href="#evidence">Evidence</a><a href="#next-steps">Next steps</a>
-      </nav>
+      <dl class="case-study-meta">
+        <div><dt>My role</dt><dd>Project design, development and educational content</dd></div>
+        <div><dt>Audience</dt><dd>Individual learners and facilitated discussion groups</dd></div>
+        <div><dt>Built with</dt><dd>HTML, CSS and native JavaScript modules</dd></div>
+        <div><dt>Current scope</dt><dd>Independent educational prototype</dd></div>
+      </dl>
 
-      <section class="case-study-section" id="problem" aria-labelledby="problem-title">
-        <h2 id="problem-title">The problem and audience</h2>
-        <p>A list of rights or powers does not necessarily explain how a difficult encounter unfolds. The design challenge was to make that information explorable: a person encounters a situation, chooses a response and can examine the explanation in context.</p>
-        <p>The resource supports individual exploration and discussion with educators or community groups. My background in sociology and policing research informs the questions it asks; the scenarios remain fictional learning material.</p>
-        <h3>Working within clear boundaries</h3>
-        <p>Comparing viewpoints must preserve the different powers and responsibilities of the public and the state. Feedback must not suggest that cooperation guarantees safety or that a person is responsible for someone else’s misconduct. The project provides general education, not individual legal advice or accredited Garda training.</p>
-      </section>
+      <div class="case-study-reading-layout">
+        <nav class="case-study-toc" aria-label="Case study sections">
+          <p class="case-study-toc-label">In this case study</p>
+          <a href="#problem">Problem</a><a href="#contribution">My contribution</a><a href="#decisions">Design decisions</a><a href="#implementation">Implementation</a><a href="#evidence">Evidence</a><a href="#next-steps">Next steps</a>
+        </nav>
 
-      <section class="case-study-section" id="contribution" aria-labelledby="contribution-title">
-        <h2 id="contribution-title">My contribution</h2>
-        <p>I brought the interaction design, fictional content and front-end implementation together in one independent project. The repository credits me as its creator and records the sources, educational rationale, architecture and review boundaries.</p>
-        <p>Legal, professional, academic and community publications inform the learning material. They are cited sources, not endorsements. The illustration credits identify OpenAI image generation; third-party materials retain their own acknowledgements and terms.</p>
-      </section>
+        <div class="case-study-body">
+          <section class="case-study-section" id="problem" aria-labelledby="problem-title">
+            <h2 id="problem-title">The problem and audience</h2>
+            <p>A list of rights or powers does not necessarily explain how a difficult encounter unfolds. The design challenge was to make that information explorable: a person encounters a situation, chooses a response and can examine the explanation in context.</p>
+            <p>The resource supports individual exploration and discussion with educators or community groups. My background in sociology and policing research informs the questions it asks; the scenarios remain fictional learning material.</p>
+            <h3>Working within clear boundaries</h3>
+            <p>Comparing viewpoints must preserve the different powers and responsibilities of the public and the state. Feedback must not suggest that cooperation guarantees safety or that a person is responsible for someone else’s misconduct. The project provides general education, not individual legal advice or accredited Garda training.</p>
+          </section>
 
-      <section class="case-study-section" id="decisions" aria-labelledby="decisions-title">
-        <h2 id="decisions-title">Key design decisions</h2>
-        <div class="case-study-grid">
-          <div><h3>Keep the situation shared</h3><p>Switching perspective returns to the same moment and retains both answers. The active role’s choice determines the next branch, making comparison part of the interaction.</p></div>
-          <div><h3>Make the reasoning available</h3><p>Choices connect to explanations, learning points and supporting references. A paired recap lets the learner revisit decisions rather than rely on a score alone.</p></div>
-          <div><h3>Support different reading needs</h3><p>Language options and controls for text size, contrast, spacing and motion sit alongside the learning experience. Arabic uses right-to-left presentation; coverage and exceptions are documented.</p></div>
-          <div><h3>Allow exploration without an account</h3><p>Browser storage supports saved learning and preferences when available. The documentation distinguishes local records, transfer links and hosting information.</p></div>
+          <section class="case-study-section" id="contribution" aria-labelledby="contribution-title">
+            <h2 id="contribution-title">My contribution</h2>
+            <p>I brought the interaction design, fictional content and front-end implementation together in one independent project. The repository credits me as its creator and records the sources, educational rationale, architecture and review boundaries.</p>
+            <p>Legal, professional, academic and community publications inform the learning material. They are cited sources, not endorsements. The illustration credits identify OpenAI image generation; third-party materials retain their own acknowledgements and terms.</p>
+          </section>
+
+          <section class="case-study-section" id="decisions" aria-labelledby="decisions-title">
+            <h2 id="decisions-title">Key design decisions</h2>
+            <div class="case-study-grid">
+              <div><h3>Keep the situation shared</h3><p>Switching perspective returns to the same moment and retains both answers. The active role’s choice determines the next branch, making comparison part of the interaction.</p></div>
+              <div><h3>Make the reasoning available</h3><p>Choices connect to explanations, learning points and supporting references. A paired recap lets the learner revisit decisions rather than rely on a score alone.</p></div>
+              <div><h3>Support different reading needs</h3><p>Language options and controls for text size, contrast, spacing and motion sit alongside the learning experience. Arabic uses right-to-left presentation; coverage and exceptions are documented.</p></div>
+              <div><h3>Allow exploration without an account</h3><p>Browser storage supports saved learning and preferences when available. The documentation distinguishes local records, transfer links and hosting information.</p></div>
+            </div>
+            <figure class="case-study-detail-image">
+              <img src="../assets/images/projects/gallery/both-sides-decision.webp" width="1348" height="926" alt="Earlier Stopped: Both Sides decision interface with a shared scene, response choices and a perspective switch." loading="lazy" decoding="async">
+              <figcaption>Repository design screenshot: the shared scene, response choices and perspective switch stay together. This records an earlier interface design.</figcaption>
+            </figure>
+          </section>
+
+          <section class="case-study-section" id="implementation" aria-labelledby="implementation-title">
+            <h2 id="implementation-title">Implementation</h2>
+            <p>The application uses HTML, CSS and native JavaScript modules, with no application build step or backend. The two entry points share the underlying experience, including situation content, branching behaviour and responsive presentation.</p>
+            <p>The browser-check definitions cover Chromium, Firefox and WebKit, narrow and wide layouts, language and reading preferences, perspective switching, reload and saved progress. These are inspectable engineering provisions; passing results belong to a particular tested revision.</p>
+          </section>
+
+          <section class="case-study-section case-study-evidence" id="evidence" aria-labelledby="evidence-title">
+            <h2 id="evidence-title">Evidence and project record</h2>
+            <p>Source documentation checked on <time datetime="2026-11-28">28 November 2026</time>, at revision <code>9e6ced2</code>. The links below preserve that reviewed version.</p>
+            <ul>
+              <li><a href="https://github.com/SamOBrienOlinger/stopped-both-sides/blob/9e6ced214a7fdb5e254b0814844a312d9d1105ac/README.md">Project overview, creator credit and educational boundaries</a></li>
+              <li><a href="https://github.com/SamOBrienOlinger/stopped-both-sides/blob/9e6ced214a7fdb5e254b0814844a312d9d1105ac/docs/PROJECT-HANDBOOK.md">Project handbook, interaction model and educational methodology</a></li>
+              <li><a href="https://github.com/SamOBrienOlinger/stopped-both-sides/blob/9e6ced214a7fdb5e254b0814844a312d9d1105ac/docs/BROWSER-COMPATIBILITY.md">Browser coverage, reproducible checks and remaining limits</a></li>
+              <li><a href="https://github.com/SamOBrienOlinger/stopped-both-sides/blob/9e6ced214a7fdb5e254b0814844a312d9d1105ac/docs/CONTENT-REVIEW.md">Dated content and source review record</a></li>
+            </ul>
+            <p>The source record supports the implementation described here. It does not establish improved learning, legal sign-off or independent accessibility certification. WCAG 2.2 AA is the project’s stated target.</p>
+          </section>
+
+          <section class="case-study-section" id="next-steps" aria-labelledby="next-steps-title">
+            <h2 id="next-steps-title">Current scope and next steps</h2>
+            <p>The prototype makes the design proposition available to explore: one encounter, retained answers and an opportunity to compare reasoning. The next stage is to evaluate that proposition with the people it is intended to serve.</p>
+            <ul>
+              <li>Arrange specialist legal and language review of the learning content.</li>
+              <li>Evaluate complete journeys with disabled users and relevant assistive technologies.</li>
+              <li>Study comprehension and reflection in individual and facilitated use, with outcomes reported separately from technical checks.</li>
+            </ul>
+          </section>
         </div>
-      </section>
-
-      <section class="case-study-section" id="implementation" aria-labelledby="implementation-title">
-        <h2 id="implementation-title">Implementation</h2>
-        <p>The application uses HTML, CSS and native JavaScript modules, with no application build step or backend. The two entry points share the underlying experience, including situation content, branching behaviour and responsive presentation.</p>
-        <p>The browser-check definitions cover Chromium, Firefox and WebKit, narrow and wide layouts, language and reading preferences, perspective switching, reload and saved progress. These are inspectable engineering provisions; passing results belong to a particular tested revision.</p>
-      </section>
-
-      <section class="case-study-section case-study-evidence" id="evidence" aria-labelledby="evidence-title">
-        <h2 id="evidence-title">Evidence and project record</h2>
-        <p>Source documentation checked on <time datetime="2026-11-28">28 November 2026</time>, at revision <code>9e6ced2</code>. The links below preserve that reviewed version.</p>
-        <ul>
-          <li><a href="https://github.com/SamOBrienOlinger/stopped-both-sides/blob/9e6ced214a7fdb5e254b0814844a312d9d1105ac/README.md">Project overview, creator credit and educational boundaries</a></li>
-          <li><a href="https://github.com/SamOBrienOlinger/stopped-both-sides/blob/9e6ced214a7fdb5e254b0814844a312d9d1105ac/docs/PROJECT-HANDBOOK.md">Project handbook, interaction model and educational methodology</a></li>
-          <li><a href="https://github.com/SamOBrienOlinger/stopped-both-sides/blob/9e6ced214a7fdb5e254b0814844a312d9d1105ac/docs/BROWSER-COMPATIBILITY.md">Browser coverage, reproducible checks and remaining limits</a></li>
-          <li><a href="https://github.com/SamOBrienOlinger/stopped-both-sides/blob/9e6ced214a7fdb5e254b0814844a312d9d1105ac/docs/CONTENT-REVIEW.md">Dated content and source review record</a></li>
-        </ul>
-        <p>The source record supports the implementation described here. It does not establish improved learning, legal sign-off or independent accessibility certification. WCAG 2.2 AA is the project’s stated target.</p>
-      </section>
-
-      <section class="case-study-section" id="next-steps" aria-labelledby="next-steps-title">
-        <h2 id="next-steps-title">Current scope and next steps</h2>
-        <p>The prototype makes the design proposition available to explore: one encounter, retained answers and an opportunity to compare reasoning. The next stage is to evaluate that proposition with the people it is intended to serve.</p>
-        <ul>
-          <li>Arrange specialist legal and language review of the learning content.</li>
-          <li>Evaluate complete journeys with disabled users and relevant assistive technologies.</li>
-          <li>Study comprehension and reflection in individual and facilitated use, with outcomes reported separately from technical checks.</li>
-        </ul>
-      </section>
+      </div>
     </article>
   </main>
 

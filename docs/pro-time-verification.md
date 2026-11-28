@@ -64,7 +64,7 @@ Earlier stderr also contained Playwright `frameSnapshotStreamer` timeouts. A dia
 
 The prepared revision pins `@playwright/test` exactly to **1.64.1** and regenerates the lockfile. Its installed browser manifest specifies **Chromium 156.0.8078.4 / build 1248**, **Firefox 157.0 / build 1555** and **WebKit 27.2 / build 2370**. This is a runner compatibility pin to the upstream last-good release, not a claim that Firefox's native defect is patched. It restores full `retain-on-failure` traces and removes temporary browser debug logging. Firefox retains one CI worker. Semantic ARIA relationships and all accessibility, geometry and keyboard assertions remain in place. Upgrade the exact pin after a stable Playwright release includes the fix, then verify the complete browser matrix.
 
-The axe journey also uses the actual accessible theme button while keeping all dark-state, menu, dialog and accessibility assertions. The existing system-preference test has moved into an all-project spec, with explicit unsaved light-to-dark changes before axe instrumentation. This preserves the four mobile cases and adds desktop Chromium, Firefox and WebKit coverage, bringing discovery to 343. **This revision awaits a fresh hosted result; no success is implied.** Check the [branch's Actions runs](https://github.com/SamOBrienOlinger/SamOBrienOlinger/actions/workflows/responsive.yml?query=branch%3Apro-time) and use the exact intended main SHA for a release decision.
+The axe journey also uses the actual accessible theme button while keeping all dark-state, menu, dialog and accessibility assertions. The existing system-preference test has moved into an all-project spec, with explicit unsaved light-to-dark changes before axe instrumentation. This preserves the four mobile cases and adds desktop Chromium, Firefox and WebKit coverage, bringing discovery to 343. **The compatibility revision subsequently passed:** [run 46185282821](https://github.com/SamOBrienOlinger/SamOBrienOlinger/actions/runs/46185282821) tested exact commit `b8afee2601e21f51dd120b78679fcd5bf48d0675`, with 227 browser cases passed, zero failed and 116 intentionally skipped, plus all seven Node interaction tests. This is the baseline before the editorial visual pass below. Check the [branch's Actions runs](https://github.com/SamOBrienOlinger/SamOBrienOlinger/actions/workflows/responsive.yml?query=branch%3Apro-time) and use the exact intended main SHA for a release decision.
 
 ## Manual browser review
 
@@ -73,6 +73,21 @@ The `pro-time` working tree was also reviewed in a desktop browser on 28 Novembe
 At **300% browser zoom**, approximately **454 CSS pixels** of viewport width, the reviewer checked the open/close menu, navigation focus and anchor clearance, selected-work navigation, the Stopped: Both Sides case study, dark theme and the certificate viewer using Enter and Escape. No document-wide horizontal overflow was observed. The browser was then restored to 100% zoom and the light theme.
 
 These observations describe this desktop browser review. They are not physical-phone testing, a screen-reader evaluation, a user study, a performance measurement or an accessibility-conformance claim.
+
+## Editorial visual pass — 28 November 2026
+
+The subsequent visual pass implements the supplied styling brief on the same branch:
+
+- A single-row desktop header with text navigation and an active-section rule; native mobile navigation remains available.
+- A larger three-line opening, a wider complete whale photograph, and neutral off-white/deep-navy/teal light and dark palettes.
+- A prominent Stopped: Both Sides feature, followed by two substantial supporting projects, with corrected responsive image sizes and quieter case-study/live/code links.
+- A publication collection with larger covers and an aligned collaborative-research index; a People section arranged as a narrative with evidence links and fine dividers.
+- Quiet native disclosures, short control feedback and optional same-origin image transitions between the selected-work preview and case study. Reduced motion removes nonessential movement, and native links remain the fallback.
+- Case studies with a substantial introductory image, a comfortable reading measure and a sticky contents column on wide screens.
+
+Manual browser review of the homepage covered the opening in light and dark themes, the flagship project composition, publication collection, disclosure operation and People layout. At 400% browser zoom (approximately 340 CSS pixels wide), the menu operated and no document-wide horizontal overflow was observed; project and whale images retained their complete proportions. Zoom was restored to 100%. These are desktop-browser reflow observations, not physical-device testing.
+
+The seven Node interaction tests and profile-layout checker passed locally. Header tests now assert the new single-row desktop geometry while retaining containment, overlap, minimum-target and enlarged-text checks. Additional browser checks cover the flagship composition, image proportions, narrow-screen reading order and content visibility while fonts are stalled. The exact result for this visual revision is recorded in [draft PR #22](https://github.com/SamOBrienOlinger/SamOBrienOlinger/pull/22) and its linked Actions run; the earlier baseline results do not certify later revisions.
 
 ## Reproducible browser coverage
 

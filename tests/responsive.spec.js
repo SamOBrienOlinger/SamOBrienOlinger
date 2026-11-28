@@ -205,96 +205,25 @@ test('layout reflows from a small phone to desktop', async ({ page }, testInfo) 
   }
 });
 
-test('the hero describes the work and the brand keeps its shared blue palette', async ({ page }, testInfo) => {
+test('the hero retains its identity and three readable colour steps in both themes', async ({ page }, testInfo) => {
   test.skip(!['Android Chrome 360', 'iOS WebKit 375', 'Desktop Firefox'].includes(testInfo.project.name),
     'Check the rendered colours once per browser engine.');
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });
   await page.goto('./');
   await expect(page.locator('.hero .lede')).toHaveText('I build digital learning and community resources, bringing software development together with research into people and society.');
   await expect(page.locator('.brand-name > span')).toHaveText(['Sam', 'Tim', 'Solutions']);
-  const luminance = colour => colour.match(/[\d.]+/g).slice(0, 3).map(Number)
-    .map(value => value / 255).map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4)
-    .reduce((sum, value, index) => sum + value * [.2126, .7152, .0722][index], 0);
+  await expect(page.locator('#hero-title > span')).toHaveText(['Curiosity', 'Creativity', 'Purpose']);
   for (const scheme of ['light', 'dark']) {
     await page.emulateMedia({ colorScheme: scheme });
     await expect(page.locator('html')).toHaveAttribute('data-theme', scheme);
-    const colours = await page.evaluate(() => ({
-      brand: Array.from(document.querySelectorAll('.brand-name > span')).map(word => getComputedStyle(word).color),
-      hero: Array.from(document.querySelectorAll('#hero-title > span')).map(word => getComputedStyle(word).color)
-    }));
-    expect(colours.brand, `${scheme}: Sam, Tim and Solutions must match the corresponding hero words`).toEqual(colours.hero);
-    expect(new Set(colours.hero).size, `${scheme}: keep three distinct gradient steps`).toBe(3);
-    const oldPurpose = scheme === 'light' ? 'rgb(68, 107, 139)' : 'rgb(146, 184, 214)';
-    expect(luminance(colours.hero[2]), `${scheme}: Purpose must be darker than its previous colour`).toBeLessThan(luminance(oldPurpose));
-  }
-});
-
-test('the wordmark stays horizontally centred and clear of controls at every header size', async ({ page }, testInfo) => {
-  test.skip(!['Android Chrome 360', 'iOS WebKit 375', 'Desktop Firefox'].includes(testInfo.project.name),
-    'Exercise the full header width and text-size matrix once per browser engine.');
-  test.setTimeout(45000);
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('./');
-  await page.evaluate(async () => { await (window.portfolioFontReady || document.fonts.ready); });
-  const menu = page.locator('.menu-toggle');
-  const nav = page.locator('#site-nav');
-  const theme = nav.locator('.theme-toggle');
-  const checkCentre = async phase => {
-    const metrics = await page.locator('.brand-name').evaluate(name => {
-      const box = name.getBoundingClientRect();
-      const menu = document.querySelector('.menu-toggle');
-      const menuBox = menu.getBoundingClientRect();
-      const walker = document.createTreeWalker(name, NodeFilter.SHOW_TEXT);
-      const textBoxes = [];
-      while (walker.nextNode()) {
-        if (!walker.currentNode.textContent.trim()) continue;
-        const range = document.createRange();
-        range.selectNodeContents(walker.currentNode);
-        textBoxes.push(...range.getClientRects());
-      }
-      const textLeft = Math.min(...textBoxes.map(rect => rect.left));
-      const textRight = Math.max(...textBoxes.map(rect => rect.right));
-      const centre = document.documentElement.clientWidth / 2;
-      return {
-        boxError: Math.abs((box.left + box.right) / 2 - centre),
-        textError: Math.abs((textLeft + textRight) / 2 - centre),
-        fits: textLeft >= box.left - 1 && textRight <= box.right + 1
-          && name.scrollWidth <= name.clientWidth + 1,
-        menuClear: !menu.getClientRects().length || textRight <= menuBox.left
-      };
-    });
-    expect(metrics.boxError, `${phase}: wordmark container is off-centre`).toBeLessThanOrEqual(1);
-    expect(metrics.textError, `${phase}: visible wordmark text is off-centre`).toBeLessThanOrEqual(1);
-    expect(metrics.fits, `${phase}: wordmark text is clipped`).toBe(true);
-    expect(metrics.menuClear, `${phase}: wordmark overlaps the menu button`).toBe(true);
-    await expectNoOverflow(page);
-  };
-  for (const width of [320, 375, 768, 1024, 1440]) {
-    await page.setViewportSize({ width, height: 1000 });
-    for (const size of ['100%', '200%']) {
-      await page.evaluate(value => { document.documentElement.style.fontSize = value; }, size);
-      const phase = `${width}px / ${size} text`;
-      await checkCentre(phase);
-      if (width < 1024) {
-        await expect(menu).toBeVisible();
-        await expect(theme).toBeHidden();
-        await menu.click();
-        await expect(theme).toBeVisible();
-        await checkCentre(`${phase}, menu open`);
-        await menu.click();
-        await expect(theme).toBeHidden();
-      } else {
-        await expect(menu).toBeHidden();
-        await expect(nav).toBeVisible();
-        await expect(theme).toBeVisible();
-        const position = await nav.evaluate(element => {
-          const box = element.getBoundingClientRect();
-          const brand = document.querySelector('.brand-name').getBoundingClientRect();
-          return { belowBrand: box.top >= brand.bottom, centreError: Math.abs((box.left + box.right) / 2 - document.documentElement.clientWidth / 2) };
-        });
-        expect(position.belowBrand, `${phase}: desktop navigation must sit below the wordmark`).toBe(true);
-        expect(position.centreError, `${phase}: desktop navigation is off-centre`).toBeLessThanOrEqual(1);
-      }
-    }
+    const words = await page.locator('#hero-title > span').evaluateAll(elements => elements.map(word => ({
+      colour: getComputedStyle(word).color,
+      opacity: Number(getComputedStyle(word).opacity),
+      visible: getComputedStyle(word).visibility === 'visible' && word.getBoundingClientRect().height > 0
+    })));
+    expect(new Set(words.map(word => word.colour)).size, `${scheme}: keep three distinct colour steps`).toBe(3);
+    expect(words.every(word => word.opacity === 1 && word.visible), `${scheme}: all three words must remain readable`).toBe(true);
+    // The complete light/dark axe journeys check contrast against the actual
+    // backgrounds, without freezing this design to a previous RGB palette.
   }
 });

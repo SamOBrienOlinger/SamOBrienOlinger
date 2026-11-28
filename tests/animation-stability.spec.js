@@ -96,6 +96,18 @@ test('stalled fonts cannot hide the diagram or shift it when they eventually arr
   });
   try {
     await page.goto('./', { waitUntil: 'domcontentloaded' });
+    const essentialContent = await page.locator('.hero-name, .hero-role, #hero-title > span, .hero .lede, .hero .actions a, .featured-project h3, .featured-project .case-study-link, .credential-list, #contact-email')
+      .evaluateAll(elements => elements.map(element => {
+        let readable = element.getBoundingClientRect().width > 0 && element.getBoundingClientRect().height > 0;
+        for (let ancestor = element; ancestor; ancestor = ancestor.parentElement) {
+          const style = getComputedStyle(ancestor);
+          readable &&= style.display !== 'none' && style.visibility === 'visible' && Number(style.opacity) === 1;
+        }
+        return { text: element.textContent.trim(), readable };
+      }));
+    expect(essentialContent.length).toBeGreaterThan(10);
+    expect(essentialContent.filter(element => !element.readable),
+      'Identity, project choices and contact details must be readable before fonts or entrance effects finish').toEqual([]);
     const figure = page.locator('[data-credentials-venn]');
     await figure.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
     await expect.poll(() => figure.evaluate(element =>

@@ -27,3 +27,100 @@ test('short desktop navigation keeps the selected section active after scrolling
     await expect(nav.locator('[aria-current="location"]')).toHaveCount(1);
   }
 });
+
+test('the wordmark and navigation stay clear, contained and usable as the header reflows', async ({ page }, testInfo) => {
+  test.skip(!['Android Chrome 360', 'iOS WebKit 375', 'Desktop Firefox'].includes(testInfo.project.name),
+    'Exercise the header width and text-size matrix once per browser engine.');
+  test.setTimeout(45000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./');
+  await page.evaluate(async () => { await (window.portfolioFontReady || document.fonts.ready); });
+  const menu = page.locator('.menu-toggle');
+  const nav = page.locator('#site-nav');
+  const theme = nav.locator('.theme-toggle');
+  const checkHeader = async (phase, mobile) => {
+    const metrics = await page.locator('.site-header').evaluate(header => {
+      const name = header.querySelector('.brand-name');
+      const box = name.getBoundingClientRect();
+      const walker = document.createTreeWalker(name, NodeFilter.SHOW_TEXT);
+      const textBoxes = [];
+      while (walker.nextNode()) {
+        if (!walker.currentNode.textContent.trim()) continue;
+        const range = document.createRange();
+        range.selectNodeContents(walker.currentNode);
+        textBoxes.push(...range.getClientRects());
+      }
+      const textLeft = Math.min(...textBoxes.map(rect => rect.left));
+      const textRight = Math.max(...textBoxes.map(rect => rect.right));
+      const viewportWidth = document.documentElement.clientWidth;
+      const visibleControls = Array.from(header.querySelectorAll('.brand, .menu-toggle, #site-nav a, .theme-toggle'))
+        .filter(element => element.getClientRects().length && getComputedStyle(element).visibility === 'visible');
+      const controls = visibleControls.map(element => {
+        const rect = element.getBoundingClientRect();
+        return { label: element.getAttribute('aria-label') || element.textContent.trim(),
+          left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom,
+          width: rect.width, height: rect.height,
+          fits: rect.left >= -1 && rect.right <= viewportWidth + 1
+            && element.scrollWidth <= element.clientWidth + 1 };
+      });
+      const overlaps = [];
+      for (let first = 0; first < controls.length; first++) {
+        for (let second = first + 1; second < controls.length; second++) {
+          const a = controls[first], b = controls[second];
+          if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1
+            && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1) {
+            overlaps.push([a.label, b.label]);
+          }
+        }
+      }
+      return {
+        brandFits: textLeft >= box.left - 1 && textRight <= box.right + 1
+          && box.left >= -1 && box.right <= viewportWidth + 1
+          && name.scrollWidth <= name.clientWidth + 1,
+        controls, overlaps,
+        overflow: document.documentElement.scrollWidth > viewportWidth + 1
+      };
+    });
+    expect(metrics.brandFits, `${phase}: wordmark text must fit its link and the viewport`).toBe(true);
+    expect(metrics.overlaps, `${phase}: header controls must not overlap`).toEqual([]);
+    expect(metrics.overflow, `${phase}: the header must not cause document overflow`).toBe(false);
+    for (const control of metrics.controls) {
+      expect(control.fits, `${phase}: clipped header control ${control.label}`).toBe(true);
+      expect(control.height, `${phase}: ${control.label} height`).toBeGreaterThanOrEqual(44);
+      expect(control.width, `${phase}: ${control.label} width`).toBeGreaterThanOrEqual(mobile ? 44 : 24);
+    }
+  };
+  for (const width of [320, 375, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 1000 });
+    for (const size of ['100%', '200%']) {
+      await page.evaluate(value => { document.documentElement.style.fontSize = value; }, size);
+      const phase = `${width}px / ${size} text`;
+      await checkHeader(phase, width < 1024);
+      if (width < 1024) {
+        await expect(menu).toBeVisible();
+        await expect(theme).toBeHidden();
+        await menu.click();
+        await expect(theme).toBeVisible();
+        await checkHeader(`${phase}, menu open`, true);
+        await page.keyboard.press('Escape');
+        await expect(menu).toBeFocused();
+        await expect(theme).toBeHidden();
+      } else {
+        await expect(menu).toBeHidden();
+        await expect(nav).toBeVisible();
+        await expect(theme).toBeVisible();
+        if (size === '100%') {
+          const sameRow = await nav.evaluate(element => {
+            const box = element.getBoundingClientRect();
+            const brand = document.querySelector('.brand').getBoundingClientRect();
+            return box.left >= brand.right
+              && Math.min(box.bottom, brand.bottom) > Math.max(box.top, brand.top);
+          });
+          expect(sameRow, `${phase}: desktop navigation belongs alongside the wordmark`).toBe(true);
+        }
+        // Enlarged text may wrap; the shared checks still require every link
+        // and control to remain readable, contained and free of overlap.
+      }
+    }
+  }
+});

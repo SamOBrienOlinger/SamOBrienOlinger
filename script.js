@@ -98,7 +98,7 @@
   function applyTheme(theme) {
     root.dataset.theme = theme;
     themeButton?.setAttribute('aria-label', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#111e2d' : '#f7f9fc');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#101f29' : '#f7f8f6');
   }
   applyTheme(hasThemePreference() ? savedTheme : systemTheme.matches ? 'dark' : 'light');
   if (themeButton) {
