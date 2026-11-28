@@ -36,7 +36,7 @@ I build learning resources, community websites and applications that make comple
 <a name="explore-my-work"></a>
 <h2><picture><source media="(max-width: 680px)" srcset="assets/profile/ux/work-mobile.svg"><img src="assets/profile/ux/work.svg" width="100%" alt="Explore my work"></picture></h2>
 
-This GitHub profile keeps a nine-project collection of community resources, full-stack applications and playful learning. Open a project to try it, or view the code to see how it is built. The portfolio website leads with three selected case studies and includes a separate seven-project catalogue.
+This GitHub profile keeps a nine-project collection of community resources, full-stack applications and playful learning. Open a project to try it, or view the code to see how it is built. The website source in this repository leads with three selected case studies and includes a separate seven-project catalogue.
 
 ### Saggart & Citywest Together
 
