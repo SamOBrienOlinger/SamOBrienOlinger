@@ -45,10 +45,13 @@ jobs:
         include:
           - browser: chromium
             projects: '*Chrome*'
+            workers: 2
           - browser: firefox
             projects: '*Firefox*'
+            workers: 1
           - browser: webkit
             projects: '*WebKit*'
+            workers: 2
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -57,7 +60,7 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npx playwright install --with-deps ${{ matrix.browser }}
-      - run: npx playwright test --project='${{ matrix.projects }}'
+      - run: npx playwright test --project='${{ matrix.projects }}' --workers=${{ matrix.workers }}
         env:
           DEBUG: ${{ matrix.browser == 'firefox' && 'pw:browser' || '' }}
       - name: Keep reports and failure evidence
