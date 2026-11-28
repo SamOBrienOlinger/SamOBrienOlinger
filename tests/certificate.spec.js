@@ -135,8 +135,9 @@ test('the modal contains keyboard focus and only a backdrop click dismisses the 
   const dialog = page.getByRole('dialog', { name: 'PhD in Sociology', exact: true });
   await opener.press('Enter');
   await expect(dialog).toBeVisible();
-  const focusableCount = await dialog.locator('button, a[href], input, select, textarea, [tabindex]').evaluateAll(elements =>
-    elements.filter(element => element.tabIndex >= 0 && element.getClientRects().length).length);
+  const focusableCount = await dialog.locator(
+    ':is(button, a[href], input, select, textarea, [tabindex]):visible:not([disabled]):not([tabindex^="-"])'
+  ).count();
   expect(focusableCount).toBeGreaterThan(0);
   for (const key of ['Tab', 'Shift+Tab']) {
     for (let step = 0; step < focusableCount + 2; step++) {

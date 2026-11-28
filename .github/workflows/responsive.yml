@@ -58,6 +58,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npx playwright test --project='${{ matrix.projects }}'
+        env:
+          DEBUG: ${{ matrix.browser == 'firefox' && 'pw:browser' || '' }}
       - name: Keep reports and failure evidence
         if: always()
         uses: actions/upload-artifact@v4
