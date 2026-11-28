@@ -196,7 +196,7 @@ html[data-theme="dark"] {
   .contribution-grid article:first-child { padding-top: 0; border-top: 0; }
   .contribution-grid h3 { font-size: 1.25rem; }
   .portfolio-page #people-panel { grid-column: 2; margin-top: .5rem; }
-  .background-layout { grid-template-columns: minmax(0, 1fr) minmax(26rem, 1fr); gap: 5rem; }
+  .background-layout { grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: 5rem; }
   .portfolio-page .research-overview .publication-copy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .45rem 3rem; }
   .portfolio-page .research-overview .publication-meta { grid-column: 1; margin-bottom: 0; }
   .portfolio-page .research-overview .publication-copy strong { grid-column: 1; }
