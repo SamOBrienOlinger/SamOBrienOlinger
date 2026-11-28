@@ -21,7 +21,37 @@ The normal Playwright browser download returned HTTP 403 from its CDN in this wo
 
 The managed preview was available to the browser review surface, but `exec_command`'s browser process could not reach either `http://127.0.0.1:4173/` or the reported relay at `http://127.0.0.1:3000/`. The test process returned `ERR_CONNECTION_REFUSED` before reaching an application assertion. The focused seven-case desktop quality run stopped after three navigation failures, leaving four unrun. These are environment failures, not evidence that the application passed or failed its intended checks. No second preview server was started.
 
-Hosted browser results must be added using the exact pushed commit and its Actions run. The available local evidence does **not** establish WCAG conformance, measured performance, or passing Chromium, Firefox and WebKit results.
+The available local evidence does **not** establish WCAG conformance, measured performance, or passing Chromium, Firefox and WebKit results. The first hosted run and the subsequent fixes are recorded below; consult the [branch's Actions runs](https://github.com/SamOBrienOlinger/SamOBrienOlinger/actions/workflows/responsive.yml?query=branch%3Apro-time) for the status of later revisions.
+
+## First hosted run and follow-up
+
+The first complete hosted run was [Responsive device checks, run 46182506635](https://github.com/SamOBrienOlinger/SamOBrienOlinger/actions/runs/46182506635), against commit [`e4bfa61ab21fcda7c66b3e6a57741212d119e84b`](https://github.com/SamOBrienOlinger/SamOBrienOlinger/commit/e4bfa61ab21fcda7c66b3e6a57741212d119e84b). All three jobs installed the pinned browser versions successfully. The separate interaction-logic job passed all seven Node tests.
+
+| Browser job | Passed | Failed | Intentionally skipped |
+| --- | ---: | ---: | ---: |
+| Chromium, two mobile profiles and desktop | 78 | 15 | 57 |
+| Firefox, desktop and representative layout checks | 32 | 7 | 1 |
+| WebKit, two mobile profiles and desktop | 77 | 15 | 58 |
+| **Total browser cases** | **187** | **37** | **116** |
+
+The skipped entries avoid repeating representative-engine width, text-size and certificate matrices in every viewport profile; the native CDP touch-gesture check runs only in its Chromium mobile profile. The run failed overall. Its passing cases do not make the full revision release-ready.
+
+The failures led to the following changes prepared for a fresh hosted run:
+
+- **Application fixes:** All same-page section links now move keyboard focus to their destination, including the hero CTA. The expanded People panel's LinkedIn link was white on a pale teal background in dark mode, producing an axe contrast result of **1.59:1**; it now uses the panel's readable text styling. The visible email link now has a 44-pixel minimum target height and explicit width containment.
+- **Updated test assumptions:** Catalogue assertions use its descriptive accessible name and distinguish live and source links. The stalled-font test keeps requests blocked until the actual fallback settles, then retains its no-shift assertion. Contact geometry checks retain the size and containment requirements and now report the failing dimensions directly.
+- **Firefox test compatibility:** The missing-clipboard test explicitly supplies a null clipboard object because Firefox constructs a usable object by default. No-JavaScript layout tests poll synchronous font status instead of waiting on an in-page promise that did not settle with scripting disabled. Their geometric and visibility assertions remain.
+- **Unresolved execution event:** One Firefox certificate focus-containment test reported `Page crashed`. Other certificate checks passed. That test and its assertions remain unchanged so a subsequent run can establish whether the crash recurs.
+
+**These follow-up fixes are awaiting a fresh hosted result at the time of this record.** No later result is implied. A release decision must use the exact intended main SHA and that revision's completed checks.
+
+## Manual browser review
+
+The `pro-time` working tree was also reviewed in a desktop browser on 28 November 2026. The reviewer confirmed the homepage, selected-project navigation, local case-study navigation and Copy email success. Section navigation kept the supplementary catalogue collapsed. The supporting Venn diagram rendered at approximately 512 pixels wide with all four label boxes contained.
+
+At **300% browser zoom**, approximately **454 CSS pixels** of viewport width, the reviewer checked the open/close menu, navigation focus and anchor clearance, selected-work navigation, the Stopped: Both Sides case study, dark theme and the certificate viewer using Enter and Escape. No document-wide horizontal overflow was observed. The browser was then restored to 100% zoom and the light theme.
+
+These observations describe this desktop browser review. They are not physical-phone testing, a screen-reader evaluation, a user study, a performance measurement or an accessibility-conformance claim.
 
 ## Reproducible browser coverage
 

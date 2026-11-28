@@ -33,7 +33,13 @@ async function expectClearCards(page, phase) {
 
 async function checkStaticMatrix(page) {
   await page.goto('./#about');
-  await page.evaluate(async () => { await (window.portfolioFontReady || document.fonts.ready); });
+  if (await page.evaluate(() => Boolean(window.portfolioFontReady))) {
+    await page.evaluate(() => window.portfolioFontReady);
+  } else {
+    // Keep no-script geometry checks independent of an in-page promise that
+    // Firefox cannot settle while scripting is disabled.
+    await expect.poll(() => page.evaluate(() => document.fonts.status)).toBe('loaded');
+  }
   await expect(page.locator('#software-title, #research-title, #people-title')).toHaveText(['Software', 'Research', 'People']);
   for (const width of [320, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });

@@ -75,12 +75,17 @@ test('focus cards and contact actions are readable at normal and enlarged text s
       return rect.width >= 44 && rect.height >= 44 && element.scrollWidth <= element.clientWidth + 1 && element.scrollHeight <= element.clientHeight + 1;
     }));
     expect(labelsFit).toBe(true);
-    const contactActionsFit = await page.locator('.contact-actions a').evaluateAll(elements => elements.every(element => {
+    const contactActions = await page.locator('.contact-actions a, .contact-actions button:not([hidden])').evaluateAll(elements => elements.map(element => {
       const rect = element.getBoundingClientRect();
-      return rect.width >= 44 && rect.height >= 44 && element.scrollWidth <= element.clientWidth + 1
-        && rect.left >= 0 && rect.right <= document.documentElement.clientWidth + 1;
+      return { label: element.textContent.trim(), width: rect.width, height: rect.height,
+        fits: element.scrollWidth <= element.clientWidth + 1
+          && rect.left >= 0 && rect.right <= document.documentElement.clientWidth + 1 };
     }));
-    expect(contactActionsFit).toBe(true);
+    for (const action of contactActions) {
+      expect(action.width, `${size}: ${JSON.stringify(action)}`).toBeGreaterThanOrEqual(44);
+      expect(action.height, `${size}: ${JSON.stringify(action)}`).toBeGreaterThanOrEqual(44);
+      expect(action.fits, `${size}: ${JSON.stringify(action)}`).toBe(true);
+    }
     await expectNoOverflow(page);
   }
 });
@@ -101,8 +106,9 @@ test('every project keeps one main image and a live link without mobile overflow
     const response = await page.request.get(await mainImage.getAttribute('src'));
     expect(response.ok(), `${project}: main image`).toBe(true);
     expect(response.headers()['content-type']).toMatch(/^image\//);
-    const liveLink = card.locator('.project-links a');
+    const liveLink = card.locator('.project-links a.text-link');
     await expect(liveLink).toHaveCount(1);
+    await expect(card.locator('.project-links a.source-link')).toHaveAttribute('href', /^https:\/\/github\.com\//);
     await expect(liveLink).toHaveAttribute('href', /^https:\/\//);
     const box = await liveLink.boundingBox();
     expect(box.width).toBeGreaterThanOrEqual(44);
@@ -112,7 +118,7 @@ test('every project keeps one main image and a live link without mobile overflow
     await expectNoOverflow(page);
     if (index < projects.length - 1) await page.getByRole('button', { name: 'Next project', exact: true }).click();
   }
-  await expect(page.locator('[data-project="allyindex"] .project-links a')).toHaveAttribute('href', 'https://declan444.github.io/24-7-hackathon-team9/index.html');
+  await expect(page.locator('[data-project="allyindex"] .project-links a.text-link')).toHaveAttribute('href', 'https://declan444.github.io/24-7-hackathon-team9/index.html');
   await expect(page.locator('.featured-project a[href*="github.com/"]')).toHaveCount(3);
 });
 
@@ -145,7 +151,8 @@ test('navigation remains available without JavaScript', async ({ browser }) => {
   await page.locator('#software-panel > summary').click();
   await expect(page.locator('#work-track')).toBeVisible();
   await expect(page.locator('#software-panel [data-project]')).toHaveCount(7);
-  await expect(page.locator('[data-project="sct"] .project-links a')).toBeVisible();
+  await expect(page.locator('[data-project="sct"] .project-links a.text-link')).toBeVisible();
+  await expect(page.locator('[data-project="sct"] .project-links a.source-link')).toBeVisible();
   await expect(page.locator('.publication-cover')).toHaveCount(7);
   await expect(page.locator('#research-publications')).toBeHidden();
   await page.locator('#research-panel > summary').click();

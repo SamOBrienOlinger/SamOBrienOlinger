@@ -86,6 +86,9 @@ test('Copy falls back to the browser when a clipboard write is unavailable', asy
       new ClipboardEvent('copy', { bubbles: true, cancelable: true }),
       new ClipboardEvent('copy', { bubbles: true, cancelable: true, clipboardData: new DataTransfer() })
     ];
+    // Firefox supplies a usable DataTransfer when the constructor omits it.
+    // Explicitly model the missing API rather than relying on that default.
+    Object.defineProperty(events[0], 'clipboardData', { value: null });
     events[1].clipboardData.setData = () => { throw new Error('Clipboard write unavailable'); };
     return events.map(event => {
       document.body.dispatchEvent(event);

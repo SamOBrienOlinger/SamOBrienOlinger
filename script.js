@@ -83,7 +83,7 @@
     link.addEventListener('click', event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button > 0) return;
       revealFocusPanel(link.hash);
-      if (link.closest('[data-credentials-venn]')) moveFocusToSection(link.hash);
+      moveFocusToSection(link.hash);
     });
   });
   window.addEventListener('hashchange', () => revealFocusPanel(window.location.hash));

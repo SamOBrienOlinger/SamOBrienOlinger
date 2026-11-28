@@ -30,7 +30,9 @@ async function expectReadableLabels(page, { minimumFontSize = 14, allowDiagramSc
   await expect(figure.locator('.credential-statement')).toHaveText(statements);
   await expect(figure.locator('.credential-statement .credential-accent')).toHaveText(emphasis);
   await expect(figure.locator('.credential-key, .credential-marker')).toHaveCount(0);
-  await page.evaluate(async () => { await document.fonts.ready; });
+  // Poll outside the page: Firefox does not settle this promise through
+  // evaluate() when the context deliberately disables JavaScript.
+  await expect.poll(() => page.evaluate(() => document.fonts.status)).toBe('loaded');
 
   // Measure the actual wrapped lines against the circles. A whole label rectangle
   // includes empty corners, while a numbered key below the SVG would hide a
