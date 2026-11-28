@@ -50,7 +50,34 @@ test('the certificate fits small and desktop screens, restores focus, and keeps 
     for (const textSize of ['100%', '200%']) {
       await page.evaluate(size => { document.documentElement.style.fontSize = size; }, textSize);
       await opener.scrollIntoViewIfNeeded();
-      const before = await opener.evaluate(element => ({ top: element.getBoundingClientRect().top, scrollY }));
+      // After resizing a mobile context to desktop, actionability can scroll
+      // again before the click lands. Settle that pre-activation movement first;
+      // the baseline must still precede the real click/Enter and modal opening.
+      if (textSize === '100%') await opener.click({ trial: true });
+      else await opener.focus();
+      const before = await opener.evaluate(element => new Promise((resolve, reject) => {
+        const samples = [];
+        let frameId;
+        const timeout = setTimeout(() => {
+          cancelAnimationFrame(frameId);
+          reject(new Error(`Certificate opener did not settle before activation: ${JSON.stringify(samples)}`));
+        }, 3000);
+        const sample = () => {
+          const rect = element.getBoundingClientRect();
+          const current = { left: rect.left, top: rect.top, width: rect.width, height: rect.height,
+            scrollX, scrollY, visualLeft: visualViewport?.offsetLeft || 0, visualTop: visualViewport?.offsetTop || 0 };
+          samples.push(current);
+          if (samples.length > 3) samples.shift();
+          if (samples.length === 3 && Object.keys(current).every(key =>
+            Math.max(...samples.map(value => value[key])) - Math.min(...samples.map(value => value[key])) <= .1)) {
+            clearTimeout(timeout);
+            resolve(current);
+          } else {
+            frameId = requestAnimationFrame(sample);
+          }
+        };
+        frameId = requestAnimationFrame(sample);
+      }));
       const url = page.url();
       if (textSize === '100%') await opener.click();
       else await opener.press('Enter');

@@ -31,7 +31,25 @@ test('reduced motion keeps the hero readable and the carousel remains manual', a
   await expect(page.locator('[data-carousel]')).toHaveAttribute('data-rotation', 'paused');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await expect(page.locator('#hero-title')).toHaveClass(/is-revealing/);
-  await expect(words.first()).toHaveCSS('animation-timing-function', 'ease-out');
+  const motion = await words.evaluateAll(elements => elements.map(element => {
+    const style = getComputedStyle(element);
+    const milliseconds = value => parseFloat(value) * (value.trim().endsWith('ms') ? 1 : 1000);
+    return { opacity: Number(style.opacity), animation: style.animationName,
+      duration: milliseconds(style.animationDuration), delay: milliseconds(style.animationDelay),
+      iterations: style.animationIterationCount };
+  }));
+  for (const word of motion) {
+    expect(word.opacity, 'Entrance motion must not hide the headline').toBe(1);
+    expect(word.animation).not.toBe('none');
+    expect(word.duration).toBeGreaterThan(0);
+    expect(word.duration + word.delay, 'A headline entrance should finish promptly').toBeLessThanOrEqual(500);
+    expect(word.iterations, 'The headline must not keep animating').toBe('1');
+  }
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(page.locator('#hero-title')).not.toHaveClass(/is-revealing/);
+  for (const word of await words.all()) {
+    await expect(word).toHaveCSS('animation-name', 'none');
+    await expect(word).toHaveCSS('transform', 'none');
+    await expect(word).toHaveCSS('opacity', '1');
+  }
 });

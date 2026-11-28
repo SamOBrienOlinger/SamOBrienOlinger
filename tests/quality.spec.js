@@ -79,10 +79,22 @@ test('the flagship project leads a readable, uncropped project layout at narrow 
           return { box, image: rect(image), naturalRatio: image.naturalWidth / image.naturalHeight,
             copy: rect(article.querySelector('.featured-project-copy')),
             title: article.querySelector('h3').textContent.trim(), link: rect(link),
-            contentFits: Array.from(article.querySelectorAll('h3, p, dl, a')).every(element => {
+            clippedContent: Array.from(article.querySelectorAll('h3, p, dl, a')).flatMap(element => {
               const item = rect(element);
-              return item.left >= box.left - 1 && item.right <= box.right + 1
-                && element.scrollWidth <= element.clientWidth + 1;
+              const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+              const textBoxes = [];
+              while (walker.nextNode()) {
+                if (!walker.currentNode.textContent.trim()) continue;
+                const range = document.createRange();
+                range.selectNodeContents(walker.currentNode);
+                textBoxes.push(...Array.from(range.getClientRects(), fragment => ({ left: fragment.left, right: fragment.right })));
+              }
+              // Inline anchors have no client box in Firefox. Measure actual
+              // text fragments so wrapped links get the same containment check.
+              const outside = textBoxes.filter(fragment => fragment.left < item.left - 1 || fragment.right > item.right + 1
+                || fragment.left < box.left - 1 || fragment.right > box.right + 1);
+              return item.left >= box.left - 1 && item.right <= box.right + 1 && !outside.length ? []
+                : [{ tag: element.tagName, text: element.textContent.trim(), box: item, outside }];
             }) };
         });
       });
@@ -112,7 +124,7 @@ test('the flagship project leads a readable, uncropped project layout at narrow 
       for (const project of layout) {
         expect(project.box.left, `${phase}: ${project.title} left edge`).toBeGreaterThanOrEqual(-1);
         expect(project.box.right, `${phase}: ${project.title} right edge`).toBeLessThanOrEqual(width + 1);
-        expect(project.contentFits, `${phase}: ${project.title} text and links must stay inside their project`).toBe(true);
+        expect(project.clippedContent, `${phase}: ${project.title} text and links must stay inside their project`).toEqual([]);
         expect(project.link.height, `${phase}: ${project.title} case-study target`).toBeGreaterThanOrEqual(44);
         expect(Math.abs(project.image.width / project.image.height - project.naturalRatio),
           `${phase}: ${project.title} screenshot must preserve its proportions`).toBeLessThan(.02);
