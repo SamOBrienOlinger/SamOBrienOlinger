@@ -108,10 +108,17 @@ test('the homepage and its expanded controls pass automated accessibility checks
   for (const id of ['software-panel', 'research-panel', 'people-panel']) {
     await page.locator(`#${id} > summary`).click();
   }
-  await page.emulateMedia({ colorScheme: 'dark' });
+  // Use the visitor's theme control for this audited UI journey. Live system
+  // preference changes have independent coverage in theme-preferences.spec.js.
+  const menu = page.locator('.menu-toggle');
+  if (await menu.isVisible()) await menu.click();
+  await page.getByRole('button', { name: 'Switch to dark theme', exact: true }).click();
+  if (await menu.isVisible()) {
+    await page.keyboard.press('Escape');
+    await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  }
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expectAxeClear(page, 'Dark homepage with all panels expanded');
-  const menu = page.locator('.menu-toggle');
   if (await menu.isVisible()) {
     await menu.click();
     await expectAxeClear(page, 'Open mobile navigation');

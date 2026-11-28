@@ -12,7 +12,7 @@ This record covers the portfolio changes prepared on `pro-time` on 28 November 2
 | Workflow syntax | Both workflow YAML files parsed; the manual release workflow's embedded JavaScript parsed as an async function. No release API calls were executed. |
 | Python syntax | The preview server and profile checker parsed successfully. |
 | Lockfile | The exact development dependency entries in `package-lock.json` match `package.json`. |
-| Browser discovery | `TEST_BASE_URL=http://127.0.0.1:4173 npx playwright test --list` discovered **340 cases** across the configured projects. Discovery is not a passing browser run; some matrix entries are intentionally skipped when coverage is handled by one representative project per engine. |
+| Browser discovery | After the separate desktop theme-preference coverage was added, `TEST_BASE_URL=http://127.0.0.1:4173 npx playwright test --list` discovered **343 cases** across the configured projects. Discovery is not a passing browser run; some matrix entries are intentionally skipped when coverage is handled by one representative project per engine. |
 | Whitespace | `git diff --check` passed after the test edits. |
 
 ## Local browser-run limitation
@@ -41,9 +41,30 @@ The failures led to the following changes prepared for a fresh hosted run:
 - **Application fixes:** All same-page section links now move keyboard focus to their destination, including the hero CTA. The expanded People panel's LinkedIn link was white on a pale teal background in dark mode, producing an axe contrast result of **1.59:1**; it now uses the panel's readable text styling. The visible email link now has a 44-pixel minimum target height and explicit width containment.
 - **Updated test assumptions:** Catalogue assertions use its descriptive accessible name and distinguish live and source links. The stalled-font test keeps requests blocked until the actual fallback settles, then retains its no-shift assertion. Contact geometry checks retain the size and containment requirements and now report the failing dimensions directly.
 - **Firefox test compatibility:** The missing-clipboard test explicitly supplies a null clipboard object because Firefox constructs a usable object by default. No-JavaScript layout tests poll synchronous font status instead of waiting on an in-page promise that did not settle with scripting disabled. Their geometric and visibility assertions remain.
-- **Unresolved execution event:** One Firefox certificate focus-containment test reported `Page crashed`. Other certificate checks passed. That test and its assertions remain unchanged so a subsequent run can establish whether the crash recurs.
+- **Certificate execution event:** One Firefox certificate test initially reported `Page crashed` while evaluating its control count. Counting visible, enabled controls through a normal Playwright locator allowed the test to pass, with all existing Tab, Shift+Tab, focus containment, image-click, backdrop and focus-restoration assertions retained. A later Firefox crash occurs at a different step, recorded below.
 
-**These follow-up fixes are awaiting a fresh hosted result at the time of this record.** No later result is implied. A release decision must use the exact intended main SHA and that revision's completed checks.
+### Latest completed hosted diagnostic
+
+[Run 46184574674](https://github.com/SamOBrienOlinger/SamOBrienOlinger/actions/runs/46184574674) tested exact head [`8f696cff87232096d88215596afc32b7f8a40990`](https://github.com/SamOBrienOlinger/SamOBrienOlinger/commit/8f696cff87232096d88215596afc32b7f8a40990). This run still contained 340 browser cases; the later theme-preference change is pending verification.
+
+| Browser job | Passed | Failed | Intentionally skipped |
+| --- | ---: | ---: | ---: |
+| Chromium | 93 | 0 | 57 |
+| Firefox | 38 | 1 | 1 |
+| WebKit | 92 | 0 | 58 |
+| **Total browser cases** | **223** | **1** | **116** |
+
+The seven Node interaction tests also passed. The remaining failure is a native Firefox content-process crash, with stderr reporting **signal 11**, immediately after runtime dark-theme media emulation in the homepage accessibility test. That sequence follows a light-theme axe audit and opening all three supplementary panels. It is a process failure before the dark-state assertion, not a reported axe violation. All certificate focus and containment checks passed in this run.
+
+Earlier stderr also contained Playwright `frameSnapshotStreamer` timeouts. A diagnostic run disabled DOM snapshots while keeping action traces, screenshots and source evidence; the snapshot-streamer warnings disappeared, but the crash remained. Serial execution also did not resolve it. Removing decorative certificate backdrop blur likewise did not establish a fix.
+
+### Upstream diagnosis and prepared revision
+
+[Playwright issue #43967](https://github.com/microsoft/playwright/issues/43967) documents a matching Firefox native crash when ARIA label reflection is read from the main and utility execution worlds, including sequences involving named role locators and axe. It identifies **1.64.1** as the last good Playwright version and 1.65.0 as the first affected version. [Issue #44135](https://github.com/microsoft/playwright/issues/44135) reports the regression with 1.65.1. [Mozilla issue 2090055](https://bugzilla.mozilla.org/show_bug.cgi?id=2090055) tracks the underlying Firefox problem; [Playwright PR #43982](https://github.com/microsoft/playwright/pull/43982) carries the Firefox fix.
+
+The prepared revision pins `@playwright/test` exactly to **1.64.1** and regenerates the lockfile. Its installed browser manifest specifies **Chromium 156.0.8078.4 / build 1248**, **Firefox 157.0 / build 1555** and **WebKit 27.2 / build 2370**. This is a runner compatibility pin to the upstream last-good release, not a claim that Firefox's native defect is patched. It restores full `retain-on-failure` traces and removes temporary browser debug logging. Firefox retains one CI worker. Semantic ARIA relationships and all accessibility, geometry and keyboard assertions remain in place. Upgrade the exact pin after a stable Playwright release includes the fix, then verify the complete browser matrix.
+
+The axe journey also uses the actual accessible theme button while keeping all dark-state, menu, dialog and accessibility assertions. The existing system-preference test has moved into an all-project spec, with explicit unsaved light-to-dark changes before axe instrumentation. This preserves the four mobile cases and adds desktop Chromium, Firefox and WebKit coverage, bringing discovery to 343. **This revision awaits a fresh hosted result; no success is implied.** Check the [branch's Actions runs](https://github.com/SamOBrienOlinger/SamOBrienOlinger/actions/workflows/responsive.yml?query=branch%3Apro-time) and use the exact intended main SHA for a release decision.
 
 ## Manual browser review
 

@@ -43,6 +43,8 @@ npm test
 
 `npm test` runs the Node interaction tests and then Playwright. `npm run test:venn` runs only the Node tests; `npm run test:browser` runs only the browser checks. The configuration includes mobile Chromium/WebKit and desktop Chromium/Firefox/WebKit profiles. These are configured test targets, not a claim that every device or assistive-technology combination has been tested.
 
+Playwright is pinned to **1.64.1** because [upstream issue #43967](https://github.com/microsoft/playwright/issues/43967) identifies it as the last good version before a Firefox crash involving ARIA reflection, named role locators and axe. [Issue #44135](https://github.com/microsoft/playwright/issues/44135) reports the same regression with 1.65.1. Keep the lockfile and install its matching browsers; do not remove accessible names or skip checks to avoid the bug. When a stable Playwright release includes the Firefox fix, update the exact version and lockfile and verify all three engines before adopting it. Full failure traces remain enabled; Firefox runs one CI worker.
+
 Playwright normally starts a local server. To test an already running preview, set `TEST_BASE_URL` to its actual URL before running `npm test`; that mode does not start a second server. Browser-engine installation and system dependencies must be available for browser tests to execute. A blocked installation is not a passing test result.
 
 The [Responsive device checks workflow](../.github/workflows/responsive.yml) runs for pushes and pull requests involving `main`, `portfolio-redesign` and `pro-time`, and can also be started manually. Its browser jobs retain reports and failure evidence. Review the run for the exact commit being assessed and keep automated results separate from manual review.

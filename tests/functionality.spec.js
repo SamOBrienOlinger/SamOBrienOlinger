@@ -1,24 +1,5 @@
 const { test, expect } = require('@playwright/test');
 
-test('theme follows the system until a saved choice overrides it', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'dark' });
-  await page.goto('./');
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  const menu = page.locator('.menu-toggle');
-  await menu.click();
-  await page.getByRole('button', { name: 'Switch to light theme', exact: true }).click();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-  await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-  await page.emulateMedia({ colorScheme: 'light' });
-  await page.emulateMedia({ colorScheme: 'dark' });
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-  await menu.click();
-  await page.getByRole('button', { name: 'Switch to dark theme', exact: true }).click();
-  await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-});
-
 test('each mobile navigation link closes the menu and reaches its section', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');

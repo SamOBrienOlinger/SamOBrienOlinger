@@ -3,7 +3,7 @@ const { baseURL, port, useExistingServer } = require('./tests/test-environment.c
 
 // The mobile profiles retain the original regression suite. Desktop projects
 // exercise the main journeys, semantics, case studies and keyboard controls.
-const desktopTests = /(?:desktop|quality|carousel|certificate|credentials-venn|focus-reveal|animation-stability|header-navigation|clipboard)\.spec\.js/;
+const desktopTests = /(?:desktop|quality|theme-preferences|carousel|certificate|credentials-venn|focus-reveal|animation-stability|header-navigation|clipboard)\.spec\.js/;
 // An explicitly supplied system Chromium supports local review where browser
 // downloads are unavailable. CI uses Playwright's pinned browser by default.
 const chromiumLaunch = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
@@ -75,13 +75,7 @@ module.exports = defineConfig({
     {
       name: 'Desktop Firefox',
       testMatch: desktopTests,
-      use: {
-        browserName: 'firefox',
-        viewport: { width: 1440, height: 1000 },
-        // Firefox 159 emitted signal 11 and frameSnapshotStreamer timeouts in
-        // CI. Retain action traces/screenshots without DOM snapshot streaming.
-        trace: { mode: 'retain-on-failure', snapshots: false, screenshots: true, sources: true }
-      }
+      use: { browserName: 'firefox', viewport: { width: 1440, height: 1000 } }
     },
     {
       name: 'Desktop WebKit',
