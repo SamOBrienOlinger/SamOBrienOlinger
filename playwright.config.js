@@ -75,7 +75,13 @@ module.exports = defineConfig({
     {
       name: 'Desktop Firefox',
       testMatch: desktopTests,
-      use: { browserName: 'firefox', viewport: { width: 1440, height: 1000 } }
+      use: {
+        browserName: 'firefox',
+        viewport: { width: 1440, height: 1000 },
+        // Firefox 159 emitted signal 11 and frameSnapshotStreamer timeouts in
+        // CI. Retain action traces/screenshots without DOM snapshot streaming.
+        trace: { mode: 'retain-on-failure', snapshots: false, screenshots: true, sources: true }
+      }
     },
     {
       name: 'Desktop WebKit',
