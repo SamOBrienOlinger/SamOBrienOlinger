@@ -2,29 +2,49 @@
 
 [Back to my profile](../README.md)
 
-My background in sociology, public policy and community work informs how I investigate problems and design digital services. I hold a PhD in Sociology from University College Dublin.
+My background in sociology, public policy and community work informs how I investigate problems and design digital resources. I hold a PhD in Sociology from University College Dublin. The records below distinguish authored publications, contributions to shared work and related policy material.
 
-## Research and publications
+## Books and chapters
 
-### Peer-reviewed and published research
+### Police, Race and Culture in the ‘New Ireland’
 
-- [*Police, Race and Culture in the 'New Ireland'*](https://link.springer.com/book/10.1057/9781137490452)
-- [*Routledge International Handbook of Police Ethnography*](https://www.routledge.com/Routledge-International-Handbook-of-Police-Ethnography/Fleming-Charman/p/book/9780367539399), Chapter 34
-- *Age Action Intercultural Care Home Project Report* (2015)
-- [*Value for Money and Policy Review of Youth Programmes*](https://ubu.gov.ie/userfiles/pdf/Value%20for%20Money%20Policy%20Review%20on%20Youth%20Services%202014.pdf)
+**Author · Palgrave Macmillan · 2016.** The book examines Irish policing and ethnic-minority relations through ethnographic research. The [publisher’s record](https://link.springer.com/book/10.1057/9781137490452) identifies Sam O’Brien-Olinger as author and provides the bibliographic details.
 
-<details>
-<summary><strong>📖 Expand to see more policy and research</strong></summary>
+### Police Ethnography and Human Agency
 
-- [AONTAS submission to the consultation on the Equality Acts](https://www.aontas.com/assets/resources/Submissions/Equality%20Acts%20Consultation%20Paper_AONTAS%202021.docx.pdf)
-- [Submission for the National Plan for Equity of Access to Higher Education 2022–2026](https://www.aontas.com/assets/resources/Submissions/AONTAS%20Submission_NAP%202022-2026.pdf)
-- [*Educational Equality is Central to Ireland's Recovery*](https://www.aontas.com/assets/resources/CEN%20Census/CEN%20Census%20Policy%20Paper.pdf)
-- *Lifelong learning and the odd puncture* — Age Action
-- *Elder Abuse Context and Theory: Finland, Ireland, Italy and Romania*
+**Chapter author · Routledge · 2023.** Chapter 34 of the [Routledge International Handbook of Police Ethnography](https://www.routledge.com/Routledge-International-Handbook-of-Police-Ethnography/Fleming-Charman/p/book/9780367539399). The [publisher’s table of contents](https://www.routledge.com/Routledge-International-Handbook-of-Police-Ethnography/Charman-Fleming/p/book/9781003083795) names Sam O’Brien-Olinger as the chapter’s author.
 
-</details>
+## Commissioned and collaborative work
 
----
+### Literature review for the review of youth programmes
 
+**Co-author with Dr John Bamber · Centre for Effective Services · October 2013.** Our review of research on outcomes in youth interventions is reproduced in **Appendix 4** of the Department of Children and Youth Affairs’ [Value for Money and Policy Review of Youth Programmes](https://ubu.gov.ie/userfiles/pdf/Value%20for%20Money%20Policy%20Review%20on%20Youth%20Services%202014.pdf), published in 2014.
 
-Earlier project descriptions, hackathon records and collaboration notes are preserved in the [original profile](https://github.com/SamOBrienOlinger/SamOBrienOlinger/blob/e913e4a3696655da181c6bb3ccbe584e8880d786/README.md).
+The appendix begins on printed page 159, PDF page 171, and gives both authors’ names. This is a contribution to that report, rather than authorship of the entire government review. A second accessible copy is available from the [HRB National Drugs Library](https://www.drugsandalcohol.ie/23242/1/ValueforMoneyYouthProjects.pdf).
+
+### AONTAS policy submissions
+
+The following organisational submissions credit me among the team who developed them, in my role as Information and Policy Officer:
+
+- [Review of the Equality Acts](https://www.aontas.com/assets/resources/Submissions/Equality%20Acts%20Consultation%20Paper_AONTAS%202021.docx.pdf). The contributor statement appears on page 20.
+- [National Plan for Equity of Access to Higher Education 2022–2026](https://www.aontas.com/assets/resources/Submissions/AONTAS%20Submission_NAP%202022-2026.pdf). The contributor statement appears on page 38 and identifies the submission as an organisational response on behalf of AONTAS.
+
+### Elder Abuse, Context and Theory
+
+**Contributor · Age Action, Ireland · April 2016.** The publication covers Finland, Ireland, Italy and Romania and was produced through the Erasmus+ supported S.T.AGE partnership. Its contributor list names Sam O’Brien-Olinger from Age Action on page 7. An [author-uploaded publication copy](https://www.researchgate.net/publication/301485569_Elder_Abuse_Context_and_Theory_Finland_Ireland_Italy_and_Romania) preserves that credit.
+
+### Age Action Intercultural Care Home Project
+
+For context on the 2015 project, [Read project background](https://www.linkedin.com/pulse/acceptable-level-racism-research-clearly-shows-proper-sam), a LinkedIn article by Sam O’Brien-Olinger.
+
+## Related material and archive
+
+[*Educational Equality is Central to Ireland’s Recovery*](https://www.aontas.com/assets/resources/CEN%20Census/CEN%20Census%20Policy%20Paper.pdf) is an AONTAS policy paper from 2021, credited to **Dr Niamh O’Reilly, AONTAS CEO**. It is included here as organisational policy context.
+
+The earlier profile also records *Lifelong learning and the odd puncture*. Earlier publication entries, project descriptions, hackathon records and collaboration notes remain in the [original profile](https://github.com/SamOBrienOlinger/SamOBrienOlinger/blob/e913e4a3696655da181c6bb3ccbe584e8880d786/README.md).
+
+## Relationship to the digital work
+
+Research provides a foundation for examining context, evidence and how people understand a situation. The portfolio’s selected case studies explain specific design and implementation decisions. Publication history establishes the research background; user testing and project evaluation are separate evidence for whether a digital resource works well for its intended audience.
+
+Source credits and publication records were reviewed on 28 November 2026. Dates above refer to the publications or contributions, rather than a claim that older policy material describes current rules.

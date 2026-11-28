@@ -1,13 +1,19 @@
 # <img src="assets/profile/portfolio-logo.png" width="36" alt=""> Sam Tim Solutions
 
-**Sam O’Brien-Olinger · Software & Community Development · Dublin, Ireland**
+**Sam O’Brien-Olinger · Software developer and social researcher · Dublin, Ireland**
+
+I build learning resources, community websites and applications that make complex information easier to explore.
+
+[Live portfolio](https://samobrienolinger.github.io/SamOBrienOlinger/#top) · [Project collection](#work) · [Research](#research) · [Contact](#contact)
+
+- **Interactive learning:** [Stopped: Both Sides](https://samobrienolinger.github.io/stopped-both-sides/) explores rights and decisions through public and Garda perspectives.
+- **Community information:** [Saggart & Citywest Together](https://samobrienolinger.github.io/saggart-and-citywest-together/) connects local knowledge, services and participation.
+- **Frontend and API development:** [SpoodleSpace’s UI preview](https://samobrienolinger.github.io/spoodle-space-pp5/) demonstrates the interface; the [API source](https://github.com/SamOBrienOlinger/drf-spoodle-space) documents the backend.
 
 <picture>
   <source media="(max-width: 680px)" srcset="assets/profile/ui/hero-mobile.svg">
   <img src="assets/profile/ui/hero.svg" width="100%" alt="Curiosity. Creativity. Purpose. A pod of sperm whales beneath a diver.">
 </picture>
-
-I create bespoke digital experiences to empower and connect communities.
 
 <p>
   <a href="https://samobrienolinger.github.io/SamOBrienOlinger/"><img src="assets/profile/ux/portfolio.svg" width="144" height="48" alt="Visit the Sam Tim Solutions portfolio"></a>
@@ -30,7 +36,7 @@ I create bespoke digital experiences to empower and connect communities.
 <a name="explore-my-work"></a>
 <h2><picture><source media="(max-width: 680px)" srcset="assets/profile/ux/work-mobile.svg"><img src="assets/profile/ux/work.svg" width="100%" alt="Explore my work"></picture></h2>
 
-Community resources, full-stack applications and playful learning. Open a site to try it, or view the code to see how it is built.
+This GitHub profile keeps a nine-project collection of community resources, full-stack applications and playful learning. Open a project to try it, or view the code to see how it is built. The portfolio website leads with three selected case studies and includes a separate seven-project catalogue.
 
 ### Saggart & Citywest Together
 
@@ -58,7 +64,7 @@ A dog-community application with profiles, posts, comments, likes and following,
   <a href="https://github.com/SamOBrienOlinger/spoodle-space-pp5"><img src="assets/profile/ux/source.svg" width="144" height="48" alt="View the SpoodleSpace frontend code"></a>
 </p>
 
-The preview shows the interface; sign-in and account features require the configured backend. [View the backend API code](https://github.com/SamOBrienOlinger/drf-spoodle-space).
+The public preview uses sample content and local drafting. Accounts and live API activity are unavailable in that deployment; the full application requires a configured backend. [View the backend API code](https://github.com/SamOBrienOlinger/drf-spoodle-space).
 
 ### Beaver v Otter
 
@@ -75,7 +81,9 @@ Ten data centres. Two animals. One river. A choice-based game exploring the dyna
 
 ### More to explore
 
-#### A New Life in Ireland
+<a name="a-new-life-in-ireland"></a>
+
+#### Journeys to Ireland
 
 <a href="https://samobrienolinger.github.io/My-New-Life-in-Ireland/"><img src="assets/profile/projects/journeys-ireland-hero.webp" width="560" alt="People walking beside a river, with rural fields and a welcoming city in the distance."></a>
 
@@ -83,8 +91,8 @@ Ten data centres. Two animals. One river. A choice-based game exploring the dyna
 Every journey to Ireland is different. Follow one of twelve fictional people through choices, circumstances and life in Ireland.
 
 <p>
-  <a href="https://samobrienolinger.github.io/My-New-Life-in-Ireland/"><img src="assets/profile/ux/live.svg" width="140" height="48" alt="Explore A New Life in Ireland"></a>
-  <a href="https://github.com/SamOBrienOlinger/My-New-Life-in-Ireland"><img src="assets/profile/ux/source.svg" width="144" height="48" alt="View the A New Life in Ireland source code"></a>
+  <a href="https://samobrienolinger.github.io/My-New-Life-in-Ireland/"><img src="assets/profile/ux/live.svg" width="140" height="48" alt="Explore Journeys to Ireland"></a>
+  <a href="https://github.com/SamOBrienOlinger/My-New-Life-in-Ireland"><img src="assets/profile/ux/source.svg" width="144" height="48" alt="View the Journeys to Ireland source code"></a>
 </p>
 
 #### Stopped: Both Sides
@@ -170,7 +178,7 @@ Executive Officer, bringing software development together with a background in p
 **PhD in Sociology, University College Dublin.** Research shapes how I understand people, test assumptions and design for context.
 
 [Police, Race and Culture in the ‘New Ireland’](https://link.springer.com/book/10.1057/9781137490452) · Author, Palgrave Macmillan<br>
-[Routledge International Handbook of Police Ethnography](https://www.routledge.com/Routledge-International-Handbook-of-Police-Ethnography/Fleming-Charman/p/book/9780367539399) · Contributing author<br>
+[Routledge International Handbook of Police Ethnography](https://www.routledge.com/Routledge-International-Handbook-of-Police-Ethnography/Fleming-Charman/p/book/9780367539399) · Author of Chapter 34, “Police Ethnography and Human Agency”<br>
 
 [Research & background](docs/research-and-background.md)
 
@@ -200,9 +208,15 @@ Have a digital project, a research question or a community idea? I’d be glad t
 
 [Portfolio](https://samobrienolinger.github.io/SamOBrienOlinger/) · [Back to work](#work)
 
+<a name="portfolio-entity-relationship-diagram"></a>
+
 ## Portfolio entity relationship diagram
 
-The portfolio is authored in HTML. It contains nine software project cards, each with preview artwork and links, and a separate background section with four credentials. The carousel reads the project data from the repository’s front-end source and renders the cards dynamically.
+The website presents three selected projects with dedicated case-study pages: Stopped: Both Sides, Saggart & Citywest Together and SpoodleSpace. Its separate catalogue contains seven project cards; this GitHub profile retains the broader nine-project collection above.
+
+Website content is authored in HTML. JavaScript progressively enhances navigation, the manually controlled catalogue, themes and credential interactions. It manages existing cards rather than generating them from a separate project database. The diagram below shows the basic relationship between cards, their images and the credentials.
+
+[Case-study pages and maintenance](docs/repository-guide.md#case-study-maintenance) · [Preview image sources](docs/pro-time-preview-sources.md) · [Local setup and release guidance](docs/repository-guide.md)
 
 [![The portfolio contains project cards and credentials. Every project card has preview artwork.](docs/diagrams/portfolio-projects-and-credentials.svg)](docs/diagrams/portfolio-projects-and-credentials.svg)
 

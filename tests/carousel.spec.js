@@ -4,28 +4,25 @@ const projects = ['sct', 'spoodle', 'beaver', 'new-life', 'both-sides', 'yellowk
 
 async function openWork(page, reducedMotion = 'no-preference') {
   await page.emulateMedia({ reducedMotion });
-  await page.goto('/#work');
+  await page.goto('./#work');
+  await page.locator('#software-panel > summary').click();
   await page.locator('[data-carousel]').scrollIntoViewIfNeeded();
   await expect(page.locator('[data-carousel]')).toHaveAttribute('data-current-project', 'sct');
 }
 
-test('rotation advances, then stays stopped after a real touch and a return to the section', async ({ page }) => {
-  // A cold WebKit page can take ~21s to start on CI before this real-time
-  // 7s rotation + 9s pause check begins. Keep the behaviour assertions intact.
-  test.setTimeout(60000);
+test('projects change only on request, including after waiting and returning to the section', async ({ page }) => {
+  await page.clock.install();
   await openWork(page);
   const carousel = page.locator('[data-carousel]');
   await expect(page.locator('[data-autoplay], .carousel-play')).toHaveCount(0);
-  const track = page.locator('.work-track');
-  await expect(track).toHaveClass(/is-animating/, { timeout: 11000 });
-  await page.waitForTimeout(300);
-  await expect(track).toHaveClass(/is-animating/);
-  await expect(carousel).toHaveAttribute('data-current-project', 'spoodle', { timeout: 5000 });
-  await page.locator('.carousel-count').tap();
   await expect(carousel).toHaveAttribute('data-rotation', 'paused');
+  await page.clock.fastForward(30000);
+  await expect(carousel).toHaveAttribute('data-current-project', 'sct');
+  await page.getByRole('button', { name: 'Next project', exact: true }).click();
+  await expect(carousel).toHaveAttribute('data-current-project', 'spoodle');
   await page.evaluate(() => window.scrollTo(0, 0));
   await carousel.scrollIntoViewIfNeeded();
-  await page.waitForTimeout(9000);
+  await page.clock.fastForward(30000);
   await expect(carousel).toHaveAttribute('data-current-project', 'spoodle');
   await page.getByRole('button', { name: 'Next project', exact: true }).click();
   await expect(carousel).toHaveAttribute('data-current-project', 'beaver');
@@ -69,7 +66,7 @@ test('every project and its images fit the carousel, including both loop boundar
   expect(await page.locator('[data-carousel-clone]').evaluateAll(clones => clones.every(clone => clone.inert && !clone.querySelector('[id]')))).toBe(true);
 });
 
-test('keyboard focus stops rotation and offscreen projects stay out of the tab order', async ({ page }) => {
+test('keyboard selection works and offscreen projects stay out of the tab order', async ({ page }) => {
   await openWork(page);
   const carousel = page.locator('[data-carousel]');
   const track = page.locator('.work-track');

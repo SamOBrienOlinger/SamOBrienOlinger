@@ -1,9 +1,10 @@
 const { test, expect } = require('@playwright/test');
+const { baseURL } = require('./test-environment.cjs');
 
 const certificatePath = 'assets/images/credentials/phd-sociology-certificate.jpg';
 
 test.beforeEach(({}, testInfo) => {
-  test.skip(!['Android Chrome 360', 'iOS WebKit 375'].includes(testInfo.project.name),
+  test.skip(!['Android Chrome 360', 'iOS WebKit 375', 'Desktop Firefox'].includes(testInfo.project.name),
     'Check the certificate viewer once per browser engine.');
 });
 
@@ -36,7 +37,7 @@ async function expectCompleteCertificate(dialog) {
 test('the certificate fits small and desktop screens, restores focus, and keeps the background still', async ({ page, browserName }) => {
   test.setTimeout(60000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/#career-background');
+  await page.goto('./#career-background');
   await page.evaluate(async () => { await (window.portfolioFontReady || document.fonts.ready); });
   const opener = page.getByRole('link', { name: 'PhD in Sociology', exact: true });
   const dialog = page.getByRole('dialog', { name: 'PhD in Sociology', exact: true });
@@ -89,12 +90,12 @@ test('the certificate fits small and desktop screens, restores focus, and keeps 
 
 test('desktop wheel input cannot scroll the page behind the certificate', async ({ browser }) => {
   const context = await browser.newContext({
-    baseURL: 'http://127.0.0.1:4173', viewport: { width: 1440, height: 900 },
+    baseURL: baseURL, viewport: { width: 1440, height: 900 },
     isMobile: false, hasTouch: false, reducedMotion: 'reduce'
   });
   try {
     const page = await context.newPage();
-    await page.goto('/#career-background');
+    await page.goto('./#career-background');
     await page.evaluate(async () => { await (window.portfolioFontReady || document.fonts.ready); });
     const opener = page.getByRole('link', { name: 'PhD in Sociology', exact: true });
     await opener.scrollIntoViewIfNeeded();
@@ -128,7 +129,7 @@ test('the modal contains keyboard focus and only a backdrop click dismisses the 
   test.setTimeout(45000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/#career-background');
+  await page.goto('./#career-background');
   await page.evaluate(async () => { await (window.portfolioFontReady || document.fonts.ready); });
   const opener = page.getByRole('link', { name: 'PhD in Sociology', exact: true });
   const dialog = page.getByRole('dialog', { name: 'PhD in Sociology', exact: true });
@@ -154,7 +155,7 @@ test('the modal contains keyboard focus and only a backdrop click dismisses the 
 });
 
 test('pointer dismissal keeps focus without a lingering outline, while Escape retains keyboard focus', async ({ page }) => {
-  await page.goto('/#career-background');
+  await page.goto('./#career-background');
   const opener = page.getByRole('link', { name: 'PhD in Sociology', exact: true });
   const dialog = page.getByRole('dialog', { name: 'PhD in Sociology', exact: true });
   await opener.click();
@@ -176,11 +177,11 @@ test('pointer dismissal keeps focus without a lingering outline, while Escape re
 test('without JavaScript the PhD link opens the original JPEG directly', async ({ browser }) => {
   test.setTimeout(45000);
   const context = await browser.newContext({
-    baseURL: 'http://127.0.0.1:4173', viewport: { width: 320, height: 568 }, javaScriptEnabled: false
+    baseURL: baseURL, viewport: { width: 320, height: 568 }, javaScriptEnabled: false
   });
   try {
     const page = await context.newPage();
-    await page.goto('/#career-background');
+    await page.goto('./#career-background');
     const opener = page.getByRole('link', { name: 'PhD in Sociology', exact: true });
     await expect(opener).toHaveAttribute('href', certificatePath);
     const [response] = await Promise.all([

@@ -4,6 +4,27 @@
   const year = document.getElementById('year');
   if (year) year.textContent = String(new Date().getFullYear());
 
+  // Keep the address usable even when clipboard permission or JavaScript is unavailable.
+  const emailLink = document.getElementById('contact-email');
+  const copyEmailButton = document.getElementById('copy-email');
+  const copyEmailStatus = document.getElementById('copy-email-status');
+  if (emailLink && copyEmailButton && copyEmailStatus) {
+    copyEmailButton.hidden = false;
+    copyEmailButton.addEventListener('click', async () => {
+      copyEmailButton.disabled = true;
+      copyEmailStatus.textContent = '';
+      try {
+        if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+        await navigator.clipboard.writeText(emailLink.textContent.trim());
+        copyEmailStatus.textContent = 'Email address copied.';
+      } catch {
+        copyEmailStatus.textContent = 'Select and copy the email address above.';
+      } finally {
+        copyEmailButton.disabled = false;
+      }
+    });
+  }
+
   // Reveal the three hero words in sequence whenever the heading enters view.
   // Text stays readable if JavaScript, IntersectionObserver or motion is unavailable.
   const heroTitle = document.getElementById('hero-title');
@@ -46,19 +67,19 @@
   });
 
 
-  // Navigation reveals the matching focus card while keeping native anchor links.
-  // Native details/summary controls remain usable without JavaScript.
+  // Deep links to a disclosure open it. Section links leave supplementary content
+  // collapsed so selected work remains the first destination.
   const focusPanels = new Map([
-    ['#work', document.getElementById('software-panel')],
-    ['#research', document.getElementById('research-panel')],
-    ['#people', document.getElementById('people-panel')]
+    ['#software-panel', document.getElementById('software-panel')],
+    ['#research-panel', document.getElementById('research-panel')],
+    ['#people-panel', document.getElementById('people-panel')]
   ]);
   function revealFocusPanel(hash) {
     const panel = focusPanels.get(hash);
     if (!panel) return;
     panel.open = true;
   }
-  document.querySelectorAll('a[href="#work"], a[href="#research"], a[href="#people"]').forEach(link => {
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
     link.addEventListener('click', event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button > 0) return;
       revealFocusPanel(link.hash);

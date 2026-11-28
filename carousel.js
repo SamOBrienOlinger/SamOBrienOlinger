@@ -13,15 +13,10 @@
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   if (slides.length < 2) return;
 
-  const delay = 7000;
   let current = 0;
   let target = 0;
-  let paused = motion.matches;
   let visible = false;
-  let hovered = false;
-  let automaticMove = false;
   let animationFrame = null;
-  let timer;
   let scrollTimer;
   let lastWidth = track.clientWidth;
 
@@ -44,7 +39,7 @@
   const positions = Array.from(track.children);
 
   function updateControls() {
-    carousel.dataset.rotation = paused ? 'paused' : 'playing';
+    carousel.dataset.rotation = 'paused';
   }
 
   function cancelAnimation() {
@@ -54,20 +49,22 @@
   }
 
   function schedule() {
-    clearTimeout(timer);
     updateControls();
-    if (paused || hovered || !visible || document.hidden || (disclosure && !disclosure.open)) return;
-    timer = setTimeout(() => move(1, true), delay);
+    // This catalogue is manual. Merely reading or waiting never changes the project.
+    if (!visible || document.hidden || (disclosure && !disclosure.open)) return;
+    preloadNearby();
   }
 
   function pause() {
-    paused = true;
-    clearTimeout(timer);
-    if (automaticMove || animationFrame !== null) {
-      automaticMove = false;
-      cancelAnimation();
-    }
+    cancelAnimation();
     updateControls();
+  }
+
+  function preloadNearby() {
+    if (disclosure && !disclosure.open) return;
+    for (const offset of [-1, 0, 1]) {
+      slides[(current + offset + slides.length) % slides.length].querySelectorAll('img').forEach(img => { img.loading = 'eager'; });
+    }
   }
 
   function updateCurrent(index, announce = true) {
@@ -80,11 +77,9 @@
     count.textContent = String(index + 1).padStart(2, '0');
     carousel.dataset.currentProject = slides[index].dataset.project;
     carousel.style.setProperty('--project-progress', (index + 1) / slides.length);
-    // Load the nearby artwork before it scrolls into view.
-    for (const offset of [-1, 0, 1]) {
-      slides[(index + offset + slides.length) % slides.length].querySelectorAll('img').forEach(img => { img.loading = 'eager'; });
-    }
-    if (changed && paused && announce) status.textContent = slides[index].getAttribute('aria-label');
+    // Defer the additional catalogue artwork until the catalogue is opened.
+    if (visible) preloadNearby();
+    if (changed && announce) status.textContent = slides[index].getAttribute('aria-label');
   }
 
   function goTo(physicalIndex, smooth = true) {
@@ -99,7 +94,7 @@
       return;
     }
     const origin = track.scrollLeft;
-    const duration = automaticMove ? 1800 : 750;
+    const duration = 350;
     const started = performance.now();
     track.classList.add('is-animating');
     function frame(now) {
@@ -118,8 +113,7 @@
     animationFrame = requestAnimationFrame(frame);
   }
 
-  function move(direction, automatic = false) {
-    automaticMove = automatic;
+  function move(direction) {
     goTo(target + 1 + direction);
   }
 
@@ -131,7 +125,6 @@
       if (Math.abs(slide.offsetLeft - track.scrollLeft) < Math.abs(positions[nearest].offsetLeft - track.scrollLeft)) nearest = i;
     });
     const index = (nearest - 1 + slides.length) % slides.length;
-    automaticMove = false;
     updateCurrent(index);
     if (nearest === 0 || nearest === positions.length - 1) goTo(index + 1, false);
   }
@@ -142,7 +135,7 @@
   }, { passive: true });
   track.addEventListener('scrollend', settle);
 
-  // Any interaction permanently hands this visit's carousel over to the visitor.
+  // Direct manipulation interrupts an unfinished button/keyboard transition.
   section.addEventListener('pointerdown', pause, { passive: true });
   section.addEventListener('touchstart', pause, { passive: true });
   section.addEventListener('wheel', pause, { passive: true });
@@ -156,16 +149,6 @@
     if (event.key === 'Home') goTo(1);
     if (event.key === 'End') goTo(slides.length);
   });
-  section.addEventListener('pointerenter', event => {
-    if (event.pointerType !== 'mouse') return;
-    hovered = true;
-    schedule();
-  });
-  section.addEventListener('pointerleave', event => {
-    if (event.pointerType !== 'mouse') return;
-    hovered = false;
-    schedule();
-  });
   carousel.querySelector('[data-previous]').addEventListener('click', () => { pause(); move(-1); });
   carousel.querySelector('[data-next]').addEventListener('click', () => { pause(); move(1); });
 
@@ -176,10 +159,7 @@
   if (motion.addEventListener) motion.addEventListener('change', onMotionChange);
   else motion.addListener(onMotionChange);
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && automaticMove) {
-      cancelAnimation();
-      automaticMove = false;
-    }
+    if (document.hidden) cancelAnimation();
     schedule();
   });
   if ('IntersectionObserver' in window) {
@@ -194,10 +174,8 @@
     const width = track.clientWidth;
     if (!width) {
       lastWidth = 0;
-      clearTimeout(timer);
       clearTimeout(scrollTimer);
       cancelAnimation();
-      automaticMove = false;
       return;
     }
     if (Math.abs(width - lastWidth) < 1) return;

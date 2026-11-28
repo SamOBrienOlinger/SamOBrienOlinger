@@ -1,20 +1,27 @@
 const { test, expect } = require('@playwright/test');
+const { baseURL } = require('./test-environment.cjs');
 
 const statements = [
   'PhD in Sociology',
-  'Diploma in Full Stack Software Development',
-  'Over a decade working in the Community & Voluntary sector',
-  'Co-founder of Local Community Group'
+  'Diploma in Software',
+  'Experience in Community',
+  'Co-founder S&CT'
+];
+const accessibleNames = [
+  'PhD in Sociology',
+  'Diploma in Software — Full Stack Software Development, view credential',
+  'Experience in Community — over a decade in the community and voluntary sector, explore People',
+  'Co-founder S&CT — Saggart and Citywest Together, visit the community website'
 ];
 const emphasis = [
   'Sociology',
-  'Full Stack Software Development',
-  'Community & Voluntary sector',
-  'Local Community Group'
+  'Software',
+  'Community',
+  'S&CT'
 ];
 
 test.beforeEach(({}, testInfo) => {
-  test.skip(!['Android Chrome 360', 'iOS WebKit 375'].includes(testInfo.project.name),
+  test.skip(!['Android Chrome 360', 'iOS WebKit 375', 'Desktop Firefox'].includes(testInfo.project.name),
     'Exercise the complete width matrix once per browser engine.');
 });
 
@@ -198,11 +205,11 @@ async function expectReadableLabels(page, { minimumFontSize = 14, allowDiagramSc
 
 test('Venn wording, emphasis and readable label layout survive phone, tablet and desktop widths', async ({ browser }) => {
   const context = await browser.newContext({
-    baseURL: 'http://127.0.0.1:4173', viewport: { width: 320, height: 900 }, reducedMotion: 'reduce'
+    baseURL: baseURL, viewport: { width: 320, height: 900 }, reducedMotion: 'reduce'
   });
   try {
     const page = await context.newPage();
-    await page.goto('/#career-background');
+    await page.goto('./#career-background');
     for (const width of [320, 375, 430, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await expectReadableLabels(page);
@@ -214,11 +221,11 @@ test('Venn wording, emphasis and readable label layout survive phone, tablet and
 
 test('Venn labels remain inside their circles at 200 percent text size with scrolling confined to the diagram', async ({ browser }) => {
   const context = await browser.newContext({
-    baseURL: 'http://127.0.0.1:4173', viewport: { width: 320, height: 900 }, reducedMotion: 'reduce'
+    baseURL: baseURL, viewport: { width: 320, height: 900 }, reducedMotion: 'reduce'
   });
   try {
     const page = await context.newPage();
-    await page.goto('/#career-background');
+    await page.goto('./#career-background');
     await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
     for (const width of [320, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
@@ -231,12 +238,12 @@ test('Venn labels remain inside their circles at 200 percent text size with scro
 
 test('Venn statements remain readable without JavaScript on narrow and wide screens', async ({ browser }) => {
   const context = await browser.newContext({
-    baseURL: 'http://127.0.0.1:4173', viewport: { width: 320, height: 900 },
+    baseURL: baseURL, viewport: { width: 320, height: 900 },
     javaScriptEnabled: false, reducedMotion: 'no-preference'
   });
   try {
     const page = await context.newPage();
-    await page.goto('/#career-background');
+    await page.goto('./#career-background');
     for (const width of [320, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await expectReadableLabels(page);
@@ -246,17 +253,17 @@ test('Venn statements remain readable without JavaScript on narrow and wide scre
   }
 });
 
-test('Venn links retain the complete wording and point to the requested destinations', async ({ page }) => {
+test('concise Venn links retain descriptive names and the requested destinations', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/#career-background');
+  await page.goto('./#career-background');
   const figure = page.locator('[data-credentials-venn]');
   await expect(figure.locator('.credential-statement')).toHaveText(statements);
   await expect(figure.locator('a.credential-statement')).toHaveCount(4);
   const destinations = [
-    [statements[0], 'assets/images/credentials/phd-sociology-certificate.jpg'],
-    [statements[1], 'https://www.credential.net/profile/samobrienolinger167622/wallet'],
-    [statements[2], '#people'],
-    [statements[3], 'https://samobrienolinger.github.io/saggart-and-citywest-together/']
+    [accessibleNames[0], 'assets/images/credentials/phd-sociology-certificate.jpg'],
+    [accessibleNames[1], 'https://www.credential.net/profile/samobrienolinger167622/wallet'],
+    [accessibleNames[2], '#people'],
+    [accessibleNames[3], 'https://samobrienolinger.github.io/saggart-and-citywest-together/']
   ];
   for (const [name, href] of destinations) {
     const link = figure.getByRole('link', { name, exact: true });
@@ -265,10 +272,10 @@ test('Venn links retain the complete wording and point to the requested destinat
   }
 });
 
-test('the community Venn link opens People and reaches it by pointer and keyboard', async ({ page }) => {
+test('the community Venn link reaches People without expanding supplementary details', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/#career-background');
-  const community = page.locator('[data-credentials-venn]').getByRole('link', { name: statements[2], exact: true });
+  await page.goto('./#career-background');
+  const community = page.locator('[data-credentials-venn]').getByRole('link', { name: accessibleNames[2], exact: true });
   const panel = page.locator('#people-panel');
   const summary = panel.locator(':scope > summary');
   for (const activation of ['pointer', 'keyboard']) {
@@ -277,32 +284,33 @@ test('the community Venn link opens People and reaches it by pointer and keyboar
     if (activation === 'pointer') await community.click();
     else await community.press('Enter');
     await expect(page).toHaveURL(/#people$/);
-    await expect(panel).toHaveAttribute('open', '');
-    await expect(panel.locator(':scope > .accordion-content')).toBeVisible();
+    await expect(panel).not.toHaveAttribute('open', '');
+    await expect(panel.locator(':scope > .accordion-content')).toBeHidden();
     await expect(page.locator('#people')).toBeFocused();
-    await expect.poll(() => summary.evaluate(element => {
+    await expect.poll(() => page.locator('#people-title').evaluate(element => {
       const box = element.getBoundingClientRect();
       const header = document.querySelector('.site-header').getBoundingClientRect();
       return box.top >= header.bottom - 1 && box.bottom <= innerHeight + 1;
     }), { message: `${activation}: People must be in view below the sticky header` }).toBe(true);
     await summary.press('Enter');
-    // The second activation keeps #people as the current fragment. A click
-    // handler must reopen it even when no new hashchange event is generated.
+    await expect(panel.locator(':scope > .accordion-content')).toBeVisible();
+    await summary.press('Enter');
+    // The second activation keeps #people as the current fragment. The section
+    // still receives focus while the supplementary disclosure stays closed.
     await expect(panel).not.toHaveAttribute('open', '');
   }
 });
 
-test('keyboard focus makes pending Venn links immediately readable', async ({ page }) => {
+test('Venn links are readable before entrance and throughout keyboard focus', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('/');
+  await page.goto('./');
   await page.evaluate(async () => { await (window.portfolioFontReady || document.fonts.ready); });
   const figure = page.locator('[data-credentials-venn]');
   expect(await figure.locator('[data-credential-label]').evaluateAll(labels =>
-    labels.some(label => Number(getComputedStyle(label).opacity) < 1)
-  ), 'Begin while the offscreen label entrance is still pending').toBe(true);
-  await page.locator('#people-panel > summary').focus();
-  for (const name of statements) {
-    await page.keyboard.press('Tab');
+    labels.every(label => Number(getComputedStyle(label).opacity) === 1)
+  ), 'Supporting labels must never wait for a fade').toBe(true);
+  await figure.locator('.credential-statement').first().focus();
+  for (const name of accessibleNames) {
     const link = figure.getByRole('link', { name, exact: true });
     await expect(link).toBeFocused();
     const opaque = await link.evaluate(element => {
@@ -315,5 +323,6 @@ test('keyboard focus makes pending Venn links immediately readable', async ({ pa
     });
     expect(opaque, `${name}: focus must not wait for a delayed fade`).toBe(true);
     await expect(link).toBeInViewport();
+    await page.keyboard.press('Tab');
   }
 });

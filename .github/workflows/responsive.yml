@@ -5,30 +5,66 @@ on:
     branches:
       - main
       - portfolio-redesign
+      - pro-time
   pull_request:
     branches:
       - main
       - portfolio-redesign
+      - pro-time
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: portfolio-checks-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  mobile:
+  unit:
+    name: Interaction logic
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: npm install --no-audit --no-fund
-      - run: npx playwright install --with-deps chromium webkit
-      - run: npm test
-      - name: Upload failure evidence
-        if: failure()
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run test:venn
+
+  browsers:
+    name: Browser checks (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: unit
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browser: chromium
+            projects: '*Chrome*'
+          - browser: firefox
+            projects: '*Firefox*'
+          - browser: webkit
+            projects: '*WebKit*'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npx playwright test --project='${{ matrix.projects }}'
+      - name: Keep reports and failure evidence
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: responsive-test-results
-          path: test-results
+          name: browser-results-${{ matrix.browser }}
+          path: |
+            playwright-report
+            test-results
           if-no-files-found: ignore
+          retention-days: 14

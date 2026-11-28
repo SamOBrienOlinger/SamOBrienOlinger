@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 
 test('the first completed Venn reveal stays fixed when delayed fonts arrive', async ({ page }, testInfo) => {
-  test.skip(!['Android Chrome 360', 'iOS WebKit 375'].includes(testInfo.project.name),
+  test.skip(!['Android Chrome 360', 'iOS WebKit 375', 'Desktop Firefox'].includes(testInfo.project.name),
     'Check animation stability once per browser engine.');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   let releaseFonts;
@@ -13,7 +13,7 @@ test('the first completed Venn reveal stays fixed when delayed fonts arrive', as
     await route.continue();
   });
   await page.exposeFunction('releaseVennTestFonts', releaseFonts);
-  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.goto('./', { waitUntil: 'domcontentloaded' });
   // A fix may wait for fonts before revealing; the fallback lets it proceed.
   const fallback = setTimeout(releaseFonts, 6000);
   try {
@@ -85,7 +85,7 @@ test('the first completed Venn reveal stays fixed when delayed fonts arrive', as
 });
 
 test('stalled fonts cannot hide the diagram or shift it when they eventually arrive', async ({ page }, testInfo) => {
-  test.skip(!['Android Chrome 360', 'iOS WebKit 375'].includes(testInfo.project.name),
+  test.skip(!['Android Chrome 360', 'iOS WebKit 375', 'Desktop Firefox'].includes(testInfo.project.name),
     'Check the stalled-font fallback once per browser engine.');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   let releaseFonts;
@@ -95,7 +95,7 @@ test('stalled fonts cannot hide the diagram or shift it when they eventually arr
     await route.continue();
   });
   try {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('./', { waitUntil: 'domcontentloaded' });
     const figure = page.locator('[data-credentials-venn]');
     await figure.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
     await expect.poll(() => figure.evaluate(element =>
@@ -120,10 +120,10 @@ test('stalled fonts cannot hide the diagram or shift it when they eventually arr
 });
 
 test('completed Venn circles stay settled through height changes while an edge remains visible', async ({ page }, testInfo) => {
-  test.skip(!['Android Chrome 360', 'iOS WebKit 375'].includes(testInfo.project.name),
+  test.skip(!['Android Chrome 360', 'iOS WebKit 375', 'Desktop Firefox'].includes(testInfo.project.name),
     'Exercise viewport changes once per browser engine.');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.goto('./', { waitUntil: 'domcontentloaded' });
   await page.evaluate(() => window.portfolioFontReady);
   const figure = page.locator('[data-credentials-venn]');
   await figure.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
@@ -183,11 +183,11 @@ test('completed Venn circles stay settled through height changes while an edge r
 });
 
 test('the settled Venn never replays on return, restored history or motion changes', async ({ page }, testInfo) => {
-  test.skip(!['Android Chrome 360', 'iOS WebKit 375'].includes(testInfo.project.name),
+  test.skip(!['Android Chrome 360', 'iOS WebKit 375', 'Desktop Firefox'].includes(testInfo.project.name),
     'Check one-time reveal behaviour once per browser engine.');
   test.setTimeout(45000);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.goto('./', { waitUntil: 'domcontentloaded' });
   await page.evaluate(() => window.portfolioFontReady);
   const figure = page.locator('[data-credentials-venn]');
   await figure.evaluate(element => {

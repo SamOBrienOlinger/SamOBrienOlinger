@@ -1,0 +1,87 @@
+name: Release tested main to Pages
+
+# A release is deliberately separate from pushes and pull requests.
+on:
+  workflow_dispatch:
+    inputs:
+      main_commit:
+        description: Full 40-character SHA at the current main head with passing Responsive device checks
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+  pages: write
+
+concurrency:
+  group: portfolio-pages-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the exact revision and fast-forward the publishing branch
+        uses: actions/github-script@v9
+        env:
+          REQUESTED_MAIN_COMMIT: ${{ inputs.main_commit }}
+        with:
+          script: |
+            const sha = process.env.REQUESTED_MAIN_COMMIT.trim().toLowerCase();
+            const repository = context.repo;
+            const publishingBranch = 'portfolio-redesign';
+            if (context.ref !== 'refs/heads/main') {
+              throw new Error('Run this workflow from main. Feature branches cannot release.');
+            }
+            if (!/^[0-9a-f]{40}$/.test(sha)) {
+              throw new Error('Supply the full 40-character main commit SHA.');
+            }
+            const readHead = async branch => (await github.rest.git.getRef({
+              ...repository, ref: `heads/${branch}`
+            })).data.object.sha;
+            if (await readHead('main') !== sha) {
+              throw new Error('The requested revision is not the current main head.');
+            }
+            const { data: runs } = await github.rest.actions.listWorkflowRuns({
+              ...repository, workflow_id: 'responsive.yml', branch: 'main',
+              head_sha: sha, event: 'push', per_page: 20
+            });
+            const latest = runs.workflow_runs
+              .filter(run => run.head_sha === sha && run.head_branch === 'main')
+              .sort((a, b) => b.run_number - a.run_number || b.run_attempt - a.run_attempt)[0];
+            if (!latest || latest.status !== 'completed' || latest.conclusion !== 'success') {
+              throw new Error('The latest push checks for this exact main revision must finish successfully.');
+            }
+            const { data: pages } = await github.rest.repos.getPages(repository);
+            if (pages.source?.branch !== publishingBranch || pages.source?.path !== '/') {
+              throw new Error('Pages must already publish portfolio-redesign from its root. No settings were changed.');
+            }
+            const before = await readHead(publishingBranch);
+            const { data: comparison } = await github.rest.repos.compareCommits({
+              ...repository, base: before, head: sha
+            });
+            if (!['ahead', 'identical'].includes(comparison.status)) {
+              throw new Error('Publishing would not be a fast-forward. Resolve the branch history through review.');
+            }
+            // Recheck after the API reads. A moving main must be reviewed again.
+            if (await readHead('main') !== sha || await readHead(publishingBranch) !== before) {
+              throw new Error('A branch moved while the release was being checked. Retry after reviewing it.');
+            }
+            if (before !== sha) {
+              await github.rest.git.updateRef({
+                ...repository, ref: `heads/${publishingBranch}`, sha, force: false
+              });
+            }
+            if (await readHead(publishingBranch) !== sha) {
+              throw new Error('The publishing branch does not match the approved revision.');
+            }
+            // GITHUB_TOKEN branch updates do not themselves start a Pages build.
+            await github.rest.repos.requestPagesBuild(repository);
+            await core.summary
+              .addHeading('Pages build requested')
+              .addRaw(`Revision: ${sha}\n\n`)
+              .addLink('Passing checks for this revision', latest.html_url)
+              .addRaw('\n\nThe publishing branch was fast-forwarded. Confirm the subsequent Pages build and live site before reporting publication complete.')
+              .write();

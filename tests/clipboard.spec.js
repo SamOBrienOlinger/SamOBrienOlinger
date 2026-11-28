@@ -1,8 +1,8 @@
 const { test, expect } = require('@playwright/test');
 
 test('selected page text copies and pastes without HTML or file attachments', async ({ page }) => {
-  await page.goto('/');
-  const text = 'empower people and strengthen communities';
+  await page.goto('./');
+  const text = (await page.locator('.lede').textContent()).trim();
   await page.evaluate(text => {
     const node = document.querySelector('.lede').firstChild;
     const start = node.textContent.indexOf(text);
@@ -45,7 +45,7 @@ test('selected page text copies and pastes without HTML or file attachments', as
 });
 
 test('empty selections and editable fields retain their normal Copy behavior', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   const results = await page.evaluate(() => {
     const selection = window.getSelection();
     const copy = target => {
@@ -76,7 +76,7 @@ test('empty selections and editable fields retain their normal Copy behavior', a
 });
 
 test('Copy falls back to the browser when a clipboard write is unavailable', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   const prevented = await page.evaluate(() => {
     const range = document.createRange();
     range.selectNodeContents(document.querySelector('.lede'));
