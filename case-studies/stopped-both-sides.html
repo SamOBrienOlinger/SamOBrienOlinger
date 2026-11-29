@@ -34,9 +34,9 @@
         <button class="theme-toggle" type="button" aria-label="Switch to dark theme" hidden><span aria-hidden="true">◐</span></button>
       </div>
       <nav class="site-nav case-study-nav" id="site-nav" aria-label="Portfolio">
-        <a href="../index.html#work">Software</a>
-        <a href="../index.html#research">Research</a>
-        <a href="../index.html#people">People</a>
+        <a href="../index.html#work">Work</a>
+        <a href="../index.html#experiments">Experiments</a>
+        <a href="../index.html#about">About</a>
         <a href="../index.html#contact">Contact</a>
       </nav>
     </div>
@@ -48,8 +48,8 @@
       <header class="case-study-hero">
         <p class="case-study-kicker">Case study · Interactive learning</p>
         <h1 id="case-study-title">Stopped: Both Sides</h1>
-        <p class="case-study-lede">One fictional encounter. Two perspectives. A way to explore the reasoning behind a decision.</p>
-        <p>I created a browser-based resource about human and civil rights, responsibilities and Garda decision-making in the Republic of Ireland. People can respond as a member of the public or as a Garda, then compare both answers at the same moment.</p>
+        <p class="case-study-lede">Preserve the moment. Change the perspective.</p>
+        <p>I designed and built an interactive learning resource in which a shared fictional encounter becomes a sequence of choices, explanations and comparisons. The frontend keeps the situation legible while the visitor changes role.</p>
         <div class="case-study-actions">
           <a class="button primary" href="https://samobrienolinger.github.io/stopped-both-sides/">Explore the public perspective</a>
           <a class="button secondary" href="https://samobrienolinger.github.io/stopped-both-sides/garda/">Explore the Garda perspective</a>
@@ -72,26 +72,34 @@
       <div class="case-study-reading-layout">
         <nav class="case-study-toc" aria-label="Case study sections">
           <p class="case-study-toc-label">In this case study</p>
-          <a href="#problem">Problem</a><a href="#contribution">My contribution</a><a href="#decisions">Design decisions</a><a href="#implementation">Implementation</a><a href="#evidence">Evidence</a><a href="#next-steps">Next steps</a>
+          <a href="#problem">The challenge</a><a href="#interaction">The interaction</a><a href="#implementation">Implementation</a><a href="#decisions">Design decisions</a><a href="#demonstration">Demonstration</a><a href="#accessibility">Accessibility</a><a href="#next-steps">Outcome and next steps</a>
         </nav>
 
         <div class="case-study-body">
           <section class="case-study-section" id="problem" aria-labelledby="problem-title">
-            <h2 id="problem-title">The problem and audience</h2>
+            <h2 id="problem-title">The challenge</h2>
             <p>A list of rights or powers does not necessarily explain how a difficult encounter unfolds. The design challenge was to make that information explorable: a person encounters a situation, chooses a response and can examine the explanation in context.</p>
             <p>The resource supports individual exploration and discussion with educators or community groups. My background in sociology and policing research informs the questions it asks; the scenarios remain fictional learning material.</p>
             <h3>Working within clear boundaries</h3>
             <p>Comparing viewpoints must preserve the different powers and responsibilities of the public and the state. Feedback must not suggest that cooperation guarantees safety or that a person is responsible for someone else’s misconduct. The project provides general education, not individual legal advice or accredited Garda training.</p>
           </section>
 
-          <section class="case-study-section" id="contribution" aria-labelledby="contribution-title">
-            <h2 id="contribution-title">My contribution</h2>
+          <section class="case-study-section" id="interaction" aria-labelledby="interaction-title"><h2 id="interaction-title">The interaction</h2><p>The learner chooses a public or Garda perspective, reads a situation and selects a response. Feedback explains the decision; switching perspective keeps the same moment available for comparison. The different roles retain their own responsibilities and choices.</p><p>The portfolio sample reduces this to one encounter and a small state machine: choose a role, decide, reveal an explanation, compare and reset. A previous answer stays visible when the visitor changes role, so the comparison has context.</p></section>
+
+          <section class="case-study-section" id="implementation" aria-labelledby="implementation-title">
+            <h2 id="implementation-title">Implementation</h2>
+            <p>The application uses HTML, CSS and native JavaScript modules, with no application build step or backend. The two entry points share the underlying experience, including situation content, branching behaviour and responsive presentation.</p>
+            <p>The browser-check definitions cover Chromium, Firefox and WebKit, narrow and wide layouts, language and reading preferences, perspective switching, reload and saved progress. These are inspectable engineering provisions; passing results belong to a particular tested revision.</p>
+          <p>In the source application, <a href="https://github.com/SamOBrienOlinger/stopped-both-sides/blob/ddb0b31d0340841190449f648267b9fcb960cab5/data.mjs">scenario records</a> define the public prompt, responses and feedback; <a href="https://github.com/SamOBrienOlinger/stopped-both-sides/blob/ddb0b31d0340841190449f648267b9fcb960cab5/encounters/counterparts.mjs">matched counterpart records</a> provide the shared scene and Garda interaction. That separation lets the interface present two views of the same event without inventing equivalence between them.</p>
+          <div class="case-study-contribution" id="contribution" aria-labelledby="contribution-title">
+            <h3 id="contribution-title">My contribution</h3>
             <p>I brought the interaction design, fictional content and front-end implementation together in one independent project. The repository credits me as its creator and records the sources, educational rationale, architecture and review boundaries.</p>
             <p>Legal, professional, academic and community publications inform the learning material. They are cited sources, not endorsements. The illustration credits identify OpenAI image generation; third-party materials retain their own acknowledgements and terms.</p>
+          </div>
           </section>
 
           <section class="case-study-section" id="decisions" aria-labelledby="decisions-title">
-            <h2 id="decisions-title">Key design decisions</h2>
+            <h2 id="decisions-title">Design decisions</h2>
             <div class="case-study-grid">
               <div><h3>Keep the situation shared</h3><p>Switching perspective returns to the same moment and retains both answers. The active role’s choice determines the next branch, making comparison part of the interaction.</p></div>
               <div><h3>Make the reasoning available</h3><p>Choices connect to explanations, learning points and supporting references. A paired recap lets the learner revisit decisions rather than rely on a score alone.</p></div>
@@ -104,14 +112,10 @@
             </figure>
           </section>
 
-          <section class="case-study-section" id="implementation" aria-labelledby="implementation-title">
-            <h2 id="implementation-title">Implementation</h2>
-            <p>The application uses HTML, CSS and native JavaScript modules, with no application build step or backend. The two entry points share the underlying experience, including situation content, branching behaviour and responsive presentation.</p>
-            <p>The browser-check definitions cover Chromium, Firefox and WebKit, narrow and wide layouts, language and reading preferences, perspective switching, reload and saved progress. These are inspectable engineering provisions; passing results belong to a particular tested revision.</p>
-          </section>
+          <section class="case-study-section" id="demonstration" aria-labelledby="demonstration-title"><h2 id="demonstration-title">Demonstration</h2><p>Try a single source-derived street enquiry in the portfolio. Choose either role, select a response and open its explanation before comparing the other perspective.</p><a class="case-study-demo-link" href="../index.html#sample-encounter"><span>01 / Interactive learning</span><strong>Try the sample encounter</strong><span>Choose · Decide · Understand · Compare</span></a><p class="case-study-demo-note">This is a compact educational sample, not legal advice. The complete resource contains the wider scenario, learning controls and source references.</p></section>
 
-          <section class="case-study-section case-study-evidence" id="evidence" aria-labelledby="evidence-title">
-            <h2 id="evidence-title">Evidence and project record</h2>
+          <section class="case-study-section" id="accessibility" aria-labelledby="accessibility-title"><h2 id="accessibility-title">Accessibility and responsiveness</h2><p>The interface separates role controls, response buttons and explanatory content, rather than making the illustration the only way to act. The portfolio sample provides keyboard-operable buttons, visible focus, status announcements, reduced-motion handling and an explicit reset.</p><p>The full project's documented browser coverage includes reading preferences, language direction, shared encounters and saved progress. That source-project coverage is distinct from tests of this portfolio's smaller demonstration. Automated checks do not establish full WCAG conformance or replace assistive-technology review.</p>          <div class="case-study-evidence" id="evidence" aria-labelledby="evidence-title">
+            <h3 id="evidence-title">Evidence and project record</h3>
             <p>Source documentation checked on <time datetime="2026-11-28">28 November 2026</time>, at revision <code>9e6ced2</code>. The links below preserve that reviewed version.</p>
             <ul>
               <li><a href="https://github.com/SamOBrienOlinger/stopped-both-sides/blob/9e6ced214a7fdb5e254b0814844a312d9d1105ac/README.md">Project overview, creator credit and educational boundaries</a></li>
@@ -120,11 +124,11 @@
               <li><a href="https://github.com/SamOBrienOlinger/stopped-both-sides/blob/9e6ced214a7fdb5e254b0814844a312d9d1105ac/docs/CONTENT-REVIEW.md">Dated content and source review record</a></li>
             </ul>
             <p>The source record supports the implementation described here. It does not establish improved learning, legal sign-off or independent accessibility certification. WCAG 2.2 AA is the project’s stated target.</p>
-          </section>
+          </div></section>
 
           <section class="case-study-section" id="next-steps" aria-labelledby="next-steps-title">
-            <h2 id="next-steps-title">Current scope and next steps</h2>
-            <p>The prototype makes the design proposition available to explore: one encounter, retained answers and an opportunity to compare reasoning. The next stage is to evaluate that proposition with the people it is intended to serve.</p>
+            <h2 id="next-steps-title">Outcome and next steps</h2>
+            <p>The implemented interaction makes retained context and role-specific feedback available to explore. The portfolio sample demonstrates that frontend behaviour locally; it does not establish a learning outcome or replace the complete resource.</p>
             <ul>
               <li>Arrange specialist legal and language review of the learning content.</li>
               <li>Evaluate complete journeys with disabled users and relevant assistive technologies.</li>
@@ -138,7 +142,7 @@
 
   <footer class="case-study-footer">
     <div class="container">
-      <p>Have a digital project, a research question or a community idea?</p>
+      <p>Have an interface to explore or an idea to build?</p>
       <a class="text-link" href="../index.html#contact">Get in touch with Sam</a>
       <nav aria-label="More case studies"><a href="saggart-citywest.html">Saggart &amp; Citywest Together</a><a href="spoodlespace.html">SpoodleSpace</a><a href="../index.html#work">All selected work</a></nav>
       <p>© <span id="year">2026</span> Sam O’Brien-Olinger · Sam Tim Solutions</p>

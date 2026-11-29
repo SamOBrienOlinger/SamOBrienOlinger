@@ -3,9 +3,9 @@
 
   const stack = document.querySelector('[data-focus-reveal]');
   if (!stack || !window.matchMedia || !('IntersectionObserver' in window)) return;
-  const cards = Array.from(stack.children).map(section => ({
-    section,
-    panel: section.querySelector('.focus-overview'),
+  const cards = Array.from(stack.querySelectorAll('.focus-overview')).map(panel => ({
+    section: panel.closest('section'),
+    panel,
     inView: false,
     hasRevealed: false
   })).filter(card => card.panel);
