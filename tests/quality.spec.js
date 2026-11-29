@@ -80,6 +80,9 @@ test('the flagship project leads a readable, uncropped project layout at narrow 
             copy: rect(article.querySelector('.featured-project-copy')),
             title: article.querySelector('h3').textContent.trim(), link: rect(link),
             clippedContent: Array.from(article.querySelectorAll('h3, p, dl, a')).flatMap(element => {
+              // Inactive preview panels are hidden by the actual UI state.
+              // Only painted elements have geometry to compare with the card.
+              if (!element.getClientRects().length || element.closest('.sr-only')) return [];
               const item = rect(element);
               const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
               const textBoxes = [];

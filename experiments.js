@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const section = document.querySelector('#experiments');
-  if (!section) return;
+  if (!section || section.classList.contains('experiments-ready')) return;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const width = section.querySelector('#composition-width');
   const frame = section.querySelector('[data-composition-frame]');
@@ -28,6 +28,9 @@
   const eased = section.querySelector('[data-motion-eased]');
   const pause = section.querySelector('[data-motion-pause]');
   const status = section.querySelector('[data-motion-status]');
+  const motionSignals = [steady, eased];
+  const readTrackWidths = () => motionSignals.map(signal => signal.parentElement.clientWidth);
+  let trackWidths = readTrackWidths();
   let animations = [];
   let generation = 0;
   const label = () => easing.options[easing.selectedIndex].text;
@@ -38,6 +41,23 @@
     pause.disabled = true;
     pause.textContent = 'Pause';
   };
+  // A transform endpoint belongs to the width at which it was calculated.
+  // Reset running, paused and filled animations when that constraint changes.
+  const trackSizeChanged = () => {
+    const nextWidths = readTrackWidths();
+    const changed = nextWidths.some((value, index) => value !== trackWidths[index]);
+    trackWidths = nextWidths;
+    if (!changed || (!animations.length && !motionSignals.some(signal => signal.style.transform))) return;
+    cancel();
+    motionSignals.forEach(signal => { signal.style.transform = ''; });
+    status.textContent = 'Available space changed. Motion reset to the start. Press Play / replay to compare at the new width.';
+  };
+  if ('ResizeObserver' in window) {
+    const trackObserver = new ResizeObserver(trackSizeChanged);
+    motionSignals.forEach(signal => trackObserver.observe(signal.parentElement));
+  } else {
+    window.addEventListener('resize', trackSizeChanged, { passive: true });
+  }
   const updateMotionLabels = () => {
     section.querySelector('#motion-duration-value').textContent = `${duration.value} ms`;
     section.querySelector('[data-motion-easing-label]').textContent = label();
@@ -50,15 +70,15 @@
     cancel();
     steady.style.transform = '';
     eased.style.transform = '';
-    const tracks = [steady, eased];
-    const distances = tracks.map(signal => Math.max(0, signal.parentElement.clientWidth - signal.offsetWidth));
+    trackWidths = readTrackWidths();
+    const distances = motionSignals.map((signal, index) => Math.max(0, trackWidths[index] - signal.offsetWidth));
     if (reducedMotion.matches || typeof steady.animate !== 'function') {
-      tracks.forEach((signal, index) => { signal.style.transform = `translateX(${distances[index]}px)`; });
+      motionSignals.forEach((signal, index) => { signal.style.transform = `translateX(${distances[index]}px)`; });
       status.textContent = reducedMotion.matches ? 'Reduced motion: both signals are shown at their destination without travel.' : 'The destination is shown. Animation is unavailable in this browser.';
       return;
     }
     const run = generation;
-    animations = tracks.map((signal, index) => signal.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${distances[index]}px)` }], { duration: Number(duration.value), easing: index === 0 ? 'linear' : easing.value, fill: 'forwards' }));
+    animations = motionSignals.map((signal, index) => signal.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${distances[index]}px)` }], { duration: Number(duration.value), easing: index === 0 ? 'linear' : easing.value, fill: 'forwards' }));
     pause.disabled = false;
     status.textContent = `Playing ${duration.value} ms: linear compared with ${label().toLowerCase()}.`;
     Promise.all(animations.map(animation => animation.finished)).then(() => {

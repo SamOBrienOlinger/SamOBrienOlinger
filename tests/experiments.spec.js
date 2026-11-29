@@ -49,6 +49,50 @@ test('motion compares real animations and supports pause, resume and reset', asy
   await expect(page.locator('[data-motion-pause]')).toBeDisabled();
 });
 
+for (const state of ['playing', 'paused', 'finished']) {
+  test(`resizing ${state} motion clears the old endpoint and replay uses the new width`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto('./#motion-studio');
+    const signal = page.locator('[data-motion-eased]');
+    const duration = page.locator('#motion-duration');
+    await duration.focus();
+    await duration.press(state === 'finished' ? 'Home' : 'End');
+    const beforeWidth = await signal.evaluate(element => element.parentElement.clientWidth);
+    await page.getByRole('button', { name: 'Play / replay' }).click();
+    if (state === 'paused') await page.getByRole('button', { name: 'Pause', exact: true }).click();
+    if (state === 'finished') await expect(page.locator('[data-motion-status]')).toContainText('Both arrived together');
+    if (state === 'playing') expect(await signal.evaluate(element => element.getAnimations()[0].playState)).toBe('running');
+    await page.setViewportSize({ width: 320, height: 800 });
+    await expect(page.locator('[data-motion-status]')).toContainText('Motion reset to the start');
+    await expect(page.locator('[data-motion-pause]')).toBeDisabled();
+    await expect(page.locator('[data-motion-pause]')).toHaveText('Pause');
+    const reset = await page.locator('[data-motion-steady], [data-motion-eased]').evaluateAll(elements => elements.map(element => {
+      const signalBox = element.getBoundingClientRect();
+      const trackBox = element.parentElement.getBoundingClientRect();
+      return { animations: element.getAnimations().length, offset: Math.abs(signalBox.left - trackBox.left), trackWidth: element.parentElement.clientWidth, contained: signalBox.right <= trackBox.right + 1 };
+    }));
+    for (const result of reset) {
+      expect(result.animations).toBe(0);
+      expect(result.offset).toBeLessThanOrEqual(1);
+      expect(result.trackWidth).toBeLessThan(beforeWidth);
+      expect(result.contained).toBe(true);
+    }
+    await duration.focus();
+    await duration.press('Home');
+    await page.getByRole('button', { name: 'Play / replay' }).click();
+    await expect(page.locator('[data-motion-status]')).toContainText('Both arrived together');
+    const destinations = await page.locator('[data-motion-steady], [data-motion-eased]').evaluateAll(elements => elements.map(element => {
+      const signalBox = element.getBoundingClientRect();
+      const trackBox = element.parentElement.getBoundingClientRect();
+      return { endGap: Math.abs(signalBox.right - trackBox.right), contained: signalBox.left >= trackBox.left - 1 && signalBox.right <= trackBox.right + 1 };
+    }));
+    for (const result of destinations) {
+      expect(result.contained).toBe(true);
+      expect(result.endGap).toBeLessThanOrEqual(1);
+    }
+  });
+}
+
 test.describe('experiments without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
   test('keeps a coherent static preview and explains the available source', async ({ page }) => {
