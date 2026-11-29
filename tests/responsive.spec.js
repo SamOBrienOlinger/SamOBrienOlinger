@@ -119,7 +119,7 @@ test('every project keeps one main image and a live link without mobile overflow
     if (index < projects.length - 1) await page.getByRole('button', { name: 'Next project', exact: true }).click();
   }
   await expect(page.locator('[data-project="allyindex"] .project-links a.text-link')).toHaveAttribute('href', 'https://declan444.github.io/24-7-hackathon-team9/index.html');
-  await expect(page.locator('.featured-project a[href*="github.com/"]')).toHaveCount(3);
+  await expect(page.locator('.featured-project .project-links a.source-link[href*="github.com/"]')).toHaveCount(3);
 });
 
 test('theme and menu work when preference storage is blocked', async ({ page }) => {
@@ -210,7 +210,7 @@ test('the hero retains its identity and three readable colour steps in both them
     'Check the rendered colours once per browser engine.');
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });
   await page.goto('./');
-  await expect(page.locator('.hero .lede')).toHaveText('I build digital learning and community resources, bringing software development together with research into people and society.');
+  await expect(page.locator('.hero .lede')).toHaveText('I build playful, accessible interfaces for learning and exploration. Research and community experience help shape the ideas behind them.');
   await expect(page.locator('.brand-name > span')).toHaveText(['Sam', 'Tim', 'Solutions']);
   await expect(page.locator('#hero-title > span')).toHaveText(['Curiosity', 'Creativity', 'Purpose']);
   for (const scheme of ['light', 'dark']) {
