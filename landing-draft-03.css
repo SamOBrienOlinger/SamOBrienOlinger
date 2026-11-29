@@ -1,0 +1,60 @@
+/* Concept 03 — Tidal Craft. Light original identity with precise tactile states. */
+:root {
+  --paper:#f4f8f8; --surface:#ffffff; --ink:#142e46; --navy-mid:#266e77;
+  --navy-light:#3a8491; --muted:#516775; --accent:#087d78;
+  --line:#cadce0; --soft:#e7f1f1; --warm-accent:#ffe4ab; --warm-accent-shade:#f1d093;
+  --section-software:#153651; --section-software-hover:#22475f;
+  --section-research:#29677b; --section-research-hover:#387e8f;
+  --section-people:#d6f0ed; --section-people-hover:#c1e2dd;
+}
+html[data-theme="dark"] {
+  --paper:#0d1e2b; --surface:#172f40; --ink:#edf6f8; --navy-mid:#a7d9d8;
+  --navy-light:#81bdc6; --muted:#b5cbd4; --accent:#86ded1;
+  --line:#335465; --soft:#204253; --warm-accent:#66543c; --warm-accent-shade:#796347;
+  --section-software:#214e62; --section-software-hover:#2a6578; --section-research:#285c6b;
+  --section-research-hover:#36798a; --section-people:#2a5c61; --section-people-hover:#357175;
+}
+.site-header { background:var(--paper); border-bottom:1px solid var(--line); }
+.brand { letter-spacing:-.045em; font-weight:650; }
+.site-nav a { border-radius:.75rem; transition:color .2s ease, background-color .2s ease, transform .2s cubic-bezier(.2,.8,.2,1); }
+.site-nav a[aria-current="location"] { box-shadow:inset 0 -3px 0 currentColor; text-decoration:none; }
+.hero { padding-block:clamp(1.75rem,4vw,3.4rem); }
+.hero #hero-title { letter-spacing:-.075em; font-weight:740; }
+.hero #hero-title > span { position:relative; transform-origin:left center; }
+.hero #hero-title > span:nth-child(2) { color:var(--navy-mid); }
+.hero #hero-title > span:nth-child(3) { color:var(--navy-light); }
+.hero .lede { font-size:clamp(1.07rem,2vw,1.27rem); line-height:1.6; }
+.hero-image { position:relative; isolation:isolate; }
+.hero-image::after {
+ content:""; position:absolute; inset:auto 4% 0; height:2px;
+ border-radius:99px; background:linear-gradient(90deg,transparent,var(--accent),transparent);
+ opacity:.68; pointer-events:none;
+}
+.hero-image img { border-radius:.9rem; border:1px solid var(--line); box-shadow:0 16px 43px rgba(21,58,74,.11); }
+.approach { gap:clamp(.9rem,2vw,1.4rem); }
+.focus-overview, .focus-overview[open] { border-radius:1rem; border-width:1px; }
+.focus-overview > summary, .focus-overview[open] > summary { border-radius:.95rem; }
+.focus-overview[open] > summary { border-radius:.95rem .95rem 0 0; }
+.focus-overview > .accordion-content { border-radius:0 0 .95rem .95rem; }
+.focus-overview > summary .accordion-icon { transition:transform .26s cubic-bezier(.2,.8,.2,1),border-color .2s ease; }
+.focus-overview[open] > summary .accordion-icon { transform:rotate(90deg); }
+.project-media { border:1px solid var(--line); border-radius:.8rem; }
+.project-links > .text-link { background:var(--warm-accent); border-color:var(--section-software); }
+.carousel-arrow { border:1px solid var(--line); }
+.contact-section,.site-footer { background:#123149; }
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+ .hero #hero-title > span { transition:transform .32s cubic-bezier(.2,.8,.2,1),filter .3s ease; }
+ .hero #hero-title > span:hover { transform:translateX(.09em); filter:brightness(1.12); }
+ .hero-image img { transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s ease; }
+ .hero-image:hover img { transform:translateY(-5px) scale(1.008); box-shadow:0 24px 55px rgba(21,58,74,.17); }
+ .focus-overview { transition:filter .24s ease,box-shadow .24s ease; }
+ .focus-overview:hover { box-shadow:0 14px 35px rgba(17,66,78,.12); }
+ .site-nav a:hover { transform:translateY(-2px); }
+ .project-media img { transition:transform .35s cubic-bezier(.2,.8,.2,1); }
+ .project-media:hover img { transform:scale(1.018); }
+ .carousel-arrow:hover { transform:scale(1.05); }
+}
+@media (prefers-reduced-motion:reduce) {
+ .hero-image img, .hero #hero-title > span, .focus-overview,
+ .focus-overview > summary .accordion-icon, .project-media img, .site-nav a { transition:none !important; transform:none !important; }
+}

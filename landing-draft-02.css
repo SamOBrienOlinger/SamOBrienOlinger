@@ -1,0 +1,59 @@
+/* Concept 02 — Atlantic After Dark. Same words and component positions as main. */
+:root {
+  --paper:#f0f5f6; --surface:#ffffff; --ink:#183343; --navy-mid:#285979;
+  --navy-light:#507f93; --muted:#516979; --accent:#177c77;
+  --line:#d1e0e3; --soft:#e4eff0; --warm-accent:#f4ddb1; --warm-accent-shade:#e8c88d;
+  --section-software:#173b51; --section-software-hover:#234f69;
+  --section-research:#285b65; --section-research-hover:#356e78;
+  --section-people:#d9ece9; --section-people-hover:#c5dfda;
+}
+html[data-theme="dark"] {
+  --paper:#0b1924; --surface:#152b39; --ink:#edf6f6; --navy-mid:#a9d4dd;
+  --navy-light:#9ec9c6; --muted:#bed1d8; --accent:#9ee1d0;
+  --line:#375365; --soft:#213c4c; --warm-accent:#3b4437;
+  --warm-accent-shade:#53533b; --section-software:#244959;
+  --section-software-hover:#2c6273; --section-research:#315962;
+  --section-research-hover:#42747d; --section-people:#294f53; --section-people-hover:#386469;
+}
+.site-header { background:var(--paper); border-bottom-color:var(--line); }
+.brand { font-weight:600; letter-spacing:-.05em; }
+.site-nav a { box-shadow:none; border-radius:.45rem; font-weight:600; }
+.site-nav a[href="#people"] { color:var(--ink); }
+.hero {
+  margin-top:clamp(.6rem,2vw,1.65rem);
+  margin-bottom:clamp(.8rem,2vw,1.25rem);
+  padding-block:clamp(1.75rem,4vw,3rem);
+  border-radius:clamp(.9rem,1.9vw,1.5rem);
+  background:radial-gradient(ellipse at 86% 14%,rgba(61,119,126,.26),transparent 43%),#102b3a;
+  color:#f0f6f4;
+  box-shadow:0 22px 55px rgba(5,28,43,.12);
+}
+.hero #hero-title { letter-spacing:-.075em; font-weight:660; }
+.hero #hero-title > span:nth-child(1) { color:#f7faf8; }
+.hero #hero-title > span:nth-child(2) { color:#c0ddd9; }
+.hero #hero-title > span:nth-child(3) { color:#91c8bf; }
+.hero .lede { color:#d3e4e4; font-size:clamp(1.07rem,1.8vw,1.27rem); }
+.hero-image { position:relative; }
+.hero-image img { border-radius:.7rem; border:1px solid #597581; box-shadow:0 24px 56px rgba(0,0,0,.3); }
+.approach { gap:1.1rem; }
+.focus-overview,.focus-overview[open] { border-radius:1rem; border-width:1px; box-shadow:0 9px 28px rgb(17 50 63 / .07); }
+.focus-overview > summary,.focus-overview[open] > summary { border-radius:.95rem; }
+.focus-overview[open] > summary { border-radius:.95rem .95rem 0 0; }
+.focus-overview > .accordion-content { border-radius:0 0 .95rem .95rem; }
+.approach-people { --focus-background:#143a4c; --focus-hover:#1c4b5d; }
+.approach-play { --focus-background:#2b5a65; --focus-hover:#36727b; }
+.approach-simplify { --focus-background:#d1e9e4; --focus-hover:#bcdad2; --focus-color:#173642; }
+.focus-label h3 { font-weight:660; }
+.project-media { border-radius:.75rem; }
+.project-links > .text-link { border-color:var(--line); background:var(--warm-accent); color:#173642; }
+.contact-section,.site-footer { background:#0d2534; }
+@media (min-width:64rem) {
+  .hero { padding-inline:clamp(2rem,4vw,4rem); }
+  .hero #hero-title { font-size:clamp(3.3rem,5vw,5rem); }
+}
+@media (hover:hover) and (pointer:fine) {
+ .focus-overview > summary:hover { filter:brightness(1.09); }
+ .hero-image img { transition:box-shadow .25s ease; }
+ .hero-image:hover img { box-shadow:0 27px 70px rgba(0,0,0,.38); }
+}
+@media (prefers-reduced-motion:reduce) { .hero-image img { transition:none; } }

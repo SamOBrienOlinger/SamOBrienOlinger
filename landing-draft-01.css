@@ -1,0 +1,55 @@
+/* Concept 01 — Quiet Editorial. Full main-branch markup/content. */
+:root {
+  --paper:#f8f8f5; --surface:#ffffff; --ink:#192b36; --navy-mid:#345964;
+  --navy-light:#547e7c; --muted:#52666d; --accent:#176e65;
+  --line:#dce2de; --soft:#eff3f0; --warm-accent:#e7f2ed; --warm-accent-shade:#d4e7df;
+  --section-software:#173c42; --section-software-hover:#24565c;
+  --section-research:#30666b; --section-research-hover:#3e777c;
+  --section-people:#dcebe5; --section-people-hover:#cbded4; --radius:.8rem;
+}
+html[data-theme="dark"] {
+  --paper:#121f25; --surface:#192a30; --ink:#eef3ee; --navy-mid:#b2d4cb;
+  --navy-light:#8ebcaf; --muted:#bfd0cd; --accent:#a4dbcc; --line:#3d5354;
+  --soft:#263a3e; --warm-accent:#294c47; --warm-accent-shade:#32635d;
+  --section-software:#24484d; --section-software-hover:#306065;
+  --section-research:#31545a; --section-research-hover:#43717a;
+  --section-people:#3c5e56; --section-people-hover:#4d7268;
+}
+.site-header { background:var(--paper); border-bottom:1px solid var(--line); }
+.brand { font-weight:600; letter-spacing:-.045em; }
+.site-nav a, .site-nav a[href="#work"], .site-nav a[href="#research"],
+.site-nav a[href="#people"], .site-nav a[href="#contact"] {
+  --nav-background:transparent; --nav-hover:var(--soft); --nav-color:var(--ink);
+  border:1px solid transparent; border-radius:.35rem;
+  background:transparent; color:var(--ink);
+  font-size:.9rem; letter-spacing:.015em;
+}
+.site-nav a[aria-current="location"] { box-shadow:none; text-decoration:underline; text-underline-offset:.5em; text-decoration-thickness:2px; text-decoration-color:var(--accent); }
+.hero { padding-block:clamp(2rem,5vw,4.25rem) clamp(2rem,5vw,3.5rem); }
+.hero #hero-title { font-weight:680; letter-spacing:-.076em; line-height:1.04; }
+.hero #hero-title > span:nth-child(2) { color:var(--navy-mid); }
+.hero #hero-title > span:nth-child(3) { color:var(--navy-light); }
+.hero .lede { font-size:clamp(1.05rem,1.8vw,1.28rem); font-weight:400; line-height:1.6; }
+.hero-image img { border:1px solid var(--line); border-radius:.55rem; box-shadow:0 19px 48px rgb(10 34 38 / .09); }
+.approach { gap:clamp(.85rem,2vw,1.4rem); }
+.focus-overview, .focus-overview[open] { color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:.75rem; box-shadow:none; }
+.focus-overview > summary, .focus-overview[open] > summary { border-radius:.65rem; }
+.focus-overview > summary .accordion-icon { border-color:var(--line); color:var(--accent); }
+.focus-overview > .accordion-content { border-color:var(--line); border-radius:0 0 .7rem .7rem; }
+.approach-software .focus-overview > summary { border-inline-start:4px solid var(--accent); }
+.approach-research .focus-overview > summary { border-inline-start:4px solid var(--navy-mid); }
+.approach-community .focus-overview > summary { border-inline-start:4px solid #8ca9a0; }
+.focus-label h3 { font-weight:620; letter-spacing:-.045em; }
+.focus-label > p { color:var(--muted); font-weight:400; }
+.project-media { border:1px solid var(--line); border-radius:.6rem; }
+.project-links > .text-link { background:var(--warm-accent); color:var(--ink); border-color:var(--line); }
+.contact-section,.site-footer { background:#18303a; }
+@media(min-width:64rem) {
+  .site-nav,.nav-ready .site-nav:not(.is-open) { gap:clamp(.5rem,2vw,1.5rem); }
+  .hero #hero-title { font-size:clamp(3.7rem,5.6vw,5.65rem); }
+}
+@media (hover:hover) and (pointer:fine) {
+  .site-nav a:hover { background:var(--soft); }
+  .focus-overview > summary:hover { background:var(--soft); }
+}
+@media(prefers-reduced-motion:reduce) { .hero-image img { animation:none; transition:none; } }
