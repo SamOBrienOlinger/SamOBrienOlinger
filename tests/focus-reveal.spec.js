@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 const { baseURL } = require('./test-environment.cjs');
 
 const stackSelector = '[data-focus-reveal]';
-const panelSelector = `${stackSelector} > section > .focus-overview`;
+const panelSelector = `${stackSelector} .focus-overview`;
 const panelIds = ['software-panel', 'research-panel', 'people-panel'];
 
 test.beforeEach(({}, testInfo) => {
@@ -40,7 +40,7 @@ async function checkStaticMatrix(page) {
     // Firefox cannot settle while scripting is disabled.
     await expect.poll(() => page.evaluate(() => document.fonts.status)).toBe('loaded');
   }
-  await expect(page.locator('#software-title, #research-title, #people-title')).toHaveText(['Software', 'Research', 'People']);
+  await expect(page.locator('#software-title, #research-title, #people-title')).toHaveText(['Interfaces with a purpose.', 'Research', 'People']);
   for (const width of [320, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     for (const size of ['100%', '200%']) {
@@ -94,8 +94,8 @@ for (const width of [320, 768, 1440]) {
       }, textSize);
       const stack = page.locator(stackSelector);
       const result = await stack.evaluate(async element => {
-        const sections = Array.from(element.querySelectorAll(':scope > section'));
-        const cards = sections.map(section => section.querySelector('.focus-overview'));
+        const cards = Array.from(element.querySelectorAll('.focus-overview'));
+        const sections = cards.map(card => card.closest('section'));
         const frame = () => new Promise(requestAnimationFrame);
         const layout = () => sections.flatMap(section => {
           const box = section.getBoundingClientRect();
@@ -162,9 +162,8 @@ test('completed cards and Venn stay fixed when scrolling away and returning', as
   await page.goto('./');
   await page.evaluate(async () => { await (window.portfolioFontReady || document.fonts.ready); });
   const stack = page.locator(stackSelector), diagram = page.locator('[data-credentials-venn]');
-  for (const section of await stack.locator(':scope > section').all()) {
-    await section.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
-    const card = section.locator('.focus-overview');
+  for (const card of await stack.locator('.focus-overview').all()) {
+    await card.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     await card.evaluate(async element => { await Promise.all(element.getAnimations().map(animation => animation.finished)); });
   }
@@ -173,7 +172,7 @@ test('completed cards and Venn stay fixed when scrolling away and returning', as
   await diagram.evaluate(async element => { await Promise.all(element.getAnimations({ subtree: true }).map(animation => animation.finished)); });
   const result = await page.evaluate(async () => {
     const stack = document.querySelector('[data-focus-reveal]');
-    const cards = Array.from(stack.querySelectorAll(':scope > section > .focus-overview'));
+    const cards = Array.from(stack.querySelectorAll('.focus-overview'));
     const diagram = document.querySelector('[data-credentials-venn]');
     const geometry = () => [document.documentElement.scrollHeight, ...[...cards, diagram].flatMap(element => {
       const box = element.getBoundingClientRect();

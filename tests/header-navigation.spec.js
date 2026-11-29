@@ -11,7 +11,7 @@ test('short desktop navigation keeps the selected section active after scrolling
   await expect(page.locator('.menu-toggle')).toBeHidden();
   const nav = page.getByRole('navigation', { name: 'Primary', exact: true });
 
-  for (const [name, id] of [['Software', 'work'], ['Research', 'research']]) {
+  for (const [name, id] of [['Work', 'work'], ['Experiments', 'experiments'], ['About', 'about']]) {
     const link = nav.getByRole('link', { name, exact: true });
     const section = page.locator(`#${id}`);
     await link.click();

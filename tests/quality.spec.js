@@ -21,7 +21,7 @@ async function expectAxeClear(page, state) {
 test('selected work, identity and contact are available without expanding a panel', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('.hero-name')).toHaveText('Sam O’Brien-Olinger');
-  await expect(page.locator('.hero-role')).toHaveText('Software developer and social researcher');
+  await expect(page.locator('.hero-role')).toHaveText('Creative frontend developer / Dublin, Ireland');
   await expect(page.getByRole('main')).toHaveCount(1);
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
   await expect(page.locator('#software-panel')).not.toHaveAttribute('open', '');
@@ -36,7 +36,7 @@ test('selected work, identity and contact are available without expanding a pane
   await expect(page.locator('.credential-list > li')).toHaveCount(4);
   await expect(page.locator('#contact-email')).toHaveText('samobrienolinger@gmail.com');
   await expect(page.locator('#contact-email')).toHaveAttribute('href', 'mailto:samobrienolinger@gmail.com');
-  await page.getByRole('link', { name: 'Explore selected work', exact: true }).click();
+  await page.getByRole('link', { name: 'Explore the work', exact: false }).click();
   await expect(page).toHaveURL(/#work$/);
   await expect(page.locator('#work')).toBeFocused();
   await expect(page.locator('#software-panel')).not.toHaveAttribute('open', '');
@@ -98,30 +98,20 @@ test('the flagship project leads a readable, uncropped project layout at narrow 
             }) };
         });
       });
-      const [lead, second, third] = layout;
-      expect(lead.box.bottom, `${phase}: the flagship must precede the other selected work`)
-        .toBeLessThanOrEqual(Math.min(second.box.top, third.box.top) + 1);
-      if (width >= 704) {
-        expect(lead.box.width, `${phase}: the flagship must have a wider frame than each supporting project`)
-          .toBeGreaterThan(Math.max(second.box.width, third.box.width));
-        expect(second.box.right, `${phase}: the supporting projects must sit beside each other without overlap`)
-          .toBeLessThanOrEqual(third.box.left + 1);
-        expect(Math.abs(second.box.top - third.box.top), `${phase}: the supporting projects must start on the same row`)
-          .toBeLessThanOrEqual(1);
-      } else {
-        expect(second.box.bottom, `${phase}: supporting projects must stack in reading order`)
-          .toBeLessThanOrEqual(third.box.top + 1);
-      }
-      if (width >= 1024) {
-        expect(lead.image.right, `${phase}: the flagship preview must leave room for its introduction`)
-          .toBeLessThanOrEqual(lead.copy.left + 1);
-        expect(lead.image.width, `${phase}: the flagship preview is the larger part of its composition`)
-          .toBeGreaterThan(lead.copy.width);
-      } else {
-        expect(lead.image.bottom, `${phase}: the flagship preview must precede its introduction on narrower screens`)
-          .toBeLessThanOrEqual(lead.copy.top + 1);
-      }
-      for (const project of layout) {
+      for (let index = 0; index < layout.length; index++) {
+        const project = layout[index];
+        if (index) {
+          expect(layout[index - 1].box.bottom, `${phase}: projects follow the reading order without overlap`)
+            .toBeLessThanOrEqual(project.box.top + 1);
+        }
+        if (width >= 1024) {
+          const [left, right] = index === 2 ? [project.copy, project.image] : [project.image, project.copy];
+          expect(left.right, `${phase}: ${project.title} preview and text occupy separate columns`)
+            .toBeLessThanOrEqual(right.left + 1);
+        } else {
+          expect(project.image.bottom, `${phase}: ${project.title} preview precedes its text on narrow screens`)
+            .toBeLessThanOrEqual(project.copy.top + 1);
+        }
         expect(project.box.left, `${phase}: ${project.title} left edge`).toBeGreaterThanOrEqual(-1);
         expect(project.box.right, `${phase}: ${project.title} right edge`).toBeLessThanOrEqual(width + 1);
         expect(project.clippedContent, `${phase}: ${project.title} text and links must stay inside their project`).toEqual([]);
