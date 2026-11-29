@@ -1,11 +1,33 @@
 const { test, expect } = require('@playwright/test');
 const { baseURL } = require('./test-environment.cjs');
 
+test('the opening offers usable role controls on phone and desktop screens', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const width of [375, 390, 1440]) {
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto('./');
+    const roles = page.locator('[data-encounter-role]');
+    await expect(roles).toHaveCount(2);
+    const bounds = await roles.evaluateAll(buttons => buttons.map(button => {
+      const r = button.getBoundingClientRect();
+      return { top:r.top, bottom:r.bottom, viewport:innerHeight, enabled:!button.disabled };
+    }));
+    for (const role of bounds) {
+      expect(role.enabled).toBe(true);
+      expect(role.top).toBeGreaterThanOrEqual(0);
+      expect(role.bottom).toBeLessThanOrEqual(role.viewport);
+    }
+  }
+});
+
 test('creative portfolio navigation and legacy deep links remain available', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');
+  const menu = page.locator('.menu-toggle');
+  if (await menu.isVisible()) await menu.click();
   const nav = page.getByRole('navigation', { name: 'Primary', exact: true });
   await expect(nav.locator('a')).toHaveText(['Work', 'Experiments', 'About', 'Contact']);
+  if (await menu.isVisible()) await page.keyboard.press('Escape');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Frontend development for learning, play and exploration.');
   await expect(page.locator('.hero #sample-encounter')).toBeVisible();
   for (const id of ['work', 'experiments', 'about', 'research', 'people', 'career-background', 'contact']) {

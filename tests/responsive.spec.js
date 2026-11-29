@@ -119,7 +119,13 @@ test('every project keeps one main image and a live link without mobile overflow
     if (index < projects.length - 1) await page.getByRole('button', { name: 'Next project', exact: true }).click();
   }
   await expect(page.locator('[data-project="allyindex"] .project-links a.text-link')).toHaveAttribute('href', 'https://declan444.github.io/24-7-hackathon-team9/index.html');
-  await expect(page.locator('.featured-project a[href*="github.com/"]')).toHaveCount(3);
+  const featuredSources = page.locator('.featured-project .project-links a.source-link');
+  await expect(featuredSources).toHaveCount(3);
+  expect(await featuredSources.evaluateAll(links => links.map(link => link.href))).toEqual([
+    'https://github.com/SamOBrienOlinger/stopped-both-sides',
+    'https://github.com/SamOBrienOlinger/saggart-and-citywest-together',
+    'https://github.com/SamOBrienOlinger/spoodle-space-pp5'
+  ]);
 });
 
 test('theme and menu work when preference storage is blocked', async ({ page }) => {

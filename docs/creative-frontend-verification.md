@@ -31,6 +31,8 @@ Local baseline Node version was `20.10.0`. Pinned browser dependencies could not
 
 Additional local diagnostic review uses the existing Playwright Core 1.52 driver and installed system Chrome, with the static server and browser in the same process. Those checks and screenshots are supplementary; they are not reported as execution of the pinned test suite.
 
+That diagnostic completed **8 groups with 0 failures** on Chrome `158.0.8127.37`: image/navigation integrity; both encounter role journeys; topic selection and safe local drafting; real container/SVG/reduced-motion behaviour; seven widths with 100%/200% text; no-JavaScript fallback; and absence of runtime errors. Visual review covered the opening in both themes at 390 and 1440 pixels, Work, all experiments, About, Contact and all three case-study openings. The mobile review prompted moving role selection into the first phone screen; a touch-target check prompted a 44-pixel minimum height on the easing selector.
+
 The final exact-head workflow URL, passing/failing/skipped counts and visual-review findings are recorded in PR #22 and the delivery message. A successful automated axe run is limited evidence, not a claim of full WCAG 2.2 AA conformance. No Lighthouse score, formal screen-reader certification, physical-device result or measured user-impact claim is inferred.
 
 ## Preview and release

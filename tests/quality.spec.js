@@ -20,7 +20,7 @@ async function expectAxeClear(page, state) {
 
 test('selected work, identity and contact are available without expanding a panel', async ({ page }) => {
   await page.goto('./');
-  await expect(page.locator('.hero-name')).toHaveText('Sam O’Brien-Olinger');
+  await expect(page.locator('.hero-name')).toHaveText("Sam O'Brien-Olinger");
   await expect(page.locator('.hero-role')).toHaveText('Creative frontend developer / Dublin, Ireland');
   await expect(page.getByRole('main')).toHaveCount(1);
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
@@ -84,7 +84,11 @@ test('the flagship project leads a readable, uncropped project layout at narrow 
               const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
               const textBoxes = [];
               while (walker.nextNode()) {
-                if (!walker.currentNode.textContent.trim()) continue;
+                // Screen-reader-only new-tab hints deliberately occupy a
+                // clipped 1px box. Measure the visible link text, not the
+                // hidden hint's unpainted text range.
+                if (!walker.currentNode.textContent.trim()
+                  || walker.currentNode.parentElement?.closest('.sr-only')) continue;
                 const range = document.createRange();
                 range.selectNodeContents(walker.currentNode);
                 textBoxes.push(...Array.from(range.getClientRects(), fragment => ({ left: fragment.left, right: fragment.right })));
