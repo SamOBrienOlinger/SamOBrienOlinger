@@ -216,7 +216,7 @@
   if ('ResizeObserver' in window) new ResizeObserver(measureHeader).observe(header);
 
   // The last section above the reading line is stable even for very tall sections.
-  // Work and Research are nested within Approach; follow document order independently of menu order.
+  // The Approach contains Research and People; the active navbar state spans both subsections.
   const sections = navLinks.map(link => document.getElementById(link.hash.slice(1))).filter(Boolean)
     .sort((a, b) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
   let updateScheduled = false;

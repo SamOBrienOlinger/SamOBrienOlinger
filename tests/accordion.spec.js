@@ -14,7 +14,10 @@ test('Research and People accordions support pointer and keyboard activation', a
   await outerSummary.click();
   await expect(publishedWork).toBeHidden();
   await page.locator('.menu-toggle').click();
-  await page.getByRole('navigation', { name: 'Primary', exact: true }).getByRole('link', { name: 'Research', exact: true }).click();
+  await page.getByRole('navigation', { name: 'Primary', exact: true }).getByRole('link', { name: 'The Approach', exact: true }).click();
+  await expect(page).toHaveURL(/#approach$/);
+  await expect(page.locator('#approach')).toBeFocused();
+  await page.getByRole('navigation', { name: 'Explore The Approach' }).getByRole('link', { name: 'Research' }).click();
   await expect(page).toHaveURL(/#research$/);
   await expect(publishedWork).toBeHidden();
   await expect(page.locator('#research')).toBeFocused();
@@ -72,7 +75,7 @@ test('expanded Research and People content fits phones, dark mode and enlarged t
 });
 
 
-test('Software opens in place, retains its project when reopened, and fits enlarged text', async ({ page }) => {
+test('The Work opens in place, retains its project when reopened, and fits enlarged text', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' });
   await page.goto('./');
   const summary = page.locator('.approach #software-panel > summary');
@@ -93,7 +96,7 @@ test('Software opens in place, retains its project when reopened, and fits enlar
   await expect(content).toBeVisible();
   await expect(carousel).toHaveAttribute('data-current-project', 'spoodle');
   // Section navigation preserves the chosen disclosure state and project.
-  const workLink = page.getByRole('navigation', { name: 'Primary', exact: true }).getByRole('link', { name: 'Software', exact: true });
+  const workLink = page.getByRole('navigation', { name: 'Primary', exact: true }).getByRole('link', { name: 'The Work', exact: true });
   for (let attempt = 0; attempt < 2; attempt++) {
     await summary.click();
     await expect(content).toBeHidden();

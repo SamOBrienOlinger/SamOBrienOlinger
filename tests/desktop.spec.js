@@ -58,7 +58,7 @@ test('desktop navigation, focus links and carousel work without script errors', 
     await page.keyboard.press('Tab');
   }
   await expect(page.locator('#contact-email')).toBeFocused();
-  await nav.getByRole('link', { name: 'Software', exact: true }).click();
+  await nav.getByRole('link', { name: 'The Work', exact: true }).click();
   await expect(page.locator('#software-panel')).not.toHaveAttribute('open', '');
   await softwareSummary.press('Enter');
   await page.locator('#work-track').focus();

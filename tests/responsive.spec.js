@@ -26,10 +26,10 @@ test('mobile navigation and project layouts remain usable', async ({ page }) => 
     expect(box.height, box.label + ' height').toBeGreaterThanOrEqual(44);
   }
   const nav = page.getByRole('navigation', { name: 'Primary', exact: true });
-  for (const name of ['Home', 'Software', 'Research', 'People', 'Contact']) {
+  for (const name of ['Home', 'The Work', 'The Approach', 'Contact']) {
     await expect(nav.getByRole('link', { name, exact: name !== 'Contact' })).toBeVisible();
   }
-  await nav.getByRole('link', { name: 'Software', exact: true }).click();
+  await nav.getByRole('link', { name: 'The Work', exact: true }).click();
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('#work')).toBeFocused();
   await expect(page.locator('#software-panel')).not.toHaveAttribute('open', '');
@@ -67,7 +67,7 @@ test('focus cards and contact actions are readable at normal and enlarged text s
   await expect(diagram.locator('#software-panel > summary')).toContainText('Browse all seven projects');
   await expect(diagram.locator('#research-panel > summary')).toContainText('Policy and collaborative research');
   await expect(diagram.locator('#people-panel > summary')).toContainText('How I approach the work');
-  await expect(diagram.locator('#software-title, #research-title, #people-title')).toHaveText(['Software', 'Research', 'People']);
+  await expect(diagram.locator('#software-title, #research-title, #people-title')).toHaveText(['The Work', 'Research', 'People']);
   for (const size of ['100%', '200%']) {
     await page.evaluate(value => document.documentElement.style.fontSize = value, size);
     const labelsFit = await diagram.locator('.focus-overview > summary').evaluateAll(elements => elements.every(element => {

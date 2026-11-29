@@ -2,7 +2,8 @@ const { test, expect } = require('@playwright/test');
 const { baseURL } = require('./test-environment.cjs');
 
 const stackSelector = '[data-focus-reveal]';
-const panelSelector = `${stackSelector} > section > .focus-overview`;
+const sectionSelector = ':scope > section.portfolio-section, :scope > .approach-group > section.portfolio-section';
+const panelSelector = `${stackSelector} > section.portfolio-section > .focus-overview, ${stackSelector} > .approach-group > section.portfolio-section > .focus-overview`;
 const panelIds = ['software-panel', 'research-panel', 'people-panel'];
 
 test.beforeEach(({}, testInfo) => {
@@ -40,7 +41,7 @@ async function checkStaticMatrix(page) {
     // Firefox cannot settle while scripting is disabled.
     await expect.poll(() => page.evaluate(() => document.fonts.status)).toBe('loaded');
   }
-  await expect(page.locator('#software-title, #research-title, #people-title')).toHaveText(['Software', 'Research', 'People']);
+  await expect(page.locator('#software-title, #research-title, #people-title')).toHaveText(['The Work', 'Research', 'People']);
   for (const width of [320, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     for (const size of ['100%', '200%']) {
@@ -162,7 +163,7 @@ test('completed cards and Venn stay fixed when scrolling away and returning', as
   await page.goto('./');
   await page.evaluate(async () => { await (window.portfolioFontReady || document.fonts.ready); });
   const stack = page.locator(stackSelector), diagram = page.locator('[data-credentials-venn]');
-  for (const section of await stack.locator(':scope > section').all()) {
+  for (const section of await stack.locator(sectionSelector).all()) {
     await section.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
     const card = section.locator('.focus-overview');
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
@@ -173,7 +174,7 @@ test('completed cards and Venn stay fixed when scrolling away and returning', as
   await diagram.evaluate(async element => { await Promise.all(element.getAnimations({ subtree: true }).map(animation => animation.finished)); });
   const result = await page.evaluate(async () => {
     const stack = document.querySelector('[data-focus-reveal]');
-    const cards = Array.from(stack.querySelectorAll(':scope > section > .focus-overview'));
+    const cards = Array.from(stack.querySelectorAll(':scope > section.portfolio-section > .focus-overview, :scope > .approach-group > section.portfolio-section > .focus-overview'));
     const diagram = document.querySelector('[data-credentials-venn]');
     const geometry = () => [document.documentElement.scrollHeight, ...[...cards, diagram].flatMap(element => {
       const box = element.getBoundingClientRect();

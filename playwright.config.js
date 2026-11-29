@@ -3,7 +3,7 @@ const { baseURL, port, useExistingServer } = require('./tests/test-environment.c
 
 // The mobile profiles retain the original regression suite. Desktop projects
 // exercise the main journeys, semantics, case studies and keyboard controls.
-const desktopTests = /(?:desktop|quality|theme-preferences|carousel|certificate|credentials-venn|focus-reveal|animation-stability|header-navigation|clipboard|experiments|creative-portfolio|showcase-demos|perspective-mini)\.spec\.js/;
+const desktopTests = /(?:desktop|quality|theme-preferences|carousel|certificate|credentials-venn|focus-reveal|animation-stability|header-navigation|approach|clipboard|experiments|creative-portfolio|showcase-demos|perspective-mini)\.spec\.js/;
 // An explicitly supplied system Chromium supports local review where browser
 // downloads are unavailable. CI uses Playwright's pinned browser by default.
 const chromiumLaunch = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
