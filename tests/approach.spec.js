@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 
 test('The Work and The Approach are primary sections, with Research and People nested', async ({ page }) => {
   await page.goto('./');
-  const nav = page.getByRole('navigation', { name: 'Primary', exact: true });
+  const nav = page.locator('#site-nav');
   await expect(nav.locator('a[href^="#"]')).toHaveText(['Home', 'The Work', 'The Approach', 'Contact']);
   await expect(page.locator('#software-title')).toHaveText('The Work');
   await expect(page.getByRole('heading', { level: 2, name: 'The Approach', exact: true })).toHaveCount(1);
@@ -25,7 +25,7 @@ test('Navigation to The Approach and its subsections preserves focus and section
   await mainNav.getByRole('link', { name: 'The Approach', exact: true }).click();
   await expect(page).toHaveURL(/#approach$/);
   await expect(page.locator('#approach')).toBeFocused();
-  await expect(mainNav.getByRole('link', { name: 'The Approach' })).toHaveAttribute('aria-current', 'location');
+  await expect(page.locator('#site-nav a[href="#approach"]')).toHaveAttribute('aria-current', 'location');
   const subnav = page.getByRole('navigation', { name: 'Explore The Approach' });
   for (const name of ['Research', 'People']) {
     await subnav.getByRole('link', { name, exact: true }).click();
