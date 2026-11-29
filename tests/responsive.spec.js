@@ -210,7 +210,7 @@ test('the hero retains its identity and three readable colour steps in both them
     'Check the rendered colours once per browser engine.');
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });
   await page.goto('./');
-  await expect(page.locator('.hero .lede')).toHaveText('I build playful, accessible interfaces for learning and exploration. Research and community experience help shape the ideas behind them.');
+  await expect(page.locator('.hero .lede')).toHaveText('I turn ideas into digital experiences that help people learn, connect and take action.');
   await expect(page.locator('.brand-name > span')).toHaveText(['Sam', 'Tim', 'Solutions']);
   await expect(page.locator('#hero-title > span')).toHaveText(['Curiosity', 'Creativity', 'Purpose']);
   for (const scheme of ['light', 'dark']) {
