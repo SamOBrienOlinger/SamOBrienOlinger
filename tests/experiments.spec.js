@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 
 test('composition presets change real layout and remain inside the available page', async ({ page }) => {
-  await page.goto('./#composition-lab');
+  await page.goto('./creative-preview.html#composition-lab');
   const frame = page.locator('[data-composition-frame]');
   await page.getByRole('button', { name: 'Mobile', exact: true }).click();
   await expect(page.locator('#composition-width')).toHaveValue('320');
@@ -17,7 +17,7 @@ test('composition presets change real layout and remain inside the available pag
 });
 
 test('all experiments reflow across representative widths and enlarged text', async ({ page }) => {
-  await page.goto('./#experiments');
+  await page.goto('./creative-preview.html#experiments');
   for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 1000 });
     for (const fontSize of ['100%', '200%']) {
@@ -35,7 +35,7 @@ test('all experiments reflow across representative widths and enlarged text', as
 });
 
 test('motion compares real animations and supports pause, resume and reset', async ({ page }) => {
-  await page.goto('./#motion-studio');
+  await page.goto('./creative-preview.html#motion-studio');
   await page.locator('#motion-duration').focus();
   await page.locator('#motion-duration').press('End');
   await page.getByRole('button', { name: 'Play / replay' }).click();
@@ -52,7 +52,7 @@ test('motion compares real animations and supports pause, resume and reset', asy
 for (const state of ['playing', 'paused', 'finished']) {
   test(`resizing ${state} motion clears the old endpoint and replay uses the new width`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
-    await page.goto('./#motion-studio');
+    await page.goto('./creative-preview.html#motion-studio');
     const signal = page.locator('[data-motion-eased]');
     const duration = page.locator('#motion-duration');
     await duration.focus();
@@ -96,7 +96,7 @@ for (const state of ['playing', 'paused', 'finished']) {
 test.describe('experiments without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
   test('keeps a coherent static preview and explains the available source', async ({ page }) => {
-    await page.goto('./#experiments');
+    await page.goto('./creative-preview.html#experiments');
     await expect(page.locator('.experiment-fallback')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'A layout that listens.' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Follow the whale' })).toBeDisabled();
@@ -106,7 +106,7 @@ test.describe('experiments without JavaScript', () => {
 
 test('motion preference removes travel and SVG controls preserve keyboard access', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('./#motion-studio');
+  await page.goto('./creative-preview.html#motion-studio');
   await page.getByRole('button', { name: 'Play / replay' }).click();
   await expect(page.locator('[data-motion-status]')).toContainText('without travel');
   expect(await page.locator('[data-motion-eased]').evaluate(el => el.getAnimations().length)).toBe(0);

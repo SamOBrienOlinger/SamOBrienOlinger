@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('./');
+  await page.goto('./creative-preview.html');
   await expect(page.locator('#sample-encounter')).toHaveAttribute('data-enhanced', 'true');
 });
 
@@ -102,7 +102,7 @@ test('without JavaScript the source-derived scene, topic destinations and projec
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   try {
-    await page.goto(new URL('./', baseURL).href);
+    await page.goto(new URL('./creative-preview.html', baseURL).href);
     await expect(page.locator('#sample-encounter .encounter-scene')).toContainText('Alex is walking home');
     await expect(page.locator('[data-encounter-role="public"]')).toBeDisabled();
     await expect(page.locator('#sample-encounter noscript')).toBeVisible();

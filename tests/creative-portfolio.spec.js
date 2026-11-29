@@ -5,7 +5,7 @@ test('the opening offers usable role controls on phone and desktop screens', asy
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const width of [375, 390, 1440]) {
     await page.setViewportSize({ width, height: 812 });
-    await page.goto('./');
+    await page.goto('./creative-preview.html');
     const roles = page.locator('[data-encounter-role]');
     await expect(roles).toHaveCount(2);
     const bounds = await roles.evaluateAll(buttons => buttons.map(button => {
@@ -22,7 +22,7 @@ test('the opening offers usable role controls on phone and desktop screens', asy
 
 test('creative portfolio navigation and legacy deep links remain available', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('./');
+  await page.goto('./creative-preview.html');
   const menu = page.locator('.menu-toggle');
   if (await menu.isVisible()) await menu.click();
   const nav = page.getByRole('navigation', { name: 'Primary', exact: true });
@@ -34,7 +34,7 @@ test('creative portfolio navigation and legacy deep links remain available', asy
     await expect(page.locator(`#${id}`), `Preserve #${id}`).toHaveCount(1);
   }
   for (const id of ['research', 'people', 'career-background']) {
-    await page.goto(`./#${id}`);
+    await page.goto(`./creative-preview.html#${id}`);
     await expect(page.locator(`#${id}`)).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   }
@@ -45,7 +45,7 @@ test('interactive controls reflow at representative widths and enlarged text', a
     'Run the complete new-component width matrix once per engine.');
   test.setTimeout(60000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('./');
+  await page.goto('./creative-preview.html');
   for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 1000 });
     for (const textSize of ['100%', '200%']) {
@@ -85,7 +85,7 @@ test('core navigation and project evidence remain usable with scripting disabled
   const context = await browser.newContext({ baseURL, javaScriptEnabled: false, viewport: { width: 320, height: 800 } });
   try {
     const page = await context.newPage();
-    await page.goto('./');
+    await page.goto('./creative-preview.html');
     await expect(page.getByRole('navigation', { name: 'Primary', exact: true }).locator('a'))
       .toHaveText(['Work', 'Experiments', 'About', 'Contact']);
     for (const id of ['sample-encounter', 'experiments', 'community-demo', 'draft-demo']) {

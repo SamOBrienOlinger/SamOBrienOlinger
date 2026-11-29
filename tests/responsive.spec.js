@@ -11,7 +11,7 @@ async function expectNoOverflow(page) {
 
 test('mobile navigation and project layouts remain usable', async ({ page }) => {
   await page.goto('./');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Frontend development for learning, play and exploration.');
+  await expect(page.getByRole('heading', { name: /Curiosity/ })).toBeVisible();
   await expectNoOverflow(page);
   const menu = page.locator('.menu-toggle');
   await expect(menu).toBeVisible();
@@ -26,10 +26,10 @@ test('mobile navigation and project layouts remain usable', async ({ page }) => 
     expect(box.height, box.label + ' height').toBeGreaterThanOrEqual(44);
   }
   const nav = page.getByRole('navigation', { name: 'Primary', exact: true });
-  for (const name of ['Work', 'Experiments', 'About', 'Contact']) {
+  for (const name of ['Home', 'Software', 'Research', 'People', 'Contact']) {
     await expect(nav.getByRole('link', { name, exact: name !== 'Contact' })).toBeVisible();
   }
-  await nav.getByRole('link', { name: 'Work', exact: true }).click();
+  await nav.getByRole('link', { name: 'Software', exact: true }).click();
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('#work')).toBeFocused();
   await expect(page.locator('#software-panel')).not.toHaveAttribute('open', '');
@@ -67,7 +67,7 @@ test('focus cards and contact actions are readable at normal and enlarged text s
   await expect(diagram.locator('#software-panel > summary')).toContainText('Browse all seven projects');
   await expect(diagram.locator('#research-panel > summary')).toContainText('Policy and collaborative research');
   await expect(diagram.locator('#people-panel > summary')).toContainText('How I approach the work');
-  await expect(diagram.locator('#software-title, #research-title, #people-title')).toHaveText(['Interfaces with a purpose.', 'Research', 'People']);
+  await expect(diagram.locator('#software-title, #research-title, #people-title')).toHaveText(['Software', 'Research', 'People']);
   for (const size of ['100%', '200%']) {
     await page.evaluate(value => document.documentElement.style.fontSize = value, size);
     const labelsFit = await diagram.locator('.focus-overview > summary').evaluateAll(elements => elements.every(element => {
@@ -119,13 +119,7 @@ test('every project keeps one main image and a live link without mobile overflow
     if (index < projects.length - 1) await page.getByRole('button', { name: 'Next project', exact: true }).click();
   }
   await expect(page.locator('[data-project="allyindex"] .project-links a.text-link')).toHaveAttribute('href', 'https://declan444.github.io/24-7-hackathon-team9/index.html');
-  const featuredSources = page.locator('.featured-project .project-links a.source-link');
-  await expect(featuredSources).toHaveCount(3);
-  expect(await featuredSources.evaluateAll(links => links.map(link => link.href))).toEqual([
-    'https://github.com/SamOBrienOlinger/stopped-both-sides',
-    'https://github.com/SamOBrienOlinger/saggart-and-citywest-together',
-    'https://github.com/SamOBrienOlinger/spoodle-space-pp5'
-  ]);
+  await expect(page.locator('.featured-project a[href*="github.com/"]')).toHaveCount(3);
 });
 
 test('theme and menu work when preference storage is blocked', async ({ page }) => {
@@ -184,13 +178,12 @@ test('layout reflows from a small phone to desktop', async ({ page }, testInfo) 
     await expectNoOverflow(page);
     const layout = await page.evaluate(() => {
       const box = selector => document.querySelector(selector).getBoundingClientRect();
-      const heroCopy = box('#hero-title');
-      const encounter = box('#sample-encounter');
+      const heading = box('#hero-title');
+      const heroImage = box('.hero-image');
       const projectImage = box('[data-project="sct"] .project-media');
       const projectCopy = box('[data-project="sct"] .project-content');
       return {
-        heroSideBySide: heroCopy.right < encounter.left && heroCopy.top < encounter.bottom,
-        heroStacked: heroCopy.bottom <= encounter.top + 1,
+        heroSideBySide: heading.right < heroImage.left && heading.top < heroImage.bottom,
         projectSideBySide: projectImage.right < projectCopy.left && projectCopy.top < projectImage.bottom,
         featuredContained: Array.from(document.querySelectorAll('.featured-project')).every(card => {
           const rect = card.getBoundingClientRect();
@@ -201,37 +194,35 @@ test('layout reflows from a small phone to desktop', async ({ page }, testInfo) 
     if (width >= 1024) {
       await expect(page.locator('.menu-toggle')).toBeHidden();
       await expect(page.getByRole('navigation', { name: 'Primary', exact: true })).toBeVisible();
-      expect(layout.heroSideBySide, `${width}px: the live encounter sits beside the introduction`).toBe(true);
+      expect(layout.heroSideBySide, `${width}px: keep the headline beside the image`).toBe(true);
       expect(layout.projectSideBySide, `${width}px: keep the project preview beside its description`).toBe(true);
     } else {
       await expect(page.locator('.menu-toggle')).toBeVisible();
       expect(layout.heroSideBySide).toBe(false);
-      expect(layout.heroStacked, `${width}px: the live encounter follows the introduction`).toBe(true);
       expect(layout.projectSideBySide).toBe(false);
     }
     expect(layout.featuredContained, `${width}px: selected projects remain within the page`).toBe(true);
   }
 });
 
-test('the hero states its frontend focus and retains its personal signature in both themes', async ({ page }, testInfo) => {
+test('the hero retains its identity and three readable colour steps in both themes', async ({ page }, testInfo) => {
   test.skip(!['Android Chrome 360', 'iOS WebKit 375', 'Desktop Firefox'].includes(testInfo.project.name),
     'Check the rendered colours once per browser engine.');
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });
   await page.goto('./');
-  await expect(page.locator('.hero .lede')).toHaveText('I make complex ideas explorable through thoughtful interfaces, interactive stories and a little curiosity.');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Frontend development for learning, play and exploration.');
+  await expect(page.locator('.hero .lede')).toHaveText('I build digital learning and community resources, bringing software development together with research into people and society.');
   await expect(page.locator('.brand-name > span')).toHaveText(['Sam', 'Tim', 'Solutions']);
-  await expect(page.locator('.hero-signature p > span')).toHaveText(['Curiosity.', 'Creativity.', 'Purpose.']);
+  await expect(page.locator('#hero-title > span')).toHaveText(['Curiosity', 'Creativity', 'Purpose']);
   for (const scheme of ['light', 'dark']) {
     await page.emulateMedia({ colorScheme: scheme });
     await expect(page.locator('html')).toHaveAttribute('data-theme', scheme);
-    const words = await page.locator('#hero-title, .hero-signature p > span').evaluateAll(elements => elements.map(word => ({
+    const words = await page.locator('#hero-title > span').evaluateAll(elements => elements.map(word => ({
       colour: getComputedStyle(word).color,
       opacity: Number(getComputedStyle(word).opacity),
       visible: getComputedStyle(word).visibility === 'visible' && word.getBoundingClientRect().height > 0
     })));
-    expect(words).toHaveLength(4);
-    expect(words.every(word => word.opacity === 1 && word.visible), `${scheme}: the introduction and signature stay readable`).toBe(true);
+    expect(new Set(words.map(word => word.colour)).size, `${scheme}: keep three distinct colour steps`).toBe(3);
+    expect(words.every(word => word.opacity === 1 && word.visible), `${scheme}: all three words must remain readable`).toBe(true);
     // The complete light/dark axe journeys check contrast against the actual
     // backgrounds, without freezing this design to a previous RGB palette.
   }

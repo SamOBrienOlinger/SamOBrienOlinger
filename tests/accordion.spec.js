@@ -14,10 +14,10 @@ test('Research and People accordions support pointer and keyboard activation', a
   await outerSummary.click();
   await expect(publishedWork).toBeHidden();
   await page.locator('.menu-toggle').click();
-  await page.getByRole('navigation', { name: 'Primary', exact: true }).getByRole('link', { name: 'About', exact: true }).click();
-  await expect(page).toHaveURL(/#about$/);
+  await page.getByRole('navigation', { name: 'Primary', exact: true }).getByRole('link', { name: 'Research', exact: true }).click();
+  await expect(page).toHaveURL(/#research$/);
   await expect(publishedWork).toBeHidden();
-  await expect(page.locator('#about')).toBeFocused();
+  await expect(page.locator('#research')).toBeFocused();
   await outerSummary.press('Enter');
   await expect(publishedWork).toBeVisible();
   await outerSummary.press('Space');
@@ -93,7 +93,7 @@ test('Software opens in place, retains its project when reopened, and fits enlar
   await expect(content).toBeVisible();
   await expect(carousel).toHaveAttribute('data-current-project', 'spoodle');
   // Section navigation preserves the chosen disclosure state and project.
-  const workLink = page.getByRole('navigation', { name: 'Primary', exact: true }).getByRole('link', { name: 'Work', exact: true });
+  const workLink = page.getByRole('navigation', { name: 'Primary', exact: true }).getByRole('link', { name: 'Software', exact: true });
   for (let attempt = 0; attempt < 2; attempt++) {
     await summary.click();
     await expect(content).toBeHidden();

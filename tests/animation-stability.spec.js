@@ -96,7 +96,7 @@ test('stalled fonts cannot hide the diagram or shift it when they eventually arr
   });
   try {
     await page.goto('./', { waitUntil: 'domcontentloaded' });
-    const essentialContent = await page.locator('.hero-name, .hero-role, #hero-title, .hero-signature p > span, .hero .lede, .hero .actions a, .featured-project h3, .featured-project .case-study-link, .credential-list, #contact-email')
+    const essentialContent = await page.locator('.hero-name, .hero-role, #hero-title > span, .hero .lede, .hero .actions a, .featured-project h3, .featured-project .case-study-link, .credential-list, #contact-email')
       .evaluateAll(elements => elements.map(element => {
         let readable = element.getBoundingClientRect().width > 0 && element.getBoundingClientRect().height > 0;
         for (let ancestor = element; ancestor; ancestor = ancestor.parentElement) {

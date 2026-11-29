@@ -1,18 +1,10 @@
 # <img src="assets/profile/portfolio-logo.png" width="36" alt=""> Sam Tim Solutions
 
-**Sam O’Brien-Olinger · Creative frontend development · Dublin, Ireland**
+**Sam O’Brien-Olinger · Software developer and social researcher · Dublin, Ireland**
 
-**Frontend development for learning, play and exploration.**
+I build learning resources, community websites and applications that make complex information easier to explore.
 
-I build interactive learning resources, community interfaces and browser experiments. My interests in people, research and the natural world inform what I make.
-
-Curiosity. Creativity. Purpose.
-
-[Work](#work) · [Experiments](#experiments) · [About](#about) · [Contact](#contact)
-
-[Try the `pro-time` redesign preview](https://raw.githack.com/SamOBrienOlinger/SamOBrienOlinger/pro-time/index.html#top) · [Draft PR #22](https://github.com/SamOBrienOlinger/SamOBrienOlinger/pull/22) · [Current live portfolio](https://samobrienolinger.github.io/SamOBrienOlinger/#top)
-
-The interactive redesign is under review on `pro-time`; the live portfolio is released separately.
+[Live portfolio](https://samobrienolinger.github.io/SamOBrienOlinger/#top) · [Project collection](#work) · [Research](#research) · [Contact](#contact)
 
 - **Interactive learning:** [Stopped: Both Sides](https://samobrienolinger.github.io/stopped-both-sides/) explores rights and decisions through public and Garda perspectives.
 - **Community information:** [Saggart & Citywest Together](https://samobrienolinger.github.io/saggart-and-citywest-together/) connects local knowledge, services and participation.
@@ -32,13 +24,19 @@ The interactive redesign is under review on `pro-time`; the live portfolio is re
   <a href="https://github.com/SamOBrienOlinger"><img src="assets/profile/ui/github.svg" width="128" height="48" alt="Sam O’Brien-Olinger on GitHub"></a>
 </p>
 
-[Try the sample encounter](https://raw.githack.com/SamOBrienOlinger/SamOBrienOlinger/pro-time/index.html#sample-encounter) · [Explore the experiments](https://raw.githack.com/SamOBrienOlinger/SamOBrienOlinger/pro-time/index.html#experiments)
+<p>
+  <a href="#work"><img src="assets/profile/ux/nav-work.svg" width="84" height="44" alt="Work"></a>
+  <a href="#experience"><img src="assets/profile/ux/nav-experience.svg" width="124" height="44" alt="Experience"></a>
+  <a href="#research"><img src="assets/profile/ux/nav-research.svg" width="112" height="44" alt="Research"></a>
+  <a href="#approach"><img src="assets/profile/ux/nav-approach.svg" width="112" height="44" alt="Approach"></a>
+  <a href="#contact"><img src="assets/profile/ux/nav-contact.svg" width="100" height="44" alt="Contact"></a>
+</p>
 
 <a name="work"></a>
 <a name="explore-my-work"></a>
 <h2><picture><source media="(max-width: 680px)" srcset="assets/profile/ux/work-mobile.svg"><img src="assets/profile/ux/work.svg" width="100%" alt="Explore my work"></picture></h2>
 
-This GitHub profile keeps a nine-project collection of community resources, full-stack applications and playful learning. Open a project to try it, or view the code to see how it is built. The portfolio redesign leads with a playable encounter, three featured projects with local interactions and three original browser experiments. The wider website catalogue retains seven projects.
+This GitHub profile keeps a nine-project collection of community resources, full-stack applications and playful learning. Open a project to try it, or view the code to see how it is built. The website source in this repository leads with three selected case studies and includes a separate seven-project catalogue.
 
 ### Saggart & Citywest Together
 
@@ -164,24 +162,6 @@ Choose Moby Dick or Ahab in a coordinate-hunt game with two playable perspective
 
 [Browse the full interactive portfolio](https://samobrienolinger.github.io/SamOBrienOlinger/#work) · [Portfolio data model](#portfolio-entity-relationship-diagram)
 
-<a name="experiments"></a>
-
-## A small browser playground
-
-Three original experiments let visitors change a constraint and experience the result. They run locally, with keyboard controls, reset actions and reduced-motion handling.
-
-| Experiment | Try it on the review branch | Implementation |
-| --- | --- | --- |
-| Responsive Composition Lab — change the frame, watch the layout recompose | [A layout that listens](https://raw.githack.com/SamOBrienOlinger/SamOBrienOlinger/pro-time/index.html#composition-lab) | [Container-query CSS](experiments.css) |
-| Motion and Interaction Studio — compare duration and easing | [Same journey. Different feeling](https://raw.githack.com/SamOBrienOlinger/SamOBrienOlinger/pro-time/index.html#motion-studio) | [Animation and state](experiments.js) |
-| Interactive SVG Scene — explore an original miniature ocean | [Below the surface](https://raw.githack.com/SamOBrienOlinger/SamOBrienOlinger/pro-time/index.html#svg-scene) | [SVG and semantic controls](experiments.html) |
-
-The opening [Stopped: Both Sides sample](https://raw.githack.com/SamOBrienOlinger/SamOBrienOlinger/pro-time/index.html#sample-encounter) preserves a shared moment while you choose, reveal an explanation and compare roles. The featured community and SpoodleSpace samples demonstrate content discovery and an in-memory draft preview. They are clearly labelled adaptations of the source projects.
-
-[Component guide and source provenance](docs/creative-frontend-guide.md) · [Verification record](docs/pro-time-verification.md)
-
-<a name="about"></a>
-
 <a name="experience"></a>
 <a name="work-in-context"></a>
 <h2><picture><source media="(max-width: 680px)" srcset="assets/profile/ux/experience-mobile.svg"><img src="assets/profile/ux/experience.svg" width="100%" alt="Work in context"></picture></h2>
@@ -216,7 +196,7 @@ Diploma in Full Stack Software Development · Code Institute, Advanced Front End
 <a name="good-things-start-with-a-conversation"></a>
 <h2><picture><source media="(max-width: 680px)" srcset="assets/profile/ux/contact-mobile.svg"><img src="assets/profile/ux/contact.svg" width="100%" alt="Let’s talk"></picture></h2>
 
-Have an interactive experience to build, an interface to explore or a creative collaboration in mind? I’d be glad to hear about it.
+Have a digital project, a research question or a community idea? I’d be glad to hear about it.
 
 <p>
   <a href="mailto:samobrienolinger@gmail.com"><img src="assets/profile/ui/email.svg" width="188" height="48" alt="Email Sam O’Brien-Olinger"></a>

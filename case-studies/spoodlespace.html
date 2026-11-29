@@ -34,9 +34,9 @@
         <button class="theme-toggle" type="button" aria-label="Switch to dark theme" hidden><span aria-hidden="true">◐</span></button>
       </div>
       <nav class="site-nav case-study-nav" id="site-nav" aria-label="Portfolio">
-        <a href="../index.html#work">Work</a>
-        <a href="../index.html#experiments">Experiments</a>
-        <a href="../index.html#about">About</a>
+        <a href="../index.html#work">Software</a>
+        <a href="../index.html#research">Research</a>
+        <a href="../index.html#people">People</a>
         <a href="../index.html#contact">Contact</a>
       </nav>
     </div>
@@ -48,8 +48,8 @@
       <header class="case-study-hero">
         <p class="case-study-kicker">Case study · Full-stack development</p>
         <h1 id="case-study-title">SpoodleSpace</h1>
-        <p class="case-study-lede">Let people try the interface and understand its state.</p>
-        <p>I developed a React dog-community interface paired with a Django REST API. Its public preview exposes sample content and local drafting, while making the boundary between an interface demonstration and a live account service explicit.</p>
+        <p class="case-study-lede">A dog-community application connecting a React interface to a Django REST API.</p>
+        <p>I developed SpoodleSpace around member profiles, posts and dog-specific records. The public design preview lets visitors explore the interface with sample content; account features and live activity require a configured backend.</p>
         <div class="case-study-actions">
           <a class="button primary" href="https://samobrienolinger.github.io/spoodle-space-pp5/">Explore the UI preview</a>
           <a class="button secondary" href="https://github.com/SamOBrienOlinger/spoodle-space-pp5">View frontend source</a>
@@ -73,35 +73,26 @@
       <div class="case-study-reading-layout">
         <nav class="case-study-toc" aria-label="Case study sections">
           <p class="case-study-toc-label">In this case study</p>
-          <a href="#problem">The challenge</a><a href="#interaction">The interaction</a><a href="#implementation">Implementation</a><a href="#decisions">Design decisions</a><a href="#demonstration">Demonstration</a><a href="#accessibility">Accessibility</a><a href="#next-steps">Outcome and next steps</a>
+          <a href="#problem">Problem</a><a href="#contribution">My contribution</a><a href="#decisions">Design decisions</a><a href="#implementation">Implementation</a><a href="#evidence">Evidence</a><a href="#next-steps">Next steps</a>
         </nav>
 
         <div class="case-study-body">
           <section class="case-study-section" id="problem" aria-labelledby="problem-title">
-            <h2 id="problem-title">The challenge</h2>
+            <h2 id="problem-title">The problem and audience</h2>
             <p>The project explores how a social interface can support a particular interest: sharing life with dogs. A general feed provides familiar post and profile interactions, while dog records give the application a more specific purpose.</p>
             <p>The development challenge was to connect that interface to owned data, permissions and media handling across a separate frontend and backend.</p>
             <h3>Making the deployment understandable</h3>
             <p>A static preview cannot run the application’s server-side API proxy. The public preview therefore uses sample content and a local composer, with its scope made explicit before visitors try account-based actions.</p>
           </section>
 
-          <section class="case-study-section" id="interaction" aria-labelledby="interaction-title"><h2 id="interaction-title">The interaction</h2><p>The full application organises posts, member profiles and dog-specific records. Its public preview lets a visitor explore sample routes and compose a local draft without submitting it to an account service.</p><p>For the portfolio, a small in-memory composer demonstrates the feedback loop: type a draft, preview the result, edit it and reset. Visible feedback makes it clear that the text has not been published. This illustrates an interface state transition without presenting a simulated account as a production service.</p></section>
-
-          <section class="case-study-section" id="implementation" aria-labelledby="implementation-title">
-            <h2 id="implementation-title">Implementation</h2>
-            <p>The frontend retains its Create React App toolchain and uses Axios to communicate with the API. A server-side proxy supports the full deployment. GitHub Pages has a separate preview configuration and deployment workflow.</p>
-            <p>The backend associates posts, comments and member records with their user owners. A database constraint allows one like per user and post. Dog records use one-to-one ownership, so the current model is not a multi-dog record system.</p>
-            <p>Authentication, allowed origins, secure-cookie behaviour and Cloudinary media configuration need to agree across the deployed services. The setup documentation explains those dependencies and distinguishes isolated API checks from full browser and media-delivery verification.</p>
-          <p>The <a href="https://github.com/SamOBrienOlinger/spoodle-space-pp5/blob/79a0fe98dbcaebe2d8be59c8b54d1aecf1bff90c/src/pages/posts/PostForm.js">preview composer</a> maintains local input and shows a preview state. The <a href="https://github.com/SamOBrienOlinger/spoodle-space-pp5/blob/79a0fe98dbcaebe2d8be59c8b54d1aecf1bff90c/src/hooks/useDraft.js">draft hook</a> manages optional consent-scoped draft storage. The portfolio's smaller adaptation keeps its text in memory; it does not call the API or reproduce account features.</p>
-          <div class="case-study-contribution" id="contribution" aria-labelledby="contribution-title">
-            <h3 id="contribution-title">My contribution</h3>
+          <section class="case-study-section" id="contribution" aria-labelledby="contribution-title">
+            <h2 id="contribution-title">My contribution</h2>
             <p>I developed the React frontend and the paired Django REST Framework project, building on <a href="https://github.com/Code-Institute-Solutions/moments">Code Institute’s Moments learning project</a>. The repositories acknowledge the starter material, mentoring and debugging support.</p>
             <p>SpoodleSpace adapts those foundations to a dog-community context with dedicated dog profile, health and behaviour records. The source makes that implementation available for review alongside the original project acknowledgements.</p>
-          </div>
           </section>
 
           <section class="case-study-section" id="decisions" aria-labelledby="decisions-title">
-            <h2 id="decisions-title">Design decisions</h2>
+            <h2 id="decisions-title">Key design decisions</h2>
             <div class="case-study-grid">
               <div><h3>Use familiar community patterns</h3><p>Posts, member profiles, comments, likes and following provide recognisable ways to explore a community. These features belong to the application connected to its API.</p></div>
               <div><h3>Give dog information its own place</h3><p>The dog hub groups profile, health and behaviour records. Member profiles remain distinct from dog records, with ownership resolved through the user account.</p></div>
@@ -110,10 +101,15 @@
             </div>
           </section>
 
-          <section class="case-study-section" id="demonstration" aria-labelledby="demonstration-title"><h2 id="demonstration-title">Demonstration</h2><p>Write a short sample post, open the local preview and return to editing. The text remains in this page's memory and reset returns the composer to its starting state.</p><a class="case-study-demo-link" href="../index.html#draft-demo"><span>03 / Interface states</span><strong>Try the local composer</strong><span>Draft · Preview · Edit · Reset</span></a><p class="case-study-demo-note">A portfolio adaptation of the preview pattern. No post is published and no account is created.</p></section>
+          <section class="case-study-section" id="implementation" aria-labelledby="implementation-title">
+            <h2 id="implementation-title">Implementation</h2>
+            <p>The frontend retains its Create React App toolchain and uses Axios to communicate with the API. A server-side proxy supports the full deployment. GitHub Pages has a separate preview configuration and deployment workflow.</p>
+            <p>The backend associates posts, comments and member records with their user owners. A database constraint allows one like per user and post. Dog records use one-to-one ownership, so the current model is not a multi-dog record system.</p>
+            <p>Authentication, allowed origins, secure-cookie behaviour and Cloudinary media configuration need to agree across the deployed services. The setup documentation explains those dependencies and distinguishes isolated API checks from full browser and media-delivery verification.</p>
+          </section>
 
-          <section class="case-study-section" id="accessibility" aria-labelledby="accessibility-title"><h2 id="accessibility-title">Accessibility and responsiveness</h2><p>The portfolio composer uses an explicitly labelled text field, semantic buttons and a status message for changes of state. Preview text remains selectable and readable in the document; editing does not depend on a hover interaction.</p><p>The portfolio's responsive and keyboard checks concern this local adaptation. A full application deployment still needs end-to-end review of authentication, permissions, errors and media delivery across the frontend and configured API. Neither sample-content routes nor automated accessibility checks verify that service.</p>          <div class="case-study-evidence" id="evidence" aria-labelledby="evidence-title">
-            <h3 id="evidence-title">Evidence and project record</h3>
+          <section class="case-study-section case-study-evidence" id="evidence" aria-labelledby="evidence-title">
+            <h2 id="evidence-title">Evidence and project record</h2>
             <p>Source documentation and preview configuration checked on <time datetime="2026-11-28">28 November 2026</time>: frontend revision <code>79a0fe9</code> and API revision <code>b3cf4a4</code>.</p>
             <ul>
               <li><a href="https://github.com/SamOBrienOlinger/spoodle-space-pp5/blob/79a0fe98dbcaebe2d8be59c8b54d1aecf1bff90c/README.md">Frontend scope, setup, dated workflow findings and attribution</a></li>
@@ -122,11 +118,11 @@
               <li><a href="https://github.com/SamOBrienOlinger/drf-spoodle-space/blob/b3cf4a42d2d91238b197a357f4f5530e225e834c/dogprofiles/models.py">Dog-profile ownership</a> and <a href="https://github.com/SamOBrienOlinger/drf-spoodle-space/blob/b3cf4a42d2d91238b197a357f4f5530e225e834c/likes/models.py">unique-like constraint</a></li>
             </ul>
             <p>The preview demonstrates the interface and the repositories show the application design. Neither is evidence of an active user community or a newly verified end-to-end account service. The technical record retains dated findings and unresolved verification work.</p>
-          </div></section>
+          </section>
 
           <section class="case-study-section" id="next-steps" aria-labelledby="next-steps-title">
-            <h2 id="next-steps-title">Outcome and next steps</h2>
-            <p>The frontend and API repositories provide inspectable application code, and the public preview makes the interface available to explore. The portfolio composer demonstrates a contained draft-to-preview transition. A newly deployed account service remains a separate verification task.</p>
+            <h2 id="next-steps-title">Current scope and next steps</h2>
+            <p>The project provides a concrete example of developing both an interface and the API model behind it. Further work should make the full deployment as straightforward to assess as the public preview.</p>
             <ul>
               <li>Review the original frontend toolchain and dependencies before a new full-application deployment.</li>
               <li>Recheck sign-in, post creation, detail views, editing, sign-out and media delivery against the configured backend.</li>
@@ -140,7 +136,7 @@
 
   <footer class="case-study-footer">
     <div class="container">
-      <p>Have an interface to explore or an idea to build?</p>
+      <p>Have a digital project, a research question or a community idea?</p>
       <a class="text-link" href="../index.html#contact">Get in touch with Sam</a>
       <nav aria-label="More case studies"><a href="stopped-both-sides.html">Stopped: Both Sides</a><a href="saggart-citywest.html">Saggart &amp; Citywest Together</a><a href="../index.html#work">All selected work</a></nav>
       <p>© <span id="year">2026</span> Sam O’Brien-Olinger · Sam Tim Solutions</p>
