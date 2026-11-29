@@ -1,3 +1,5 @@
+> **Historical concept:** The extended creative playground from 29 November 2026 is retained in `creative-preview.html` for comparison and is not the primary portfolio page. The primary `index.html` returns to a restrained presentation with one optional perspective-switch demonstration. The notes below describe that earlier concept and its implementation.
+
 # Creative frontend portfolio: components and maintenance
 
 The `pro-time` redesign makes the portfolio itself a place to try frontend work. It keeps static HTML, CSS and JavaScript: there is no application build step or added framework. The navigation is **Work · Experiments · About · Contact**, with earlier section anchors retained where useful.

@@ -21,7 +21,7 @@ async function expectAxeClear(page, state) {
 test('selected work, identity and contact are available without expanding a panel', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('.hero-name')).toHaveText('Sam O’Brien-Olinger');
-  await expect(page.locator('.hero-role')).toHaveText('Software developer and social researcher');
+  await expect(page.locator('.hero-role')).toHaveText('Creative frontend developer');
   await expect(page.getByRole('main')).toHaveCount(1);
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
   await expect(page.locator('#software-panel')).not.toHaveAttribute('open', '');

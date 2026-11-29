@@ -1,11 +1,12 @@
 # <img src="assets/profile/portfolio-logo.png" width="36" alt=""> Sam Tim Solutions
 
-**Sam O’Brien-Olinger · Software developer and social researcher · Dublin, Ireland**
+**Sam O’Brien-Olinger · Creative frontend developer · Dublin, Ireland**
 
-I build learning resources, community websites and applications that make complex information easier to explore.
+I build accessible, playful web interfaces for learning and exploration. Research and community work help shape the ideas behind them.
 
 [Live portfolio](https://samobrienolinger.github.io/SamOBrienOlinger/#top) · [Project collection](#work) · [Research](#research) · [Contact](#contact)
 
+- **Try a frontend detail:** The `pro-time` portfolio preview includes a small, optional perspective-switch interaction in its featured work section. [Inspect the component](perspective-mini.js).
 - **Interactive learning:** [Stopped: Both Sides](https://samobrienolinger.github.io/stopped-both-sides/) explores rights and decisions through public and Garda perspectives.
 - **Community information:** [Saggart & Citywest Together](https://samobrienolinger.github.io/saggart-and-citywest-together/) connects local knowledge, services and participation.
 - **Frontend and API development:** [SpoodleSpace’s UI preview](https://samobrienolinger.github.io/spoodle-space-pp5/) demonstrates the interface; the [API source](https://github.com/SamOBrienOlinger/drf-spoodle-space) documents the backend.
