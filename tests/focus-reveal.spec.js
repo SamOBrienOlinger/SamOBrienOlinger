@@ -95,7 +95,7 @@ for (const width of [320, 768, 1440]) {
       }, textSize);
       const stack = page.locator(stackSelector);
       const result = await stack.evaluate(async element => {
-        const sections = Array.from(element.querySelectorAll(':scope > section'));
+        const sections = Array.from(element.querySelectorAll(':scope > section.portfolio-section, :scope > .approach-group > section.portfolio-section'));
         const cards = sections.map(section => section.querySelector('.focus-overview'));
         const frame = () => new Promise(requestAnimationFrame);
         const layout = () => sections.flatMap(section => {
