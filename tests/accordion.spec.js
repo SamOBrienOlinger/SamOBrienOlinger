@@ -31,7 +31,7 @@ test('Research and People accordions support pointer and keyboard activation', a
   await peopleSummary.click();
   await expect(peopleContent).toBeVisible();
   await expect(page.locator('#people .approach-principles')).toBeVisible();
-  await expect(page.locator('#people .approach-principles li')).toHaveCount(3);
+  await expect(page.locator('#people .approach-principles li')).toHaveCount(4);
   await peopleSummary.press('Enter');
   await expect(peopleContent).toBeHidden();
   await peopleSummary.press('Space');
@@ -48,7 +48,7 @@ test('expanded Research and People content fits phones, dark mode and enlarged t
   await page.locator('#research-panel > summary').click();
   await expect(page.locator('#people .approach-principles')).toBeVisible();
   await expect(page.locator('#research-publications .publication').first()).toBeVisible();
-  await expect(page.locator('.approach-principles li')).toHaveCount(3);
+  await expect(page.locator('.approach-principles li')).toHaveCount(4);
   await expect(page.locator('#research .publication')).toHaveCount(8);
   await expect(page.locator('#research .publication-cover')).toHaveCount(7);
   for (const size of ['100%', '200%']) {
@@ -85,7 +85,7 @@ test('The Work opens in place, retains its project when reopened, and fits enlar
   await summary.click();
   await expect(content).toBeVisible();
   await expect(page).not.toHaveURL(/#/);
-  await expect(carousel).toHaveAccessibleName('All seven software projects');
+  await expect(carousel).toHaveAccessibleName('All seven digital projects');
   await expect(page.locator('[data-carousel]')).toHaveCount(1);
   await expect(carousel).toHaveAttribute('data-current-project', 'sct');
   await page.getByRole('button', { name: 'Next project', exact: true }).click();
