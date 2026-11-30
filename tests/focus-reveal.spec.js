@@ -41,7 +41,7 @@ async function checkStaticMatrix(page) {
     // Firefox cannot settle while scripting is disabled.
     await expect.poll(() => page.evaluate(() => document.fonts.status)).toBe('loaded');
   }
-  await expect(page.locator('#software-title, #research-title, #people-title')).toHaveText(['The Work', 'Research', 'People']);
+  await expect(page.locator('#software-title, #research-title, #people-title')).toHaveText(['The Work', 'Research', 'The People']);
   for (const width of [320, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     for (const size of ['100%', '200%']) {
