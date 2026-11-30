@@ -634,3 +634,14 @@ html[data-theme="dark"] {
   .contact-copy { padding: .5rem; }
   .footer-inner { padding-block: .25rem; }
 }
+
+/* The professional identity uses the existing body type and hero-role styling. */
+.hero-identity { min-width: 0; max-width: 100%; margin: 0 0 .75rem; }
+.hero-identity .hero-name { margin: 0 0 .2rem; color: var(--ink); font-size: 1.125rem; font-weight: 700; line-height: 1.35; }
+.hero-identity .hero-role { margin: 0; }
+@media (min-width: 64rem) {
+  @container portfolio-hero (min-width: 52rem) {
+    .hero-identity { grid-area: 1 / 1; align-self: end; margin-bottom: .65rem; }
+  }
+}
+.research-intro > .collaboration-intro { margin-top: 1.25rem; }

@@ -25,10 +25,10 @@ test('mobile navigation and project layouts remain usable', async ({ page }) => 
     expect(box.height, box.label + ' height').toBeGreaterThanOrEqual(44);
   }
   const nav = page.getByRole('navigation', { name: 'Primary', exact: true });
-  for (const name of ['Home', 'Software', 'Research', 'People', 'Contact']) {
+  for (const name of ['Home', 'The Work', 'Research', 'The People', 'Contact']) {
     await expect(nav.getByRole('link', { name, exact: name !== 'Contact' })).toBeVisible();
   }
-  await nav.getByRole('link', { name: 'Software', exact: true }).click();
+  await nav.getByRole('link', { name: 'The Work', exact: true }).click();
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('#work')).toBeFocused();
   await expect.poll(() => page.locator('.project[data-project][aria-hidden="false"]').evaluateAll(cards => cards.length === 1 && cards.every(card => {
@@ -60,12 +60,12 @@ test('focus cards and contact actions are readable at normal and enlarged text s
   await page.goto('/#about');
   const diagram = page.getByRole('group', { name: 'Areas of focus' });
   await expect(diagram).toBeVisible();
-  await expect(diagram.locator('#software-panel > summary')).toContainText('Software');
-  await expect(diagram.locator('#software-panel > summary')).toContainText('Community resources, learning through play and applications built around real interests and positive outcomes.');
+  await expect(diagram.locator('#software-panel > summary')).toContainText('The Work');
+  await expect(diagram.locator('#software-panel > summary')).toContainText('Digital resources for community information, interactive learning and everyday interests.');
   await expect(diagram.locator('#research-panel > summary')).toContainText('Research');
-  await expect(diagram.locator('#research-panel > summary')).toContainText('Evidence-based, social policy and critical thinking');
-  await expect(diagram.locator('#people-panel > summary')).toContainText('People');
-  await expect(diagram.locator('#people-panel > summary')).toContainText('Supporting communities');
+  await expect(diagram.locator('#research-panel > summary')).toContainText('Applied social research, policy analysis and evidence-informed practice');
+  await expect(diagram.locator('#people-panel > summary')).toContainText('The People');
+  await expect(diagram.locator('#people-panel > summary')).toContainText('Community development, participation and social inclusion');
   for (const size of ['100%', '200%']) {
     await page.evaluate(value => document.documentElement.style.fontSize = value, size);
     const labelsFit = await diagram.locator('.focus-overview > summary').evaluateAll(elements => elements.every(element => {
@@ -168,16 +168,21 @@ test('layout reflows from a small phone to desktop', async ({ page }, testInfo) 
     const layout = await page.evaluate(() => {
       const box = selector => document.querySelector(selector).getBoundingClientRect();
       const heading = box('#hero-title');
+      const identity = box('.hero-identity');
       const heroImage = box('.hero-image');
       const projectImage = box('[data-project="sct"] .project-media');
       const projectCopy = box('[data-project="sct"] .project-content');
       return {
         heroSideBySide: heading.right < heroImage.left && heading.top < heroImage.bottom,
+        identityBeforeHeading: identity.bottom <= heading.top + 1,
+        identityContained: identity.width > 0 && identity.left >= -1 && identity.right <= innerWidth + 1,
         projectSideBySide: projectImage.right < projectCopy.left && projectCopy.top < projectImage.bottom,
         panelWidth: box('#software-panel').width,
         credentialsWidth: box('.credentials-venn').width
       };
     });
+    expect(layout.identityBeforeHeading, `${width}px: identity stays above the animated heading`).toBe(true);
+    expect(layout.identityContained, `${width}px: identity fits within the viewport`).toBe(true);
     if (width >= 1024) {
       await expect(page.locator('.menu-toggle')).toBeHidden();
       await expect(page.getByRole('navigation', { name: 'Primary', exact: true })).toBeVisible();
@@ -198,6 +203,8 @@ test('the tagline is exact and the brand uses the same darker blue gradient as t
     'Check the rendered colours once per browser engine.');
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });
   await page.goto('/');
+  await expect(page.locator('.hero-identity .hero-name')).toHaveText('Sam O’Brien-Olinger');
+  await expect(page.locator('.hero-identity .hero-role')).toHaveText('Software developer and social researcher');
   await expect(page.locator('.hero .lede')).toHaveText('Digital experiences to empower people and strengthen communities');
   await expect(page.locator('.brand-name > span')).toHaveText(['Sam', 'Tim', 'Solutions']);
   const luminance = colour => colour.match(/[\d.]+/g).slice(0, 3).map(Number)

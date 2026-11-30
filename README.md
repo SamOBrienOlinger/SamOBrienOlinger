@@ -1,13 +1,13 @@
 # <img src="assets/profile/portfolio-logo.png" width="36" alt=""> Sam Tim Solutions
 
-**Sam O’Brien-Olinger · Software & Community Development · Dublin, Ireland**
+**Sam O’Brien-Olinger · Software developer and social researcher · Dublin, Ireland**
 
 <picture>
   <source media="(max-width: 680px)" srcset="assets/profile/ui/hero-mobile.svg">
   <img src="assets/profile/ui/hero.svg" width="100%" alt="Curiosity. Creativity. Purpose. A pod of sperm whales beneath a diver.">
 </picture>
 
-I create bespoke digital experiences to empower and connect communities.
+I build accessible digital tools for learning and participation, informed by social research, policy analysis and community experience.
 
 <p>
   <a href="https://samobrienolinger.github.io/SamOBrienOlinger/"><img src="assets/profile/ux/portfolio.svg" width="144" height="48" alt="Visit the Sam Tim Solutions portfolio"></a>
@@ -75,7 +75,7 @@ Ten data centres. Two animals. One river. A choice-based game exploring the dyna
 
 ### More to explore
 
-#### A New Life in Ireland
+#### Journeys to Ireland
 
 <a href="https://samobrienolinger.github.io/My-New-Life-in-Ireland/"><img src="assets/profile/projects/journeys-ireland-hero.webp" width="560" alt="People walking beside a river, with rural fields and a welcoming city in the distance."></a>
 
@@ -83,8 +83,8 @@ Ten data centres. Two animals. One river. A choice-based game exploring the dyna
 Every journey to Ireland is different. Follow one of twelve fictional people through choices, circumstances and life in Ireland.
 
 <p>
-  <a href="https://samobrienolinger.github.io/My-New-Life-in-Ireland/"><img src="assets/profile/ux/live.svg" width="140" height="48" alt="Explore A New Life in Ireland"></a>
-  <a href="https://github.com/SamOBrienOlinger/My-New-Life-in-Ireland"><img src="assets/profile/ux/source.svg" width="144" height="48" alt="View the A New Life in Ireland source code"></a>
+  <a href="https://samobrienolinger.github.io/My-New-Life-in-Ireland/"><img src="assets/profile/ux/live.svg" width="140" height="48" alt="Explore Journeys to Ireland"></a>
+  <a href="https://github.com/SamOBrienOlinger/My-New-Life-in-Ireland"><img src="assets/profile/ux/source.svg" width="144" height="48" alt="View the Journeys to Ireland source code"></a>
 </p>
 
 #### Stopped: Both Sides
@@ -167,7 +167,7 @@ Executive Officer, bringing software development together with a background in p
 <a name="a-foundation-in-evidence"></a>
 <h2><picture><source media="(max-width: 680px)" srcset="assets/profile/ux/research-mobile.svg"><img src="assets/profile/ux/research.svg" width="100%" alt="Research and writing"></picture></h2>
 
-**PhD in Sociology, University College Dublin.** Research shapes how I understand people, test assumptions and design for context.
+**PhD in Sociology, University College Dublin.** Applied social research and policy analysis help me examine context, interpret evidence and communicate complex information for different audiences.
 
 [Police, Race and Culture in the ‘New Ireland’](https://link.springer.com/book/10.1057/9781137490452) · Author, Palgrave Macmillan<br>
 [Routledge International Handbook of Police Ethnography](https://www.routledge.com/Routledge-International-Handbook-of-Police-Ethnography/Fleming-Charman/p/book/9780367539399) · Contributing author<br>
@@ -188,7 +188,7 @@ Diploma in Full Stack Software Development · Code Institute, Advanced Front End
 <a name="good-things-start-with-a-conversation"></a>
 <h2><picture><source media="(max-width: 680px)" srcset="assets/profile/ux/contact-mobile.svg"><img src="assets/profile/ux/contact.svg" width="100%" alt="Let’s talk"></picture></h2>
 
-Have a digital project, a research question or a community idea? I’d be glad to hear about it.
+I welcome conversations with community organisations, charities, researchers, educators and public-interest initiatives about accessible information, interactive learning and community-informed project development.
 
 <p>
   <a href="mailto:samobrienolinger@gmail.com"><img src="assets/profile/ui/email.svg" width="188" height="48" alt="Email Sam O’Brien-Olinger"></a>
@@ -202,7 +202,7 @@ Have a digital project, a research question or a community idea? I’d be glad t
 
 ## Portfolio entity relationship diagram
 
-The portfolio is authored in HTML. It contains nine software project cards, each with preview artwork and links, and a separate background section with four credentials. The carousel reads the project data from the repository’s front-end source and renders the cards dynamically.
+The portfolio is authored in HTML. Its carousel contains seven project cards with preview artwork and links, and the background section presents four credentials. This GitHub profile retains a broader collection of projects.
 
 [![The portfolio contains project cards and credentials. Every project card has preview artwork.](docs/diagrams/portfolio-projects-and-credentials.svg)](docs/diagrams/portfolio-projects-and-credentials.svg)
 

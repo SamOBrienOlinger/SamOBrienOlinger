@@ -33,7 +33,7 @@ async function expectClearCards(page, phase) {
 async function checkStaticMatrix(page) {
   await page.goto('/#about');
   await page.evaluate(async () => { await (window.portfolioFontReady || document.fonts.ready); });
-  await expect(page.locator(`${panelSelector} > summary h3`)).toHaveText(['Software', 'Research', 'People']);
+  await expect(page.locator(`${panelSelector} > summary h3`)).toHaveText(['The Work', 'Research', 'The People']);
   for (const width of [320, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     for (const size of ['100%', '200%']) {
