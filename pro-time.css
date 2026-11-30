@@ -164,14 +164,21 @@ html[data-theme="dark"] {
 .portfolio-page .contact-copy h2 { margin: 0 auto 1.25rem; font-size: clamp(2.75rem, 5.5vw, 4.5rem); letter-spacing: -.055em; }
 .portfolio-page .contact-copy > p { margin-inline: auto; }
 .portfolio-page .contact-copy > p:not(.eyebrow, .copy-email-status) { color: var(--muted); }
-.collaboration-options { margin: 2rem 0 1.75rem; text-align: left; }
-.collaboration-options h3 { margin: 0 0 .85rem; color: var(--ink); font-size: clamp(1.35rem, 2.2vw, 1.75rem); line-height: 1.35; }
-.collaboration-options ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 1.5rem; margin: 0; padding: 0; list-style: none; }
-.collaboration-options li { min-width: 0; padding: 1.1rem 0; border-top: 1px solid var(--line); }
-.collaboration-options strong { display: block; margin: 0 0 .4rem; color: var(--ink); line-height: 1.45; }
-.collaboration-options li p { margin: 0; color: var(--muted); line-height: 1.6; }
+.collaboration-options { container: collaboration-options / inline-size; margin: 2.5rem 0 2.25rem; text-align: left; }
+.collaboration-options h3 { margin: 0 0 1.25rem; color: var(--ink); font-size: 1.25rem; line-height: 1.4; letter-spacing: -.02em; }
+.collaboration-options ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.collaboration-options li { display: flex; flex-direction: column; min-width: 0; padding: clamp(1.25rem, 3cqi, 1.5rem); border: 1px solid var(--line); border-radius: .875rem; background: var(--surface); overflow-wrap: anywhere; break-inside: avoid; }
+.collaboration-options li::before { content: ''; display: block; width: 1.75rem; height: .1875rem; flex-shrink: 0; margin-bottom: 1.1rem; border-radius: 1rem; background: var(--accent); }
+.collaboration-options strong { display: block; margin: 0 0 .75rem; color: var(--ink); font-size: 1.125rem; font-weight: 700; line-height: 1.35; letter-spacing: -.015em; }
+.collaboration-options li p { max-width: 43ch; margin: 0; color: var(--muted); font-size: 1rem; line-height: 1.65; }
 .collaboration-options .collaboration-note { margin: .75rem 0 0; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9375rem; line-height: 1.65; }
-@media (min-width: 40rem) { .collaboration-options ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container collaboration-options (min-width: 40rem) {
+  .collaboration-options ul { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; }
+}
+@media (forced-colors: active) {
+  .collaboration-options li { border-color: CanvasText; }
+  .collaboration-options li::before { background: CanvasText; }
+}
 .portfolio-page .contact-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1rem; }
 .contact-email { display: inline-block; min-height: 2.75rem; min-width: 0; max-width: 100%; padding-block: .5rem; color: var(--ink); font-size: clamp(1rem, 2.6vw, 1.5rem); text-decoration: underline; text-decoration-color: var(--control-line); text-underline-offset: .25em; user-select: text; }
 .copy-email-status { min-height: 1.6em; margin: .75rem 0 0; font-size: .9375rem; color: var(--muted); }
