@@ -18,7 +18,7 @@ test('each mobile navigation link closes the menu and reaches its section', asyn
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(2);
 });
 
-test('reduced motion keeps the hero readable and the carousel remains manual', async ({ page }) => {
+test('reduced motion keeps the hero readable and project accordions manual', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');
   const words = page.locator('#hero-title > span');
@@ -28,7 +28,7 @@ test('reduced motion keeps the hero readable and the carousel remains manual', a
     return { opacity: style.opacity, transform: style.transform, animation: style.animationName };
   }));
   expect(styles).toEqual(Array.from({ length: 3 }, () => ({ opacity: '1', transform: 'none', animation: 'none' })));
-  await expect(page.locator('[data-carousel]')).toHaveAttribute('data-rotation', 'paused');
+  await expect(page.locator('#work .work-disclosure[open]')).toHaveCount(0);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await expect(page.locator('#hero-title')).toHaveClass(/is-revealing/);
   const motion = await words.evaluateAll(elements => elements.map(element => {

@@ -18,7 +18,7 @@ async function expectAxeClear(page, state) {
   })), null, 2)}`).toEqual([]);
 }
 
-test('selected work, identity and contact are available without expanding a panel', async ({ page }) => {
+test('project choices, identity and contact are available without expanding a panel', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('.hero-name')).toHaveText('Sam O’Brien-Olinger');
   await expect(page.locator('.hero-role')).toHaveText('Software developer and social researcher');
@@ -28,10 +28,14 @@ test('selected work, identity and contact are available without expanding a pane
   await expect(page.locator('article.featured-project')).toHaveCount(3);
   for (const [title, path] of cases) {
     const article = page.getByRole('article', { name: title, exact: true });
-    await expect(article.getByRole('heading', { level: 3 })).toHaveText(title);
+    await expect(article.locator('.work-summary-title')).toHaveText(title);
+    await expect(article.locator('.featured-disclosure > summary')).toBeVisible();
+    await expect(article.locator('.case-study-link')).toBeHidden();
+    await article.locator('.featured-disclosure > summary').click();
     await expect(article.locator('.case-study-link')).toBeVisible();
     await expect(article.locator('.case-study-link')).toHaveAttribute('href', `case-studies/${path}`);
     await expect(article.getByRole('link', { name: 'View code', exact: true })).toHaveAttribute('href', /^https:\/\/github\.com\//);
+    await article.locator('.featured-disclosure > summary').click();
   }
   await expect(page.locator('.credential-list > li')).toHaveCount(4);
   await expect(page.locator('#contact-email')).toHaveText('samobrienolinger@gmail.com');
@@ -49,15 +53,18 @@ test('selected work, identity and contact are available without expanding a pane
   }
 });
 
-test('the flagship project leads a readable, uncropped project layout at narrow and wide widths', async ({ page }, testInfo) => {
+test('featured project accordions stay readable and uncropped at narrow and wide widths', async ({ page }, testInfo) => {
   test.skip(!['Android Chrome 360', 'iOS WebKit 375', 'Desktop Firefox'].includes(testInfo.project.name),
-    'Check the selected-work composition once per browser engine.');
+    'Check the expanded work layout once per browser engine.');
   test.setTimeout(45000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');
   await page.evaluate(() => document.fonts.ready);
   const projects = page.locator('article.featured-project');
-  await expect(projects.locator('h3')).toHaveText(cases.map(([title]) => title));
+  await expect(projects.locator('.work-summary-title')).toHaveText(cases.map(([title]) => title));
+  for (const panel of await projects.locator('.featured-disclosure').all()) {
+    await panel.locator(':scope > summary').click();
+  }
   for (const image of await projects.locator('img').all()) {
     await image.scrollIntoViewIfNeeded();
     await expect.poll(() => image.evaluate(element => element.complete && element.naturalWidth > 0)).toBe(true);
@@ -66,7 +73,7 @@ test('the flagship project leads a readable, uncropped project layout at narrow 
     await page.setViewportSize({ width, height: 1000 });
     for (const size of ['100%', '200%']) {
       await page.evaluate(value => { document.documentElement.style.fontSize = value; }, size);
-      const phase = `${width}px / ${size} text`;
+      const phase = width + 'px / ' + size + ' text';
       const layout = await projects.evaluateAll(elements => {
         const rect = element => {
           const box = element.getBoundingClientRect();
@@ -78,65 +85,44 @@ test('the flagship project leads a readable, uncropped project layout at narrow 
           const link = article.querySelector('.case-study-link');
           return { box, image: rect(image), naturalRatio: image.naturalWidth / image.naturalHeight,
             copy: rect(article.querySelector('.featured-project-copy')),
-            title: article.querySelector('h3').textContent.trim(), link: rect(link),
-            clippedContent: Array.from(article.querySelectorAll('h3, p, dl, a')).flatMap(element => {
-              const item = rect(element);
-              const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-              const textBoxes = [];
-              while (walker.nextNode()) {
-                if (!walker.currentNode.textContent.trim()) continue;
-                const range = document.createRange();
-                range.selectNodeContents(walker.currentNode);
-                textBoxes.push(...Array.from(range.getClientRects(), fragment => ({ left: fragment.left, right: fragment.right })));
-              }
-              // Inline anchors have no client box in Firefox. Measure actual
-              // text fragments so wrapped links get the same containment check.
-              const outside = textBoxes.filter(fragment => fragment.left < item.left - 1 || fragment.right > item.right + 1
-                || fragment.left < box.left - 1 || fragment.right > box.right + 1);
-              return item.left >= box.left - 1 && item.right <= box.right + 1 && !outside.length ? []
-                : [{ tag: element.tagName, text: element.textContent.trim(), box: item, outside }];
-            }) };
+            title: article.querySelector('.work-summary-title').textContent.trim(), link: rect(link),
+            trigger: rect(article.querySelector('.featured-disclosure > summary')),
+            clippedContent: Array.from(article.querySelectorAll('h3, p, dl, a, .work-summary-title, .project-category'))
+              .filter(element => element.getClientRects().length).flatMap(element => {
+                const item = rect(element);
+                const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+                const textBoxes = [];
+                while (walker.nextNode()) {
+                  if (!walker.currentNode.textContent.trim()) continue;
+                  const range = document.createRange();
+                  range.selectNodeContents(walker.currentNode);
+                  textBoxes.push(...Array.from(range.getClientRects(), fragment => ({ left: fragment.left, right: fragment.right })));
+                }
+                const outside = textBoxes.filter(fragment => fragment.left < item.left - 1 || fragment.right > item.right + 1
+                  || fragment.left < box.left - 1 || fragment.right > box.right + 1);
+                return item.left >= box.left - 1 && item.right <= box.right + 1 && !outside.length ? []
+                  : [{ tag: element.tagName, text: element.textContent.trim(), box: item, outside }];
+              }) };
         });
       });
-      const [lead, second, third] = layout;
-      expect(lead.box.bottom, `${phase}: the flagship must precede the other selected work`)
-        .toBeLessThanOrEqual(Math.min(second.box.top, third.box.top) + 1);
-      if (width >= 704) {
-        expect(lead.box.width, `${phase}: the flagship must have a wider frame than each supporting project`)
-          .toBeGreaterThan(Math.max(second.box.width, third.box.width));
-        expect(second.box.right, `${phase}: the supporting projects must sit beside each other without overlap`)
-          .toBeLessThanOrEqual(third.box.left + 1);
-        expect(Math.abs(second.box.top - third.box.top), `${phase}: the supporting projects must start on the same row`)
-          .toBeLessThanOrEqual(1);
-      } else {
-        expect(second.box.bottom, `${phase}: supporting projects must stack in reading order`)
-          .toBeLessThanOrEqual(third.box.top + 1);
-      }
-      if (width >= 1024) {
-        expect(lead.image.right, `${phase}: the flagship preview must leave room for its introduction`)
-          .toBeLessThanOrEqual(lead.copy.left + 1);
-        expect(lead.image.width, `${phase}: the flagship preview is the larger part of its composition`)
-          .toBeGreaterThan(lead.copy.width);
-      } else {
-        expect(lead.image.bottom, `${phase}: the flagship preview must precede its introduction on narrower screens`)
-          .toBeLessThanOrEqual(lead.copy.top + 1);
-      }
-      for (const project of layout) {
-        expect(project.box.left, `${phase}: ${project.title} left edge`).toBeGreaterThanOrEqual(-1);
-        expect(project.box.right, `${phase}: ${project.title} right edge`).toBeLessThanOrEqual(width + 1);
-        expect(project.clippedContent, `${phase}: ${project.title} text and links must stay inside their project`).toEqual([]);
-        expect(project.link.height, `${phase}: ${project.title} case-study target`).toBeGreaterThanOrEqual(44);
-        expect(Math.abs(project.image.width / project.image.height - project.naturalRatio),
-          `${phase}: ${project.title} screenshot must preserve its proportions`).toBeLessThan(.02);
+      for (let i = 0; i < layout.length; i++) {
+        const project = layout[i];
+        if (i > 0) expect(layout[i - 1].box.bottom, phase + ': preserve vertical order').toBeLessThanOrEqual(project.box.top + 1);
+        expect(project.box.left, phase + ': ' + project.title + ' left edge').toBeGreaterThanOrEqual(-1);
+        expect(project.box.right, phase + ': ' + project.title + ' right edge').toBeLessThanOrEqual(width + 1);
+        expect(project.clippedContent, phase + ': ' + project.title + ' text and links remain contained').toEqual([]);
+        expect(project.link.height, phase + ': case-study link target').toBeGreaterThanOrEqual(44);
+        expect(project.trigger.height, phase + ': accordion target').toBeGreaterThanOrEqual(44);
+        expect(Math.abs(project.image.width / project.image.height - project.naturalRatio), phase + ': screenshot proportions').toBeLessThan(.02);
+        if (width >= 1024) expect(project.image.right, phase + ': preview beside copy').toBeLessThanOrEqual(project.copy.left + 1);
+        else expect(project.image.bottom, phase + ': preview above copy').toBeLessThanOrEqual(project.copy.top + 1);
       }
       const whale = await page.locator('.hero-image img').evaluate(image => {
         const box = image.getBoundingClientRect();
         return { renderedRatio: box.width / box.height, naturalRatio: image.naturalWidth / image.naturalHeight };
       });
-      expect(Math.abs(whale.renderedRatio - whale.naturalRatio), `${phase}: the whale composition must stay complete`)
-        .toBeLessThan(.02);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1),
-        `${phase}: selected work must not overflow the document`).toBe(true);
+      expect(Math.abs(whale.renderedRatio - whale.naturalRatio), phase + ': full whale image').toBeLessThan(.02);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), phase).toBe(true);
       await expect(page.locator('#software-panel')).not.toHaveAttribute('open', '');
     }
   }
@@ -148,7 +134,9 @@ test('each selected case study loads its image and returns to selected work', as
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const [title, path] of cases) {
     await page.goto('./');
-    await page.getByRole('article', { name: title, exact: true }).locator('.case-study-link').click();
+    const article = page.getByRole('article', { name: title, exact: true });
+    await article.locator('.featured-disclosure > summary').click();
+    await article.locator('.case-study-link').click();
     await expect(page).toHaveURL(new RegExp(`/case-studies/${path.replace('.', '\\.')}$`));
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
     await expect(page.locator('main')).toHaveCount(1);
@@ -201,6 +189,7 @@ test('the homepage and its expanded controls pass automated accessibility checks
   for (const id of ['software-panel', 'research-panel', 'people-panel']) {
     await page.locator(`#${id} > summary`).click();
   }
+  for (const trigger of await page.locator('#work .work-disclosure > summary').all()) await trigger.click();
   // Use the visitor's theme control for this audited UI journey. Live system
   // preference changes have independent coverage in theme-preferences.spec.js.
   const menu = page.locator('.menu-toggle');
@@ -239,7 +228,9 @@ test('essential projects, credentials and email survive disabled JavaScript', as
     const page = await context.newPage();
     await page.goto('./');
     for (const [title] of cases) {
-      await expect(page.getByRole('article', { name: title, exact: true }).locator('.case-study-link')).toBeVisible();
+      const article = page.getByRole('article', { name: title, exact: true });
+      await article.locator('.featured-disclosure > summary').click();
+      await expect(article.locator('.case-study-link')).toBeVisible();
     }
     await expect(page.locator('.credential-list')).toBeVisible();
     await expect(page.locator('#contact-email')).toBeVisible();

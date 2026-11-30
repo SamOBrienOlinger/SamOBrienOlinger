@@ -288,3 +288,85 @@ html[data-theme="dark"] {
   .portfolio-section, .portfolio-page .hero, .section { padding-block: 1.5rem; }
   .portfolio-page .hero-image { max-width: 25rem; }
 }
+
+/* The Work: native, independently expandable project panels. */
+.portfolio-page #work .work-disclosure-list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin-bottom: 0;
+  border-top: 1px solid var(--line);
+}
+.portfolio-page #work :is(.featured-project, .project-spotlight, .work-project-list > .project) {
+  display: block;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.portfolio-page #work .work-project-list { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.portfolio-page #work .work-disclosure {
+  min-width: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+}
+.portfolio-page #work .work-disclosure > summary {
+  min-height: 3.75rem;
+  padding: .95rem 0;
+  background: transparent;
+  border-radius: 0;
+  text-align: left;
+}
+.portfolio-page #work .work-disclosure > summary:focus-visible { outline-color: var(--accent); outline-offset: 4px; }
+.portfolio-page #work .work-summary-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(1.125rem, 2.2vw, 1.5rem);
+  line-height: 1.4;
+  letter-spacing: -.025em;
+}
+.portfolio-page #work .work-summary-label { display: block; min-width: 0; overflow-wrap: anywhere; }
+.portfolio-page #work .work-summary-title { display: block; }
+.portfolio-page #work .work-summary-label .project-category {
+  display: block;
+  margin: .25rem 0 0;
+  color: var(--accent);
+  font-size: .875rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.portfolio-page #work .work-disclosure .accordion-icon { color: var(--accent); border-color: var(--control-line); }
+.portfolio-page #work .work-disclosure-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1.5rem;
+  min-width: 0;
+  padding: .85rem 0 1.75rem;
+}
+.portfolio-page #work .work-disclosure:not([open]) > .work-disclosure-body { display: none; }
+.portfolio-page #work .work-disclosure-body > * { min-width: 0; }
+.portfolio-page #work .work-disclosure-body .project-content { padding: 0; }
+.portfolio-page #work .work-disclosure-body .project-media { align-self: start; }
+.portfolio-page #work .work-project-list > .project:last-child .work-disclosure { border-bottom: 0; }
+@media (min-width: 64rem) {
+  .portfolio-page #work :is(.featured-disclosure, .catalogue-disclosure) > .work-disclosure-body {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(1.25rem, 4vw, 3rem);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .portfolio-page #work .work-disclosure > summary:hover .work-summary-title { color: var(--accent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-page #work .work-disclosure .accordion-icon::after { transition: none; }
+}

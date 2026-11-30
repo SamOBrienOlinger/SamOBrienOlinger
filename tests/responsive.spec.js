@@ -35,10 +35,10 @@ test('mobile navigation and project layouts remain usable', async ({ page }) => 
   await expect(page.locator('#software-panel')).not.toHaveAttribute('open', '');
   await expect(page.locator('.featured-project').first()).toBeVisible();
   await page.locator('#software-panel > summary').click();
-  await expect.poll(() => page.locator('.project[data-project][aria-hidden="false"]').evaluateAll(cards => cards.length === 1 && cards.every(card => {
-    const rect = card.getBoundingClientRect();
-    return rect.left >= -0.5 && rect.right <= window.innerWidth + 0.5;
-  }))).toBe(true);
+  await expect(page.locator('#work-track .catalogue-disclosure')).toHaveCount(7);
+  await expect(page.locator('#work-track .catalogue-disclosure[open]')).toHaveCount(0);
+  await page.locator('#catalogue-sct > summary').click();
+  await expect(page.locator('#catalogue-sct > .work-disclosure-body')).toBeVisible();
   await expectNoOverflow(page);
 });
 
@@ -98,7 +98,8 @@ test('every project keeps one main image and a live link without mobile overflow
   await expect(page.locator('#work .project-gallery')).toHaveCount(0);
   for (const [index, project] of projects.entries()) {
     const card = page.locator(`[data-project="${project}"]`);
-    await expect(card).toHaveAttribute('aria-hidden', 'false');
+    await card.locator('.catalogue-disclosure > summary').click();
+    await expect(card.locator('.work-disclosure-body')).toBeVisible();
     await expect(card.locator('img')).toHaveCount(1);
     const mainImage = card.locator('.project-media img');
     await mainImage.scrollIntoViewIfNeeded();
@@ -116,7 +117,7 @@ test('every project keeps one main image and a live link without mobile overflow
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize().width);
     await expectNoOverflow(page);
-    if (index < projects.length - 1) await page.getByRole('button', { name: 'Next project', exact: true }).click();
+    await card.locator('.catalogue-disclosure > summary').click();
   }
   await expect(page.locator('[data-project="allyindex"] .project-links a.text-link')).toHaveAttribute('href', 'https://declan444.github.io/24-7-hackathon-team9/index.html');
   await expect(page.locator('.featured-project .project-links a.source-link[href*="github.com/"]')).toHaveCount(3);
@@ -151,6 +152,7 @@ test('navigation remains available without JavaScript', async ({ browser }) => {
   await page.locator('#software-panel > summary').click();
   await expect(page.locator('#work-track')).toBeVisible();
   await expect(page.locator('#software-panel [data-project]')).toHaveCount(7);
+  await page.locator('#catalogue-sct > summary').click();
   await expect(page.locator('[data-project="sct"] .project-links a.text-link')).toBeVisible();
   await expect(page.locator('[data-project="sct"] .project-links a.source-link')).toBeVisible();
   await expect(page.locator('.publication-cover')).toHaveCount(7);
@@ -173,6 +175,7 @@ test('layout reflows from a small phone to desktop', async ({ page }, testInfo) 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./#work');
   await page.locator('#software-panel > summary').click();
+  await page.locator('#catalogue-sct > summary').click();
   for (const width of [320, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     await expectNoOverflow(page);

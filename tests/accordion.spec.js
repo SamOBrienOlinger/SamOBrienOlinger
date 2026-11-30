@@ -75,39 +75,37 @@ test('expanded Research and People content fits phones, dark mode and enlarged t
 });
 
 
-test('The Work opens in place, retains its project when reopened, and fits enlarged text', async ({ page }) => {
+test('the catalogue opens in place, retains nested disclosures, and fits enlarged text', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' });
   await page.goto('./');
-  const summary = page.locator('.approach #software-panel > summary');
+  const summary = page.locator('#software-panel > summary');
   const content = page.locator('#software-panel > .accordion-content');
-  const carousel = content.locator('[data-carousel]');
+  const catalogue = content.locator('.work-project-list');
+  const project = page.locator('#catalogue-spoodle');
   await expect(content).toBeHidden();
   await summary.click();
   await expect(content).toBeVisible();
   await expect(page).not.toHaveURL(/#/);
-  await expect(carousel).toHaveAccessibleName('All seven digital projects');
-  await expect(page.locator('[data-carousel]')).toHaveCount(1);
-  await expect(carousel).toHaveAttribute('data-current-project', 'sct');
-  await page.getByRole('button', { name: 'Next project', exact: true }).click();
-  await expect(carousel).toHaveAttribute('data-current-project', 'spoodle');
+  await expect(catalogue).toHaveAccessibleName('All seven digital projects');
+  await expect(catalogue.locator('.catalogue-disclosure')).toHaveCount(7);
+  await project.locator(':scope > summary').click();
+  await expect(project.locator(':scope > .work-disclosure-body')).toBeVisible();
   await summary.press('Enter');
   await expect(content).toBeHidden();
   await summary.press('Space');
   await expect(content).toBeVisible();
-  await expect(carousel).toHaveAttribute('data-current-project', 'spoodle');
-  // Section navigation preserves the chosen disclosure state and project.
+  await expect(project).toHaveAttribute('open', '');
   const workLink = page.getByRole('navigation', { name: 'Primary', exact: true }).getByRole('link', { name: 'The Work', exact: true });
   for (let attempt = 0; attempt < 2; attempt++) {
     await summary.click();
     await expect(content).toBeHidden();
-    await page.locator('.menu-toggle').click();
+    if (await page.locator('.menu-toggle').isVisible()) await page.locator('.menu-toggle').click();
     await workLink.click();
     await expect(page).toHaveURL(/#work$/);
     await expect(content).toBeHidden();
     await expect(page.locator('#work')).toBeFocused();
-    await expect(carousel).toHaveAttribute('data-current-project', 'spoodle');
     await summary.click();
-    await expect(content).toBeVisible();
+    await expect(project.locator(':scope > .work-disclosure-body')).toBeVisible();
   }
   for (const size of ['100%', '200%']) {
     await page.evaluate(value => document.documentElement.style.fontSize = value, size);
@@ -119,14 +117,15 @@ test('The Work opens in place, retains its project when reopened, and fits enlar
         && element.scrollWidth <= element.clientWidth + 1
         && document.documentElement.scrollWidth <= document.documentElement.clientWidth;
     })).toBe(true);
-    for (const button of await page.locator('.carousel-toolbar button').all()) {
-      const box = await button.boundingBox();
+    for (const trigger of await catalogue.locator('.work-disclosure > summary').all()) {
+      const box = await trigger.boundingBox();
       expect(box.width).toBeGreaterThanOrEqual(44);
       expect(box.height).toBeGreaterThanOrEqual(44);
     }
-    await page.getByRole('button', { name: 'Next project', exact: true }).click();
-    await expect(carousel).toHaveAttribute('data-current-project', 'beaver');
-    await page.getByRole('button', { name: 'Previous project', exact: true }).click();
-    await expect(carousel).toHaveAttribute('data-current-project', 'spoodle');
+    const beaver = page.locator('#catalogue-beaver');
+    await beaver.locator(':scope > summary').click();
+    await expect(beaver.locator(':scope > .work-disclosure-body')).toBeVisible();
+    await expect(project.locator(':scope > .work-disclosure-body')).toBeVisible();
+    await beaver.locator(':scope > summary').click();
   }
 });

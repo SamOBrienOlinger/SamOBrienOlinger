@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
-test('desktop navigation, focus links and carousel work without script errors', async ({ page }, testInfo) => {
+test('desktop navigation, focus links and project accordions work without script errors', async ({ page }, testInfo) => {
   test.skip(!testInfo.project.name.startsWith('Desktop'), 'Desktop navigation is checked in each desktop browser project.');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const errors = [];
@@ -61,14 +61,16 @@ test('desktop navigation, focus links and carousel work without script errors', 
   await nav.getByRole('link', { name: 'The Work', exact: true }).click();
   await expect(page.locator('#software-panel')).not.toHaveAttribute('open', '');
   await softwareSummary.press('Enter');
-  await page.locator('#work-track').focus();
-  await page.keyboard.press('End');
-  await expect(page.locator('[data-carousel]')).toHaveAttribute('data-current-project', 'allyindex');
-  await page.keyboard.press('Home');
-  await expect(page.locator('[data-carousel]')).toHaveAttribute('data-current-project', 'sct');
+  const first = page.locator('#catalogue-sct > summary');
+  const last = page.locator('#catalogue-allyindex > summary');
+  await first.press('Enter');
+  await expect(page.locator('#catalogue-sct > .work-disclosure-body')).toBeVisible();
+  await last.press('Space');
+  await expect(page.locator('#catalogue-allyindex > .work-disclosure-body')).toBeVisible();
+  await expect(page.locator('#catalogue-sct > .work-disclosure-body')).toBeVisible();
   await expect(page.locator('[data-project="sct"] img')).toHaveCount(1);
   await expect.poll(() => page.locator('[data-project="sct"] .project-media img').evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
-  await expect(page.locator('[data-carousel]')).toBeVisible();
+  await expect(page.locator('#work-track')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(errors).toEqual([]);
 });

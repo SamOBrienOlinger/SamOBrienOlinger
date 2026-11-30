@@ -2,7 +2,7 @@
 
 [Back to my profile](../README.md)
 
-This repository contains two presentations: the README displayed on my GitHub profile, and a portfolio website authored in HTML, CSS and JavaScript. The profile keeps a nine-project collection. The website leads with three selected projects and their case studies, followed by a manually navigated catalogue of seven projects.
+This repository contains two presentations: the README displayed on my GitHub profile, and a portfolio website authored in HTML, CSS and JavaScript. The profile keeps a nine-project collection. The website leads with three selected projects and their case studies, plus Journeys to Ireland, followed by a catalogue of seven projects. Each project uses a native, independently expandable accordion.
 
 ## Repository map
 
@@ -12,14 +12,14 @@ This repository contains two presentations: the README displayed on my GitHub pr
 | [index.html](../index.html) | Portfolio identity, selected work, seven catalogue cards, research and background |
 | [case-studies/](../case-studies/) | Separate pages explaining the problem, contribution, decisions and evidence for three selected projects |
 | [styles.css](../styles.css) and [case-studies.css](../case-studies.css) | Shared portfolio styling and case-study layouts |
-| [script.js](../script.js) and [carousel.js](../carousel.js) | Progressive enhancements for navigation, themes and the existing HTML catalogue |
+| [script.js](../script.js) | Progressive enhancements for navigation and themes; native HTML disclosures handle project expansion |
 | [assets/images/case-studies/](../assets/images/case-studies/) | Responsive screenshots of the three public project interfaces |
 | [assets/profile/](../assets/profile/) | Artwork and previews for the separate GitHub profile |
 | [assets/profile/ui/](../assets/profile/ui/) and [assets/profile/ux/](../assets/profile/ux/) | Profile hero, headings, buttons and preview frames |
 | [tests/](../tests/) | Interaction tests and configured browser checks |
 | [scripts/dev-server.py](../scripts/dev-server.py) | Local static server used by the development command |
 
-Content is authored in HTML. JavaScript enhances that content; the catalogue does not generate project cards from a separate database or automatically rotate them.
+Content is authored in HTML. Native details and summary elements allow independent project expansion, including without JavaScript. The catalogue does not generate project cards from a separate database or automatically rotate them.
 
 ## Run locally
 

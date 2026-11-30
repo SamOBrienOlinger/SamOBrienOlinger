@@ -56,6 +56,7 @@ test('collaboration options and migration case study are visible and usable', as
   await expect(options).toContainText('Research into practice');
   await expect(options.locator('.collaboration-note')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Discuss a collaboration' })).toHaveAttribute('href', '#contact');
+  await page.locator('#journeys-spotlight-panel > summary').click();
   await page.getByRole('link', { name: 'Read the Journeys to Ireland case study', exact: true }).click();
   await expect(page).toHaveURL(/\/case-studies\/journeys-to-ireland\.html$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Journeys to Ireland');

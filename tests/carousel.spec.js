@@ -2,110 +2,69 @@ const { test, expect } = require('@playwright/test');
 
 const projects = ['sct', 'spoodle', 'beaver', 'new-life', 'both-sides', 'yellowknife', 'allyindex'];
 
-async function openWork(page, reducedMotion = 'no-preference') {
-  await page.emulateMedia({ reducedMotion });
+test('featured work, the spotlight and the catalogue start collapsed', async ({ page }) => {
+  await page.goto('./#work');
+  const featured = page.locator('#work .featured-disclosure');
+  await expect(featured).toHaveCount(3);
+  await expect(page.locator('#work .work-disclosure[open]')).toHaveCount(0);
+  await expect(page.locator('#software-panel')).not.toHaveAttribute('open', '');
+  await expect(page.locator('#journeys-spotlight-panel > summary')).toBeVisible();
+  for (const panel of await featured.all()) {
+    await expect(panel.locator(':scope > summary')).toBeVisible();
+    await expect(panel.locator(':scope > .work-disclosure-body')).toBeHidden();
+  }
+  await expect(page.locator('#work [data-carousel], #work .carousel-toolbar, #work [data-carousel-clone]')).toHaveCount(0);
+  await featured.first().locator(':scope > summary').click();
+  await featured.nth(1).locator(':scope > summary').click();
+  await expect(featured.first().locator(':scope > .work-disclosure-body')).toBeVisible();
+  await expect(featured.nth(1).locator(':scope > .work-disclosure-body')).toBeVisible();
+  await featured.first().locator(':scope > summary').click();
+  await expect(featured.first().locator(':scope > .work-disclosure-body')).toBeHidden();
+  await expect(featured.nth(1).locator(':scope > .work-disclosure-body')).toBeVisible();
+});
+
+test('each catalogue project opens on request and keeps its image and links', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./#work');
   await page.locator('#software-panel > summary').click();
-  await page.locator('[data-carousel]').scrollIntoViewIfNeeded();
-  await expect(page.locator('[data-carousel]')).toHaveAttribute('data-current-project', 'sct');
-}
-
-test('projects change only on request, including after waiting and returning to the section', async ({ page }) => {
-  await page.clock.install();
-  await openWork(page);
-  const carousel = page.locator('[data-carousel]');
-  await expect(page.locator('[data-autoplay], .carousel-play')).toHaveCount(0);
-  await expect(carousel).toHaveAttribute('data-rotation', 'paused');
-  await page.clock.fastForward(30000);
-  await expect(carousel).toHaveAttribute('data-current-project', 'sct');
-  await page.getByRole('button', { name: 'Next project', exact: true }).click();
-  await expect(carousel).toHaveAttribute('data-current-project', 'spoodle');
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await carousel.scrollIntoViewIfNeeded();
-  await page.clock.fastForward(30000);
-  await expect(carousel).toHaveAttribute('data-current-project', 'spoodle');
-  await page.getByRole('button', { name: 'Next project', exact: true }).click();
-  await expect(carousel).toHaveAttribute('data-current-project', 'beaver');
-  await expect(carousel).toHaveAttribute('data-rotation', 'paused');
+  await expect(page.locator('.catalogue-disclosure')).toHaveCount(projects.length);
+  for (const id of projects) {
+    const panel = page.locator('#catalogue-' + id);
+    const trigger = panel.locator(':scope > summary');
+    const body = panel.locator(':scope > .work-disclosure-body');
+    await expect(body).toBeHidden();
+    await trigger.click();
+    await expect(body).toBeVisible();
+    await expect(panel.locator('img')).toHaveCount(1);
+    const image = panel.locator('img');
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate(node => node.complete && node.naturalWidth > 0)).toBe(true);
+    await expect(panel.locator('.project-links a.text-link')).toBeVisible();
+    await expect(panel.locator('.project-links a.source-link')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+    await trigger.click();
+    await expect(body).toBeHidden();
+  }
 });
 
-test('every project and its images fit the carousel, including both loop boundaries', async ({ page }) => {
-  await openWork(page, 'reduce');
-  const carousel = page.locator('[data-carousel]');
-  await expect(carousel).toHaveAttribute('data-rotation', 'paused');
-  await expect(page.locator('.project[data-project]')).toHaveCount(projects.length);
-  const controls = await page.locator('.carousel-toolbar button').evaluateAll(buttons => buttons.map(button => {
-    const rect = button.getBoundingClientRect();
-    return { width: rect.width, height: rect.height };
-  }));
-  for (const control of controls) {
-    expect(control.width).toBeGreaterThanOrEqual(44);
-    expect(control.height).toBeGreaterThanOrEqual(44);
-  }
-  await expect(carousel.locator('[data-project]')).toHaveCount(projects.length);
-  await expect(carousel.locator('.carousel-count')).toHaveText(`01 / ${projects.length}`);
-  for (const [index, project] of projects.entries()) {
-    await expect(carousel).toHaveAttribute('data-current-project', project);
-    const card = page.locator(`[data-project="${project}"]`);
-    await expect(card).toHaveAttribute('aria-hidden', 'false');
-    await expect(card).toHaveAttribute('aria-label', new RegExp(`^${index + 1} of ${projects.length}: `));
-    await expect.poll(() => card.locator('img').evaluateAll(images => images.length > 0 && images.every(image => image.complete && image.naturalWidth > 0))).toBe(true);
-    const fit = await card.evaluate(element => {
-      const rect = element.getBoundingClientRect();
-      const media = element.querySelector('.project-media').getBoundingClientRect();
-      return rect.left >= -1 && rect.right <= innerWidth + 1 && media.height > 100
-        && element.scrollWidth <= element.clientWidth + 1
-        && document.documentElement.scrollWidth <= document.documentElement.clientWidth;
-    });
-    expect(fit, project).toBe(true);
-    await page.getByRole('button', { name: 'Next project', exact: true }).click();
-  }
-  await expect(carousel).toHaveAttribute('data-current-project', 'sct');
-  await page.getByRole('button', { name: 'Previous project', exact: true }).click();
-  await expect(carousel).toHaveAttribute('data-current-project', projects.at(-1));
-  expect(await page.locator('[data-carousel-clone]').evaluateAll(clones => clones.every(clone => clone.inert && !clone.querySelector('[id]')))).toBe(true);
-});
-
-test('keyboard selection works and offscreen projects stay out of the tab order', async ({ page }) => {
-  await openWork(page);
-  const carousel = page.locator('[data-carousel]');
-  const track = page.locator('.work-track');
-  await track.focus();
-  await expect(carousel).toHaveAttribute('data-rotation', 'paused');
-  await page.keyboard.press('ArrowRight');
-  await expect(carousel).toHaveAttribute('data-current-project', 'spoodle');
-  await page.keyboard.press('ArrowLeft');
-  await expect(carousel).toHaveAttribute('data-current-project', 'sct');
-  await page.keyboard.press('End');
-  await expect(carousel).toHaveAttribute('data-current-project', projects.at(-1));
-  await page.keyboard.press('Home');
-  await expect(carousel).toHaveAttribute('data-current-project', 'sct');
-  const tabState = await page.locator('.project[data-project]').evaluateAll(slides => slides.map(slide => slide.inert));
-  expect(tabState).toEqual([false, ...Array(projects.length - 1).fill(true)]);
+test('keyboard navigation skips closed project content and opens it on demand', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./#work');
+  const parent = page.locator('#software-panel > summary');
+  await parent.press('Enter');
+  const first = page.locator('#catalogue-sct > summary');
+  const second = page.locator('#catalogue-spoodle > summary');
+  await first.focus();
   await page.keyboard.press('Tab');
-  await expect(page.locator('[data-project="sct"] .project-media')).toBeFocused();
-});
-
-test('native touch swipes move left and right without navigating the project link', async ({ page, context }, testInfo) => {
-  test.skip(testInfo.project.name !== 'Android Chrome 360', 'Native touch gesture injection uses Chromium CDP.');
-  await openWork(page, 'reduce');
-  const carousel = page.locator('[data-carousel]');
-  const session = await context.newCDPSession(page);
-  const track = page.locator('.work-track');
-  await track.scrollIntoViewIfNeeded();
-  const box = await track.boundingBox();
-  const y = Math.min(page.viewportSize().height - 80, Math.max(150, box.y + 110));
-  async function swipe(from, to) {
-    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: from, y }] });
-    for (let step = 1; step <= 8; step++) {
-      await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: from + (to - from) * step / 8, y }] });
-    }
-    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  }
-  await swipe(box.x + box.width * .85, box.x + box.width * .15);
-  await expect(carousel).toHaveAttribute('data-current-project', 'spoodle');
-  await swipe(box.x + box.width * .15, box.x + box.width * .85);
-  await expect(carousel).toHaveAttribute('data-current-project', 'sct');
-  await expect(page).toHaveURL(/\/#work$/);
-  await session.detach();
+  await expect(second).toBeFocused();
+  await first.press('Enter');
+  await expect(page.locator('#catalogue-sct > .work-disclosure-body')).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#catalogue-sct .project-media')).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(first).toBeFocused();
+  await first.press('Space');
+  await expect(page.locator('#catalogue-sct > .work-disclosure-body')).toBeHidden();
+  await page.keyboard.press('Tab');
+  await expect(second).toBeFocused();
 });
