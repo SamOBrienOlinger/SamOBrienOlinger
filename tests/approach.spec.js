@@ -117,7 +117,7 @@ test('Working together retains collaboration options with native disclosure cont
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');
   await expect(page.locator('#contact .contact-copy > .eyebrow')).toHaveCount(0);
-  await expect(page.locator('#contact-title')).toHaveText('Ways we could work together');
+  await expect(page.locator('#contact')).toHaveAccessibleName('Contact');
   await expect(page.locator('#contact .collaboration-options')).toHaveCount(0);
   await expect(page.locator('.collaboration-options')).toHaveCount(1);
   const options = page.locator('#working-together-panel > .hierarchy-content > .collaboration-options');
