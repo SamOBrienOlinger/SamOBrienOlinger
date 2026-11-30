@@ -5,6 +5,7 @@ test('The Work and The Approach are collapsed primary panels with Research and T
   const nav = page.locator('#site-nav');
   await expect(nav.locator('a[href^="#"]')).toHaveText(['Home', 'The Work', 'The Approach', 'Contact']);
   await expect(page.locator('#work-panel > summary #software-title')).toHaveText('The Work');
+  await expect(page.locator('#work-panel > summary p')).toHaveText('I develop digital resources for public learning, community information and everyday interests. Explore these samples of my work');
   await expect(page.locator('#approach-panel > summary #approach-title')).toHaveText('The Approach');
   await expect(page.locator('#work-panel')).not.toHaveAttribute('open', '');
   await expect(page.locator('#approach-panel')).not.toHaveAttribute('open', '');
@@ -50,9 +51,9 @@ test('Navigation opens section panels and deep links reveal their ancestors', as
     await expect(page.locator('#' + panel)).toHaveAttribute('open', '');
     await expect(page.locator('#' + id + ' > details > summary')).toBeVisible();
   }
-  await page.getByRole('link', {name:'Explore the research', exact:true}).click();
+  await expect(page.locator('#people .contribution-grid a[href="#research"], #people .contribution-grid a[href="case-studies/stopped-both-sides.html"]')).toHaveCount(0);
+  await page.goto('./#research');
   await expect(page).toHaveURL(/#research$/);
-  await expect(page.locator('#research')).toBeFocused();
   await expect(page.locator('#research-section-panel')).toHaveAttribute('open', '');
   await expect(page.locator('#research-panel')).not.toHaveAttribute('open', '');
   await expect(page.locator('#people-panel')).not.toHaveAttribute('open', '');
