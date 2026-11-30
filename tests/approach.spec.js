@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
-test('The Work and The Approach are collapsed primary panels with Research and The People nested', async ({ page }) => {
+test('The Work and The Approach are collapsed primary panels with Research and Experience nested', async ({ page }) => {
   await page.goto('./');
   const nav = page.locator('#site-nav');
   await expect(nav.locator('a[href^="#"]')).toHaveText(['Home', 'The Work', 'The Approach', 'Contact']);
@@ -21,20 +21,38 @@ test('The Work and The Approach are collapsed primary panels with Research and T
   await expect(sections).toHaveCount(2);
   await expect(sections.first()).toHaveAttribute('id', 'research');
   await expect(sections.last()).toHaveAttribute('id', 'people');
+  await expect(page.locator('#people-title')).toHaveText('Experience');
+  const background = page.locator('.background-section');
+  await expect(background).toHaveCount(1);
+  await expect(page.locator('#people-section-panel > .hierarchy-content > #people-panel + .background-section')).toHaveCount(1);
+  await expect(background).toBeHidden();
+  await expect(background.locator('h4#background-title')).toHaveText('Background');
+  await expect(background.locator('.credential-list > li > h5')).toHaveText([
+    'PhD in Sociology', 'Diploma in Full Stack Software Development',
+    'Community and voluntary sector', 'Community co-founder'
+  ]);
   await approach.locator(':scope > summary').click();
   await expect(page.locator('#research-section-panel > summary #research-title')).toBeVisible();
   await expect(page.locator('#people-section-panel > summary #people-title')).toBeVisible();
+  await expect(background).toBeHidden();
   for (const id of ['research-section-panel', 'people-section-panel']) {
     await expect(page.locator('#' + id)).not.toHaveAttribute('open', '');
     await expect(page.locator('#' + id + ' > .hierarchy-content')).toBeHidden();
     await page.locator('#' + id + ' > summary').click();
     await expect(page.locator('#' + id + ' > .hierarchy-content')).toBeVisible();
   }
+  await expect(background).toBeVisible();
+  await page.locator('#people-section-panel > summary').click();
+  await expect(background).toBeHidden();
+  await page.locator('#people-section-panel > summary').click();
+  await expect(background).toBeVisible();
   await approach.locator(':scope > summary').click();
   await expect(sections.first()).toBeHidden();
+  await expect(background).toBeHidden();
   await approach.locator(':scope > summary').click();
   await expect(page.locator('#research-section-panel')).toHaveAttribute('open', '');
   await expect(page.locator('#people-section-panel')).toHaveAttribute('open', '');
+  await expect(background).toBeVisible();
 });
 
 test('Navigation opens section panels and deep links reveal their ancestors', async ({ page }) => {

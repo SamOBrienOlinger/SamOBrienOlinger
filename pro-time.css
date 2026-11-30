@@ -146,7 +146,7 @@ html[data-theme="dark"] {
 .background-intro { max-width: 42rem; margin-top: 1.25rem; color: var(--muted); }
 .credential-list { display: grid; gap: 0; }
 .credential-list li { padding-block: 1.15rem; border-top: 1px solid var(--line); }
-.credential-list h3 { margin-bottom: .35rem; font-size: 1.125rem; line-height: 1.4; }
+.credential-list :is(h3, h5) { margin-bottom: .35rem; font-size: 1.125rem; line-height: 1.4; }
 .credential-list p { margin: 0; color: var(--muted); font-size: 1rem; }
 .credential-list .text-link { padding-block: .4rem; }
 .portfolio-page .about-copy { min-width: 0; width: 100%; margin: 0; }
@@ -423,6 +423,26 @@ html[data-theme="dark"] {
 .portfolio-page #about #approach-panel:not([open]) > .hierarchy-content { display: none; }
 .portfolio-page #about .hierarchy-section .selected-publications { margin-top: .5rem; }
 .portfolio-page #about .hierarchy-section .contribution-grid { grid-column: auto; grid-row: auto; }
+/* Background follows the existing Experience content inside its disclosure. */
+.portfolio-page #people .background-section {
+  min-width: 0;
+  margin-top: 2rem;
+  padding-block: 2rem 0;
+  border-bottom: 0;
+  background: transparent;
+}
+.portfolio-page #people .background-layout {
+  width: 100%;
+  min-width: 0;
+  padding-inline: 0;
+  gap: 2rem;
+}
+.portfolio-page #people .background-layout > * { min-width: 0; }
+.portfolio-page #people #background-title {
+  margin: 0;
+  font-size: clamp(1.375rem, 2.4vw, 2rem);
+  line-height: 1.25;
+}
 @media (min-width: 64rem) {
   .portfolio-page #about .hierarchy-panel,
   .portfolio-page #about .hierarchy-panel[open] { border-radius: 1.25rem; }

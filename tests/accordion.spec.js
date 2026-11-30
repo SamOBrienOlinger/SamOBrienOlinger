@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
-test('Research and People accordions support pointer and keyboard activation', async ({ page }) => {
+test('Research and Experience accordions support pointer and keyboard activation', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');
   await page.locator('#approach-panel > summary').click();
@@ -28,19 +28,25 @@ test('Research and People accordions support pointer and keyboard activation', a
   await expect(publishedWork).toBeHidden();
   const peopleSummary = page.locator('#people-section-panel > summary');
   const peopleContent = page.locator('#people-section-panel > .hierarchy-content');
+  const background = peopleContent.locator('.background-section');
+  await expect(peopleSummary.locator('#people-title')).toHaveText('Experience');
   await expect(peopleContent).toBeHidden();
+  await expect(background).toBeHidden();
   await peopleSummary.click();
   await expect(peopleContent).toBeVisible();
+  await expect(background).toBeVisible();
   await expect(page.locator('#approach-panel > summary .approach-principles')).toBeVisible();
   await expect(page.locator('#approach-panel > summary .approach-principles li')).toHaveCount(4);
   await expect(page.locator('#people-panel > a')).toBeVisible();
   await peopleSummary.press('Enter');
   await expect(peopleContent).toBeHidden();
+  await expect(background).toBeHidden();
   await peopleSummary.press('Space');
   await expect(peopleContent).toBeVisible();
+  await expect(background).toBeVisible();
 });
 
-test('expanded Research and People content fits phones, dark mode and enlarged text', async ({ page }) => {
+test('expanded Research and Experience content fits phones, dark mode and enlarged text', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' });
   await page.goto('./#people');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');

@@ -210,6 +210,11 @@ test('without JavaScript the PhD link opens the original JPEG directly', async (
   try {
     const page = await context.newPage();
     await page.goto('./#career-background');
+    // With no site scripts, open the native disclosure ancestors explicitly.
+    for (const id of ['approach-panel', 'people-section-panel']) {
+      const panel = page.locator('#' + id);
+      if (!await panel.evaluate(element => element.open)) await panel.locator(':scope > summary').click();
+    }
     const opener = page.getByRole('link', { name: 'PhD in Sociology', exact: true });
     await expect(opener).toHaveAttribute('href', certificatePath);
     const [response] = await Promise.all([

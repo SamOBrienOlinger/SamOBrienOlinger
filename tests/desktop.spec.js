@@ -38,7 +38,10 @@ test('desktop navigation, focus links and project accordions work without script
   await page.locator('#research-section-panel > summary').press('Enter');
   await page.keyboard.press('Tab');
   await expect(page.locator('#people-section-panel > summary')).toBeFocused();
+  await expect(page.locator('#people-title')).toHaveText('Experience');
+  await expect(page.locator('.background-section')).toBeHidden();
   await page.locator('#people-section-panel > summary').press('Enter');
+  await expect(page.locator('#people-section-panel .background-section')).toBeVisible();
   for (const link of await page.locator('#people .contribution-grid a').all()) {
     await page.keyboard.press('Tab');
     await expect(link).toBeFocused();
@@ -47,9 +50,14 @@ test('desktop navigation, focus links and project accordions work without script
   await expect(page.locator('#approach-panel > summary .approach-principles li')).toHaveCount(4);
   await page.keyboard.press('Tab');
   await expect(page.locator('#people-panel a[href*="linkedin.com"]')).toBeFocused();
-  // The plain-language credential list now precedes the supporting diagram.
-  // Check the diagram's own sequence without assuming unrelated page content.
-  await page.locator('[data-credentials-venn] .credential-statement').first().focus();
+  // The relocated credential list follows the profile link within Experience.
+  const credentialLinks = page.locator('#people-section-panel .credential-list a');
+  await expect(credentialLinks).toHaveCount(3);
+  for (const link of await credentialLinks.all()) {
+    await page.keyboard.press('Tab');
+    await expect(link).toBeFocused();
+  }
+  await page.keyboard.press('Tab');
   for (const name of [
     'PhD in Sociology',
     'Diploma in Full Stack Software Development',

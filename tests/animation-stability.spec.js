@@ -1,5 +1,16 @@
 const { test, expect } = require('@playwright/test');
 
+// Open the native disclosure ancestors without navigating or focusing a label.
+// Animation tests can then control when the diagram first enters the viewport.
+async function openExperience(page) {
+  await page.locator('#approach-panel, #people-section-panel').evaluateAll(panels => {
+    panels.forEach(panel => { panel.open = true; });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  });
+  await expect(page.locator('#approach-panel')).toHaveAttribute('open', '');
+  await expect(page.locator('#people-section-panel')).toHaveAttribute('open', '');
+}
+
 test('the first completed Venn reveal stays fixed when delayed fonts arrive', async ({ page }, testInfo) => {
   test.skip(!['Android Chrome 360', 'iOS WebKit 375', 'Desktop Firefox'].includes(testInfo.project.name),
     'Check animation stability once per browser engine.');
@@ -14,6 +25,7 @@ test('the first completed Venn reveal stays fixed when delayed fonts arrive', as
   });
   await page.exposeFunction('releaseVennTestFonts', releaseFonts);
   await page.goto('./', { waitUntil: 'domcontentloaded' });
+  await openExperience(page);
   // A fix may wait for fonts before revealing; the fallback lets it proceed.
   const fallback = setTimeout(releaseFonts, 6000);
   try {
@@ -96,7 +108,13 @@ test('stalled fonts cannot hide the diagram or shift it when they eventually arr
   });
   try {
     await page.goto('./', { waitUntil: 'domcontentloaded' });
-    const essentialContent = await page.locator('.hero-name, .hero-role, #hero-title > span, .hero .lede, #work-panel > summary #software-title, #approach-panel > summary #approach-title, .credential-list, #contact .contact-actions a')
+    const essentialSelectors = [
+      ['.hero-name', 1], ['.hero-role', 1], ['#hero-title > span', 3], ['.hero .lede', 1],
+      ['#work-panel > summary #software-title', 1], ['#approach-panel > summary #approach-title', 1],
+      ['#contact .contact-actions a', 2]
+    ];
+    for (const [selector, count] of essentialSelectors) await expect(page.locator(selector)).toHaveCount(count);
+    const essentialContent = await page.locator(essentialSelectors.map(([selector]) => selector).join(', '))
       .evaluateAll(elements => elements.map(element => {
         let readable = element.getBoundingClientRect().width > 0 && element.getBoundingClientRect().height > 0;
         for (let ancestor = element; ancestor; ancestor = ancestor.parentElement) {
@@ -105,9 +123,12 @@ test('stalled fonts cannot hide the diagram or shift it when they eventually arr
         }
         return { text: element.textContent.trim(), readable };
       }));
-    expect(essentialContent.length).toBeGreaterThanOrEqual(11);
+    expect(essentialContent).toHaveLength(10);
     expect(essentialContent.filter(element => !element.readable),
       'Identity, project choices and contact details must be readable before fonts or entrance effects finish').toEqual([]);
+    await expect(page.locator('.credential-list')).toBeHidden();
+    await openExperience(page);
+    await expect(page.locator('.credential-list')).toBeVisible();
     const figure = page.locator('[data-credentials-venn]');
     await figure.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
     await expect.poll(() => figure.evaluate(element =>
@@ -143,6 +164,7 @@ test('completed Venn circles stay settled through height changes while an edge r
     'Exercise viewport changes once per browser engine.');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('./', { waitUntil: 'domcontentloaded' });
+  await openExperience(page);
   await page.evaluate(() => window.portfolioFontReady);
   const figure = page.locator('[data-credentials-venn]');
   await figure.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
@@ -207,6 +229,7 @@ test('the settled Venn never replays on return, restored history or motion chang
   test.setTimeout(45000);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('./', { waitUntil: 'domcontentloaded' });
+  await openExperience(page);
   await page.evaluate(() => window.portfolioFontReady);
   const figure = page.locator('[data-credentials-venn]');
   await figure.evaluate(element => {

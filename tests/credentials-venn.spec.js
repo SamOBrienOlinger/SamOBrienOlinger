@@ -20,7 +20,18 @@ test.beforeEach(({}, testInfo) => {
     'Exercise the complete width matrix once per browser engine.');
 });
 
-async function expectReadableLabels(page, { minimumFontSize = 14, allowDiagramScroll = false } = {}) {
+// Open the native disclosure ancestors without navigating or focusing a label.
+// Animation tests can then control when the diagram first enters the viewport.
+async function openExperience(page) {
+  await page.locator('#approach-panel, #people-section-panel').evaluateAll(panels => {
+    panels.forEach(panel => { panel.open = true; });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  });
+  await expect(page.locator('#approach-panel')).toHaveAttribute('open', '');
+  await expect(page.locator('#people-section-panel')).toHaveAttribute('open', '');
+}
+
+async function expectReadableLabels(page, { minimumFontSize = 14, allowDiagramScroll = true } = {}) {
   const figure = page.locator('[data-credentials-venn]');
   await expect(figure.locator('.credential-statement')).toHaveText(statements);
   await expect(figure.locator('.credential-statement .credential-accent')).toHaveText(emphasis);
@@ -62,9 +73,11 @@ async function expectReadableLabels(page, { minimumFontSize = 14, allowDiagramSc
       problems.push('the circles no longer share their central intersection');
     }
     if (diagram.scrollWidth > diagram.clientWidth + 1) {
-      if (!options.allowDiagramScroll) problems.push('the diagram scrolls at normal text size');
+      if (!options.allowDiagramScroll) problems.push('the diagram scrolls where its full canvas should fit');
+      const minimumCanvasWidth = parseFloat(getComputedStyle(diagram.querySelector('.credentials-venn-canvas')).minWidth);
+      if (diagram.clientWidth >= minimumCanvasWidth + 1) problems.push('the diagram scrolls despite having room for its minimum canvas');
       if (!['auto', 'scroll'].includes(getComputedStyle(diagram).overflowX)) {
-        problems.push('enlarged diagram content is unreachable');
+        problems.push('diagram content is unreachable');
       }
       if (diagram.tabIndex < 0) problems.push('the scrollable diagram cannot receive keyboard focus');
     }
@@ -241,6 +254,11 @@ test('Venn statements remain readable without JavaScript on narrow and wide scre
   try {
     const page = await context.newPage();
     await page.goto('./#career-background');
+    // Native details remain available when the site's scripts are disabled.
+    for (const id of ['approach-panel', 'people-section-panel']) {
+      const panel = page.locator('#' + id);
+      if (!await panel.evaluate(element => element.open)) await panel.locator(':scope > summary').click();
+    }
     const figure = page.locator('[data-credentials-venn]');
     await expect(figure).not.toHaveClass(/reveal-ready|is-revealing/);
     await expect(figure.locator('[style*="--reveal-delay"], [style*="--overlap-delay"]')).toHaveCount(0);
@@ -273,39 +291,47 @@ test('original Venn links use their full visible labels and retain the requested
   }
 });
 
-test('the community Venn link reveals The People and its parent section', async ({ page }) => {
+test('the community Venn link reaches Experience and deep links reopen its disclosure ancestors', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('./#career-background');
-  const community = page.locator('[data-credentials-venn]').getByRole('link', { name: accessibleNames[2], exact: true });
-  const panel = page.locator('#people-section-panel');
-  const summary = panel.locator(':scope > summary');
   for (const activation of ['pointer', 'keyboard']) {
-    await expect(panel).not.toHaveAttribute('open', '');
+    await page.goto('./#career-background');
+    const panel = page.locator('#people-section-panel');
+    const approach = page.locator('#approach-panel');
+    const community = page.locator('[data-credentials-venn]').getByRole('link', { name: accessibleNames[2], exact: true });
+    // The diagram is now inside Experience, so both ancestors must already be open.
+    await expect(approach).toHaveAttribute('open', '');
+    await expect(panel).toHaveAttribute('open', '');
     await community.scrollIntoViewIfNeeded();
     if (activation === 'pointer') await community.click();
     else await community.press('Enter');
     await expect(page).toHaveURL(/#people$/);
-    await expect(panel).toHaveAttribute('open', '');
     await expect(panel.locator(':scope > .hierarchy-content')).toBeVisible();
     await expect(page.locator('#people-panel > a')).toBeVisible();
     await expect(page.locator('#people')).toBeFocused();
-    await expect(page.locator('#approach-panel')).toHaveAttribute('open', '');
-    await expect(page.locator('#people-section-panel')).toHaveAttribute('open', '');
     await expect.poll(() => page.locator('#people-title').evaluate(element => {
       const box = element.getBoundingClientRect();
       const header = document.querySelector('.site-header').getBoundingClientRect();
       return box.top >= header.bottom - 1 && box.bottom <= innerHeight + 1;
-    }), { message: `${activation}: People must be in view below the sticky header` }).toBe(true);
-    await summary.press('Enter');
+    }), { message: `${activation}: Experience must be in view below the sticky header` }).toBe(true);
+    await panel.locator(':scope > summary').press('Enter');
     await expect(panel.locator(':scope > .hierarchy-content')).toBeHidden();
-    // The second activation keeps #people as the current fragment and reopens it.
-    await expect(panel).not.toHaveAttribute('open', '');
+    await approach.locator(':scope > summary').press('Enter');
+    await expect(approach).not.toHaveAttribute('open', '');
+    // A later deep link from elsewhere reopens both ancestors, not a hidden link.
+    await page.evaluate(() => { location.hash = '#top'; });
+    await expect(page).toHaveURL(/#top$/);
+    await page.evaluate(() => { location.hash = '#people'; });
+    await expect(approach).toHaveAttribute('open', '');
+    await expect(panel).toHaveAttribute('open', '');
+    await expect(panel.locator(':scope > .hierarchy-content')).toBeVisible();
+    await expect(community).toBeVisible();
   }
 });
 
 test('original labels follow their circles using script-assigned entrance delays', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('./');
+  await openExperience(page);
   await page.evaluate(async () => { await (window.portfolioFontReady || document.fonts.ready); });
   const figure = page.locator('[data-credentials-venn]');
   await figure.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
@@ -338,8 +364,10 @@ test('original labels follow their circles using script-assigned entrance delays
 test('keyboard focus completes the original Venn entrance and keeps every link readable', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('./');
+  await openExperience(page);
   await page.evaluate(async () => { await (window.portfolioFontReady || document.fonts.ready); });
   const figure = page.locator('[data-credentials-venn]');
+  await expect(figure).not.toBeInViewport();
   await expect(figure).toHaveClass(/reveal-ready/);
   expect(await figure.locator('[data-credential-label]').evaluateAll(labels =>
     labels.every(label => Number(getComputedStyle(label).opacity) === 0)

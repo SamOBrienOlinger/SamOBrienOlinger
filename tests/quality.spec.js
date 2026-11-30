@@ -43,6 +43,7 @@ test('section choices, identity and contact are available before expanding proje
     await article.locator('.featured-disclosure > summary').click();
   }
   await expect(page.locator('.credential-list > li')).toHaveCount(4);
+  await expect(page.locator('.background-section')).toBeHidden();
   await expect(page.locator('#contact .contact-button')).toHaveText('Send me an email');
   await expect(page.locator('#contact .contact-button')).toHaveAttribute('href', 'mailto:samobrienolinger@gmail.com');
   await expect(page.locator('#contact .social a')).toHaveText('Find me on LinkedIn');
@@ -54,6 +55,9 @@ test('section choices, identity and contact are available before expanding proje
   await expect(page).toHaveURL(/#work$/);
   await expect(page.locator('#work')).toBeFocused();
   await expect(page.locator('#software-panel')).toHaveCount(0);
+  await page.locator('#approach-panel > summary').click();
+  await page.locator('#people-section-panel > summary').click();
+  await expect(page.locator('#people-section-panel .credential-list')).toBeVisible();
   const headings = await page.locator('h1, h2, h3, h4, h5, h6').evaluateAll(elements =>
     elements.filter(element => element.getClientRects().length)
       .map(element => ({ level: Number(element.tagName[1]), text: element.textContent.trim() })));
@@ -252,7 +256,12 @@ test('essential projects, credentials and email survive disabled JavaScript', as
       await article.locator('.featured-disclosure > summary').click();
       await expect(article.locator('.case-study-link')).toBeVisible();
     }
-    await expect(page.locator('.credential-list')).toBeVisible();
+    await expect(page.locator('.credential-list')).toBeHidden();
+    await page.locator('#approach-panel > summary').click();
+    await expect(page.locator('#people-title')).toHaveText('Experience');
+    await expect(page.locator('.credential-list')).toBeHidden();
+    await page.locator('#people-section-panel > summary').click();
+    await expect(page.locator('#people-section-panel .credential-list')).toBeVisible();
     await expect(page.locator('#contact .contact-button')).toBeVisible();
     await expect(page.locator('#contact .social a')).toBeVisible();
     await expect(page.locator('#contact #copy-email')).toHaveCount(0);

@@ -66,7 +66,7 @@ test('focus cards and contact actions are readable at normal and enlarged text s
   await expect(diagram).toBeVisible();
   await expect(diagram.locator('#software-title, #approach-title')).toHaveText(['The Work', 'The Approach']);
   await page.locator('#approach-panel > summary').click();
-  await expect(diagram.locator('#research-title, #people-title')).toHaveText(['Research', 'The People']);
+  await expect(diagram.locator('#research-title, #people-title')).toHaveText(['Research', 'Experience']);
   await expect(diagram.locator('#research-section-panel > summary')).toBeVisible();
   await expect(diagram.locator('#people-section-panel > summary')).toBeVisible();
   for (const size of ['100%', '200%']) {
@@ -158,13 +158,18 @@ test('navigation remains available without JavaScript', async ({ browser }) => {
   await expect(page.locator('#featured-saggart-citywest-panel .project-links a.source-link')).toBeVisible();
   await expect(page.locator('.publication-cover')).toHaveCount(7);
   await expect(page.locator('#approach-panel > .hierarchy-content')).toBeHidden();
+  await expect(page.locator('.background-section')).toBeHidden();
   await page.locator('#approach-panel > summary').click();
   await page.locator('#research-section-panel > summary').click();
   await expect(page.locator('#research-publications')).toBeHidden();
   await page.locator('#research-panel > summary').click();
   await expect(page.locator('#research-publications')).toBeVisible();
+  await expect(page.locator('.background-section')).toBeHidden();
   await page.locator('#people-section-panel > summary').click();
   await expect(page.locator('#people-panel > a')).toBeVisible();
+  await expect(page.locator('#people-title')).toHaveText('Experience');
+  await expect(page.locator('#people-section-panel .background-section')).toBeVisible();
+  await expect(page.locator('#people-section-panel .credential-list > li')).toHaveCount(4);
   await expect(page.locator('#approach-panel > summary .approach-principles')).toBeVisible();
   await expect(page.locator('#research-publications .publication').first()).toBeVisible();
   await expect(page.locator('.publication').last()).toBeVisible();
