@@ -7,9 +7,10 @@ test('The Work and The Approach are collapsed primary panels with Research and T
   await expect(page.locator('#work-panel > summary #software-title')).toHaveText('The Work');
   await expect(page.locator('#work-panel > summary p')).toHaveText('I develop digital resources for public learning, community information and everyday interests. Explore these samples of my work');
   await expect(page.locator('#approach-panel > summary #approach-title')).toHaveText('The Approach');
-  await expect(page.locator('#approach-panel > summary .approach-subheading')).toHaveText('How I approach the work');
-  await expect(page.locator('#approach-panel > summary .approach-slogan')).toHaveText('Understand the context. Involve people. Design, review and learn.');
+  await expect(page.locator('#approach-panel > summary .approach-subheading, #approach-panel > summary .approach-slogan')).toHaveCount(0);
   await expect(page.locator('#approach-panel > summary .approach-principles li')).toHaveCount(4);
+  await expect(page.locator('#approach-panel > summary .approach-principles li').first()).toHaveText("Start with people. I use an evidence-informed approach rooted in people's lived experience to contextualise the project's purpose.");
+  await expect(page.locator('#approach-panel > summary .approach-principles li').first().locator('strong')).toHaveText('Start with people.');
   await expect(page.locator('#approach-panel > summary .approach-principles')).toBeVisible();
   await expect(page.locator('#work-panel')).not.toHaveAttribute('open', '');
   await expect(page.locator('#approach-panel')).not.toHaveAttribute('open', '');
