@@ -29,18 +29,12 @@ test('Navigation to The Approach and its subsections preserves focus and section
   const subnav = page.getByRole('navigation', { name: 'Explore The Approach' });
   for (const [name, id] of [['Research', 'research'], ['The People', 'people']]) {
     await subnav.getByRole('link', { name, exact: true }).click();
-    await expect(page).toHaveURL(new RegExp('#' + id + '
-    await expect(page.locator('#research-panel')).not.toHaveAttribute('open', '');
-    await expect(page.locator('#people-panel')).not.toHaveAttribute('open', '');
-  }
-});
-));
+    await expect(page).toHaveURL(new RegExp('#' + id + '$'));
     await expect(page.locator('#' + id)).toBeFocused();
     await expect(page.locator('#research-panel')).not.toHaveAttribute('open', '');
     await expect(page.locator('#people-panel')).not.toHaveAttribute('open', '');
   }
 });
-
 
 test('professional language is specific about evidence, audiences and intended outcomes', async ({ page }) => {
   await page.goto('./');
