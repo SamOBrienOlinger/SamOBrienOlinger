@@ -152,6 +152,8 @@ html[data-theme="dark"] {
 .portfolio-page .about-copy { min-width: 0; width: 100%; margin: 0; }
 /* Use the original diagram size in this section, beyond main's compact desktop overview. */
 .portfolio-page .credentials-venn { max-width: 44rem; }
+/* Keep the original prefix on one line across browser font measurements. */
+.portfolio-page .credential-label--service { width: 37%; }
 .diagram-caption { max-width: 32rem; margin: 1rem auto 0; color: var(--muted); text-align: center; font-size: .875rem; }
 
 .portfolio-page .contact-section { padding-block: clamp(3.5rem, 7vw, 6rem); background: var(--paper); color: var(--ink); }
