@@ -1,19 +1,18 @@
 const { test, expect } = require('@playwright/test');
 
-test('Projects, My background and Working together are collapsed primary panels with Research and Experience nested', async ({ page }) => {
+test('Projects, Background and Working together are collapsed primary panels with Research and Experience nested', async ({ page }) => {
   await page.goto('./');
   const nav = page.locator('#site-nav');
-  await expect(nav.locator('a[href^="#"]')).toHaveText(['Home', 'Projects', 'My background', 'Working together', 'Contact']);
+  await expect(nav.locator('a[href^="#"]')).toHaveText(['Home', 'Projects', 'Background', 'Working together', 'Contact']);
   expect(await page.locator('[data-focus-reveal] > section.portfolio-section').evaluateAll(sections => sections.map(section => section.id)))
     .toEqual(['work', 'approach', 'working-together']);
   await expect(page.locator('#work-panel > summary #software-title')).toHaveText('Projects');
   await expect(page.locator('#work-panel > summary p')).toHaveText('Explore these samples of my work combining interactive learning with local community development; social inclusion; anti-racism; raising awareness about Civil and Human Rights; ...and doggies');
-  await expect(page.locator('#approach-panel > summary #approach-title')).toHaveText('My background');
+  await expect(page.locator('#approach-panel > summary #approach-title')).toHaveText('Background');
   await expect(page.locator('#approach-panel > summary .approach-subheading, #approach-panel > summary .approach-slogan')).toHaveCount(0);
-  await expect(page.locator('#approach-panel > summary .approach-principles li')).toHaveCount(4);
-  await expect(page.locator('#approach-panel > summary .approach-principles li').first()).toHaveText("Start with people. I use an evidence-informed approach rooted in people's lived experience to contextualise the project's purpose.");
-  await expect(page.locator('#approach-panel > summary .approach-principles li').first().locator('strong')).toHaveText('Start with people.');
-  await expect(page.locator('#approach-panel > summary .approach-principles')).toBeVisible();
+  await expect(page.locator('#approach-panel > summary .approach-principles')).toHaveCount(0);
+  await expect(page.locator('#approach-panel > summary .approach-summary-copy > p')).toHaveText('Learn more about how my background in advocacy, applied social research and public policy analysis informs the way I understand briefs, frame questions, communicate evidence and design digital resources.');
+  await expect(page.locator('#approach-panel > summary .approach-summary-copy > p')).toBeVisible();
   await expect(page.locator('#work-panel')).not.toHaveAttribute('open', '');
   await expect(page.locator('#approach-panel')).not.toHaveAttribute('open', '');
   await expect(page.locator('#work-panel > .hierarchy-content')).toBeHidden();
@@ -66,7 +65,7 @@ test('Navigation opens section panels and deep links reveal their ancestors', as
   const toggle = page.locator('.menu-toggle');
   if (await toggle.isVisible()) await toggle.click();
   const mainNav = page.getByRole('navigation', { name: 'Primary' });
-  await mainNav.getByRole('link', { name: 'My background', exact: true }).click();
+  await mainNav.getByRole('link', { name: 'Background', exact: true }).click();
   await expect(page).toHaveURL(/#approach$/);
   await expect(page.locator('#approach')).toBeFocused();
   await expect(page.locator('#approach-panel')).toHaveAttribute('open', '');
@@ -84,7 +83,7 @@ test('Navigation opens section panels and deep links reveal their ancestors', as
   await expect(page).toHaveURL(/#research$/);
   await expect(page.locator('#research-section-panel')).toHaveAttribute('open', '');
   await expect(page.locator('#research-panel')).not.toHaveAttribute('open', '');
-  await expect(page.locator('#people .approach-principles')).toHaveCount(0);
+  await expect(page.locator('#people .approach-summary-copy')).toHaveCount(0);
   await page.goto('./#working-together');
   await expect(page.locator('#working-together-panel')).toHaveAttribute('open', '');
   await expect(page.locator('#working-together .collaboration-options')).toBeVisible();
@@ -97,9 +96,9 @@ test('professional language is specific about evidence, audiences and intended o
   await expect(page.locator('#research-section-panel > summary p')).toHaveText('My background in advocacy, applied social research and public policy analysis informs how I frame questions, communicate evidence and design digital resources. Knowledge translation means making that evidence understandable and useful. The publications below illustrate the experience I bring to this work.');
   await expect(page.locator('#people-section-panel > summary')).toContainText('community development, social inclusion and advocacy');
   await expect(page.locator('#contact .contact-copy')).toContainText('community organisations, charities, researchers, educators');
-  await expect(page.locator('#approach-panel > summary .approach-principles')).toContainText('Separate outputs from outcomes.');
-  await expect(page.locator('#approach-panel > summary .approach-principles')).toBeVisible();
-  await expect(page.locator('#people .approach-principles')).toHaveCount(0);
+  await expect(page.locator('#approach-panel > summary .approach-summary-copy > p')).toHaveText('Learn more about how my background in advocacy, applied social research and public policy analysis informs the way I understand briefs, frame questions, communicate evidence and design digital resources.');
+  await expect(page.locator('#approach-panel > summary .approach-summary-copy > p')).toBeVisible();
+  await expect(page.locator('#people .approach-summary-copy')).toHaveCount(0);
   await page.locator('#approach-panel > summary').click();
   await page.locator('#people-section-panel > summary').click();
   const profileLink = page.locator('#people-panel > a');

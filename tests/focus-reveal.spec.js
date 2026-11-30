@@ -42,7 +42,8 @@ async function checkStaticMatrix(page) {
     await expect.poll(() => page.evaluate(() => document.fonts.status)).toBe('loaded');
   }
   await expect(page.locator('#software-title, #approach-title, #working-together-title'))
-    .toHaveText(['Projects', 'My background', 'Working together']);
+    .toHaveText(['Projects', 'Background', 'Working together']);
+  await expect(page.locator('#approach-panel > summary .approach-summary-copy > p')).toBeVisible();
   for (const width of [320, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     for (const size of ['100%', '200%']) {
@@ -179,7 +180,7 @@ test('completed cards and Venn stay fixed when scrolling away and returning', as
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     await card.evaluate(async element => { await Promise.all(element.getAnimations().map(animation => animation.finished)); });
   }
-  // The supporting diagram lives inside Experience within My background.
+  // The supporting diagram lives inside Experience within Background.
   await page.locator('#approach-panel, #people-section-panel').evaluateAll(panels => {
     panels.forEach(panel => { panel.open = true; });
   });

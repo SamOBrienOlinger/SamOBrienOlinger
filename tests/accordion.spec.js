@@ -16,7 +16,7 @@ test('Research and Experience accordions support pointer and keyboard activation
   await outerSummary.click();
   await expect(publishedWork).toBeHidden();
   await page.locator('.menu-toggle').click();
-  await page.getByRole('navigation', { name: 'Primary', exact: true }).getByRole('link', { name: 'My background', exact: true }).click();
+  await page.getByRole('navigation', { name: 'Primary', exact: true }).getByRole('link', { name: 'Background', exact: true }).click();
   await expect(page).toHaveURL(/#approach$/);
   await expect(page.locator('#approach')).toBeFocused();
   await expect(page.locator('#approach-panel')).toHaveAttribute('open', '');
@@ -35,8 +35,7 @@ test('Research and Experience accordions support pointer and keyboard activation
   await peopleSummary.click();
   await expect(peopleContent).toBeVisible();
   await expect(background).toBeVisible();
-  await expect(page.locator('#approach-panel > summary .approach-principles')).toBeVisible();
-  await expect(page.locator('#approach-panel > summary .approach-principles li')).toHaveCount(4);
+  await expect(page.locator('#approach-panel > summary .approach-summary-copy > p')).toBeVisible();
   await expect(page.locator('#people-panel > a')).toBeVisible();
   await peopleSummary.press('Enter');
   await expect(peopleContent).toBeHidden();
@@ -53,9 +52,9 @@ test('expanded Research and Experience content fits phones, dark mode and enlarg
   await expect(page.locator('#people-panel > a')).toBeVisible();
   await page.locator('#research-section-panel > summary').click();
   await page.locator('#research-panel > summary').click();
-  await expect(page.locator('#approach-panel > summary .approach-principles')).toBeVisible();
+  await expect(page.locator('#approach-panel > summary .approach-summary-copy > p')).toBeVisible();
   await expect(page.locator('#research-publications .publication').first()).toBeVisible();
-  await expect(page.locator('.approach-principles li')).toHaveCount(4);
+  await expect(page.locator('#approach-panel > summary .approach-summary-copy > p')).toHaveCount(1);
   await expect(page.locator('#research .publication')).toHaveCount(8);
   await expect(page.locator('#research .publication-cover')).toHaveCount(7);
   for (const size of ['100%', '200%']) {

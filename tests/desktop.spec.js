@@ -46,8 +46,8 @@ test('desktop navigation, focus links and project accordions work without script
     await page.keyboard.press('Tab');
     await expect(link).toBeFocused();
   }
-  await expect(page.locator('#approach-panel > summary .approach-principles')).toBeVisible();
-  await expect(page.locator('#approach-panel > summary .approach-principles li')).toHaveCount(4);
+  await expect(page.locator('#approach-panel > summary .approach-summary-copy > p')).toBeVisible();
+  await expect(page.locator('#approach-panel > summary .approach-summary-copy > p')).toHaveCount(1);
   await page.keyboard.press('Tab');
   await expect(page.locator('#people-panel a[href*="linkedin.com"]')).toBeFocused();
   // The relocated credential list follows the profile link within Experience.
