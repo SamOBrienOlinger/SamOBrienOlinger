@@ -3,21 +3,16 @@ const { baseURL } = require('./test-environment.cjs');
 
 const statements = [
   'PhD in Sociology',
-  'Diploma in Software',
-  'Experience in Community',
-  'Co-founder S&CT'
+  'Diploma in Full Stack Software Development',
+  'Over a decade working in the Community & Voluntary sector',
+  'Co-founder of Local Community Group'
 ];
-const accessibleNames = [
-  'PhD in Sociology',
-  'Diploma in Software — Full Stack Software Development, view credential',
-  'Experience in Community — over a decade in the community and voluntary sector, explore People',
-  'Co-founder S&CT — Saggart and Citywest Together, visit the community website'
-];
+const accessibleNames = statements;
 const emphasis = [
   'Sociology',
-  'Software',
-  'Community',
-  'S&CT'
+  'Full Stack Software Development',
+  'Community & Voluntary sector',
+  'Local Community Group'
 ];
 
 test.beforeEach(({}, testInfo) => {
@@ -246,6 +241,9 @@ test('Venn statements remain readable without JavaScript on narrow and wide scre
   try {
     const page = await context.newPage();
     await page.goto('./#career-background');
+    const figure = page.locator('[data-credentials-venn]');
+    await expect(figure).not.toHaveClass(/reveal-ready|is-revealing/);
+    await expect(figure.locator('[style*="--reveal-delay"], [style*="--overlap-delay"]')).toHaveCount(0);
     for (const width of [320, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await expectReadableLabels(page);
@@ -255,12 +253,13 @@ test('Venn statements remain readable without JavaScript on narrow and wide scre
   }
 });
 
-test('concise Venn links retain descriptive names and the requested destinations', async ({ page }) => {
+test('original Venn links use their full visible labels and retain the requested destinations', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./#career-background');
   const figure = page.locator('[data-credentials-venn]');
   await expect(figure.locator('.credential-statement')).toHaveText(statements);
   await expect(figure.locator('a.credential-statement')).toHaveCount(4);
+  await expect(figure.locator('a.credential-statement[aria-label]')).toHaveCount(0);
   const destinations = [
     [accessibleNames[0], 'assets/images/credentials/phd-sociology-certificate.jpg'],
     [accessibleNames[1], 'https://www.credential.net/profile/samobrienolinger167622/wallet'],
@@ -304,15 +303,49 @@ test('the community Venn link reveals The People and its parent section', async 
   }
 });
 
-test('Venn links are readable before entrance and throughout keyboard focus', async ({ page }) => {
+test('original labels follow their circles using script-assigned entrance delays', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('./');
   await page.evaluate(async () => { await (window.portfolioFontReady || document.fonts.ready); });
   const figure = page.locator('[data-credentials-venn]');
+  await figure.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expect(figure).toHaveClass(/is-revealing/);
+  const timing = await figure.evaluate(element => {
+    const circles = Array.from(element.querySelectorAll('[data-credential-circle]'));
+    return Array.from(element.querySelectorAll('[data-credential-label]')).map((label, index) => {
+      const style = getComputedStyle(label);
+      return {
+        assigned: label.style.getPropertyValue('--reveal-delay'),
+        circleAssigned: circles[index].style.getPropertyValue('--reveal-delay'),
+        circleDelay: getComputedStyle(circles[index]).animationDelay,
+        delay: style.animationDelay, animation: style.animationName
+      };
+    });
+  });
+  expect(timing).toHaveLength(4);
+  for (const label of timing) {
+    expect(label.assigned).toMatch(/^\d+ms$/);
+    expect(label.assigned).toBe(label.circleAssigned);
+    expect(label.delay).toBe(label.circleDelay);
+    expect(label.animation).toBe('credential-colour-reveal');
+  }
+  await figure.evaluate(async element => {
+    await Promise.all(element.getAnimations({ subtree: true }).map(animation => animation.finished));
+  });
+  await expectReadableLabels(page);
+});
+
+test('keyboard focus completes the original Venn entrance and keeps every link readable', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('./');
+  await page.evaluate(async () => { await (window.portfolioFontReady || document.fonts.ready); });
+  const figure = page.locator('[data-credentials-venn]');
+  await expect(figure).toHaveClass(/reveal-ready/);
   expect(await figure.locator('[data-credential-label]').evaluateAll(labels =>
-    labels.every(label => Number(getComputedStyle(label).opacity) === 1)
-  ), 'Supporting labels must never wait for a fade').toBe(true);
+    labels.every(label => Number(getComputedStyle(label).opacity) === 0)
+  ), 'The original labels wait with their circles before the entrance').toBe(true);
   await figure.locator('.credential-statement').first().focus();
+  await expect(figure).not.toHaveClass(/reveal-ready|is-revealing/);
   for (const name of accessibleNames) {
     const link = figure.getByRole('link', { name, exact: true });
     await expect(link).toBeFocused();

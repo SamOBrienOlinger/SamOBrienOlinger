@@ -150,16 +150,8 @@ html[data-theme="dark"] {
 .credential-list p { margin: 0; color: var(--muted); font-size: 1rem; }
 .credential-list .text-link { padding-block: .4rem; }
 .portfolio-page .about-copy { min-width: 0; width: 100%; margin: 0; }
-.portfolio-page .credentials-venn { width: 100%; max-width: 32rem; border-radius: .65rem; background: #102831; }
-.portfolio-page .credential-circle circle { fill: #234c59; }
-.portfolio-page .credential-outline { stroke: #acd4cf; }
-.portfolio-page .credential-label { font-size: clamp(.875rem, 3.8cqi, 1.375rem); }
-.portfolio-page .credential-statement { line-height: 1.25; }
-.portfolio-page .credentials-venn .credential-label,
-.portfolio-page .credentials-venn.reveal-ready .credential-label,
-.portfolio-page .credentials-venn.reveal-ready.is-revealing .credential-label { opacity: 1; animation: none; }
-.portfolio-page .credentials-venn.reveal-ready :is(.credential-circle, .credential-detail, .credential-overlap) { opacity: 1; }
-.portfolio-page .credentials-venn.reveal-ready.is-revealing :is(.credential-circle, .credential-detail, .credential-overlap) { animation: pro-time-enter .28s var(--ease-out) both; }
+/* Use the original diagram size in this section, beyond main's compact desktop overview. */
+.portfolio-page .credentials-venn { max-width: 44rem; }
 .diagram-caption { max-width: 32rem; margin: 1rem auto 0; color: var(--muted); text-align: center; font-size: .875rem; }
 
 .portfolio-page .contact-section { padding-block: clamp(3.5rem, 7vw, 6rem); background: var(--paper); color: var(--ink); }

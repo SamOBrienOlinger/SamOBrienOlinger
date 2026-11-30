@@ -114,9 +114,8 @@ test('stalled fonts cannot hide the diagram or shift it when they eventually arr
       Array.from(element.querySelectorAll('[data-credential-label], [data-credential-circle]')).every(node =>
         Number(getComputedStyle(node).opacity) === 1)
     ), { timeout: 16000, message: 'The diagram must become readable even while the font requests are stalled' }).toBe(true);
-    // Labels are readable immediately. Keep the requests stalled until the
-    // deliberate fallback actually settles, rather than treating early
-    // visibility as proof that the eight-second fallback has run.
+    // Keep requests stalled until the deliberate fallback actually settles;
+    // the original label entrance must then finish with its assigned circle.
     await page.evaluate(() => window.portfolioFontReady);
     await expect(page.locator('html')).toHaveClass(/font-fallback/);
     await figure.evaluate(async element => {

@@ -52,9 +52,9 @@ test('desktop navigation, focus links and project accordions work without script
   await page.locator('[data-credentials-venn] .credential-statement').first().focus();
   for (const name of [
     'PhD in Sociology',
-    'Diploma in Software — Full Stack Software Development, view credential',
-    'Experience in Community — over a decade in the community and voluntary sector, explore People',
-    'Co-founder S&CT — Saggart and Citywest Together, visit the community website'
+    'Diploma in Full Stack Software Development',
+    'Over a decade working in the Community & Voluntary sector',
+    'Co-founder of Local Community Group'
   ]) {
     await expect(page.locator('[data-credentials-venn]').getByRole('link', { name, exact: true })).toBeFocused();
     await page.keyboard.press('Tab');
