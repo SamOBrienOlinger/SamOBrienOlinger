@@ -163,10 +163,8 @@ test('navigation remains available without JavaScript', async ({ browser }) => {
   await page.locator('#research-panel > summary').click();
   await expect(page.locator('#research-publications')).toBeVisible();
   await page.locator('#people-section-panel > summary').click();
-  await expect(page.locator('#people-panel > .accordion-content')).toBeHidden();
-  await page.locator('#people-panel > summary').click();
-  await expect(page.locator('#people-panel > .accordion-content')).toBeVisible();
-  await expect(page.locator('#people-panel .approach-principles')).toBeVisible();
+  await expect(page.locator('#people-panel > a')).toBeVisible();
+  await expect(page.locator('#approach-panel > summary .approach-principles')).toBeVisible();
   await expect(page.locator('#research-publications .publication').first()).toBeVisible();
   await expect(page.locator('.publication').last()).toBeVisible();
   await expectNoOverflow(page);

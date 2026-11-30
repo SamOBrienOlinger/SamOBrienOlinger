@@ -274,11 +274,11 @@ test('concise Venn links retain descriptive names and the requested destinations
   }
 });
 
-test('the community Venn link reaches People without expanding supplementary details', async ({ page }) => {
+test('the community Venn link reveals The People and its parent section', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./#career-background');
   const community = page.locator('[data-credentials-venn]').getByRole('link', { name: accessibleNames[2], exact: true });
-  const panel = page.locator('#people-panel');
+  const panel = page.locator('#people-section-panel');
   const summary = panel.locator(':scope > summary');
   for (const activation of ['pointer', 'keyboard']) {
     await expect(panel).not.toHaveAttribute('open', '');
@@ -286,8 +286,9 @@ test('the community Venn link reaches People without expanding supplementary det
     if (activation === 'pointer') await community.click();
     else await community.press('Enter');
     await expect(page).toHaveURL(/#people$/);
-    await expect(panel).not.toHaveAttribute('open', '');
-    await expect(panel.locator(':scope > .accordion-content')).toBeHidden();
+    await expect(panel).toHaveAttribute('open', '');
+    await expect(panel.locator(':scope > .hierarchy-content')).toBeVisible();
+    await expect(page.locator('#people-panel > a')).toBeVisible();
     await expect(page.locator('#people')).toBeFocused();
     await expect(page.locator('#approach-panel')).toHaveAttribute('open', '');
     await expect(page.locator('#people-section-panel')).toHaveAttribute('open', '');
@@ -297,10 +298,8 @@ test('the community Venn link reaches People without expanding supplementary det
       return box.top >= header.bottom - 1 && box.bottom <= innerHeight + 1;
     }), { message: `${activation}: People must be in view below the sticky header` }).toBe(true);
     await summary.press('Enter');
-    await expect(panel.locator(':scope > .accordion-content')).toBeVisible();
-    await summary.press('Enter');
-    // The second activation keeps #people as the current fragment. The section
-    // still receives focus while the supplementary disclosure stays closed.
+    await expect(panel.locator(':scope > .hierarchy-content')).toBeHidden();
+    // The second activation keeps #people as the current fragment and reopens it.
     await expect(panel).not.toHaveAttribute('open', '');
   }
 });

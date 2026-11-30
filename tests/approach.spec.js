@@ -7,7 +7,10 @@ test('The Work and The Approach are collapsed primary panels with Research and T
   await expect(page.locator('#work-panel > summary #software-title')).toHaveText('The Work');
   await expect(page.locator('#work-panel > summary p')).toHaveText('I develop digital resources for public learning, community information and everyday interests. Explore these samples of my work');
   await expect(page.locator('#approach-panel > summary #approach-title')).toHaveText('The Approach');
-  await expect(page.locator('#approach-panel > summary p')).toHaveText('My background in advocacy, applied social research and public policy analysis informs how I frame questions, communicate evidence and design digital resources. The publications below illustrate the experience I bring to this work.');
+  await expect(page.locator('#approach-panel > summary .approach-subheading')).toHaveText('How I approach the work');
+  await expect(page.locator('#approach-panel > summary .approach-slogan')).toHaveText('Understand the context. Involve people. Design, review and learn.');
+  await expect(page.locator('#approach-panel > summary .approach-principles li')).toHaveCount(4);
+  await expect(page.locator('#approach-panel > summary .approach-principles')).toBeVisible();
   await expect(page.locator('#work-panel')).not.toHaveAttribute('open', '');
   await expect(page.locator('#approach-panel')).not.toHaveAttribute('open', '');
   await expect(page.locator('#work-panel > .hierarchy-content')).toBeHidden();
@@ -57,7 +60,7 @@ test('Navigation opens section panels and deep links reveal their ancestors', as
   await expect(page).toHaveURL(/#research$/);
   await expect(page.locator('#research-section-panel')).toHaveAttribute('open', '');
   await expect(page.locator('#research-panel')).not.toHaveAttribute('open', '');
-  await expect(page.locator('#people-panel')).not.toHaveAttribute('open', '');
+  await expect(page.locator('#people .approach-principles')).toHaveCount(0);
 });
 
 test('professional language is specific about evidence, audiences and intended outcomes', async ({ page }) => {
@@ -66,10 +69,12 @@ test('professional language is specific about evidence, audiences and intended o
   await expect(page.locator('#research-section-panel > summary')).toContainText('applied social research and policy analysis');
   await expect(page.locator('#people-section-panel > summary')).toContainText('community development, social inclusion and advocacy');
   await expect(page.locator('#contact .contact-copy')).toContainText('community organisations, charities, researchers, educators');
+  await expect(page.locator('#approach-panel > summary .approach-principles')).toContainText('Separate outputs from outcomes.');
+  await expect(page.locator('#approach-panel > summary .approach-principles')).toBeVisible();
+  await expect(page.locator('#people .approach-principles')).toHaveCount(0);
   await page.locator('#approach-panel > summary').click();
   await page.locator('#people-section-panel > summary').click();
-  await page.locator('#people-panel > summary').click();
-  await expect(page.locator('#people-panel')).toContainText('Separate outputs from outcomes.');
+  await expect(page.locator('#people-panel > a')).toBeVisible();
 });
 
 

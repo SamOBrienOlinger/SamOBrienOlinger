@@ -207,7 +207,7 @@ test('the homepage and its expanded controls pass automated accessibility checks
   await page.goto('./');
   await page.evaluate(() => document.fonts.ready);
   await expectAxeClear(page, 'Light homepage');
-  for (const id of ['work-panel', 'approach-panel', 'research-section-panel', 'people-section-panel', 'research-panel', 'people-panel']) {
+  for (const id of ['work-panel', 'approach-panel', 'research-section-panel', 'people-section-panel', 'research-panel']) {
     await page.locator(`#${id} > summary`).click();
   }
   for (const trigger of await page.locator('#work .work-disclosure > summary').all()) await trigger.click();

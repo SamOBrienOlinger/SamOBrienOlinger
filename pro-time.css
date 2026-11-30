@@ -137,9 +137,9 @@ html[data-theme="dark"] {
 .contribution-grid a { justify-self: start; }
 .approach-principles { display: grid; gap: 1.25rem; margin-bottom: 1rem; font-size: 1rem; }
 .approach-principles strong { color: var(--ink); }
-.portfolio-page #people-panel .accordion-content > .text-link { justify-content: flex-start; margin-top: .5rem; padding: .6rem 0; border: 0; border-radius: 0; background: transparent; color: var(--ink); text-decoration: underline; text-underline-offset: .3em; }
-.portfolio-page #people-panel .accordion-content > .text-link:hover { color: var(--accent); transform: none; filter: none; }
-.portfolio-page #people-panel .accordion-content > .text-link:focus-visible { outline-color: var(--accent); }
+.portfolio-page #people-panel > .text-link { justify-content: flex-start; margin-top: .5rem; padding: .6rem 0; border: 0; border-radius: 0; background: transparent; color: var(--ink); text-decoration: underline; text-underline-offset: .3em; }
+.portfolio-page #people-panel > .text-link:hover { color: var(--accent); transform: none; filter: none; }
+.portfolio-page #people-panel > .text-link:focus-visible { outline-color: var(--accent); }
 
 .background-section { background: var(--soft); border-block: 1px solid var(--line); }
 .background-layout { display: grid; gap: 2.5rem; align-items: center; }
@@ -454,4 +454,39 @@ html[data-theme="dark"] {
 }
 @media (prefers-reduced-motion: reduce) {
   .portfolio-page #about .hierarchy-panel > summary .accordion-icon::after { transition: none; }
+}
+
+/* Present the full working principles in the Approach summary without crowding its toggle. */
+.portfolio-page #about #approach-panel > summary.approach-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  justify-content: stretch;
+  gap: .75rem 1rem;
+  text-align: left;
+}
+.portfolio-page #about #approach-panel > summary #approach-title {
+  align-self: center;
+  margin: 0;
+}
+.portfolio-page #about #approach-panel > summary .approach-summary-copy {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.portfolio-page #about #approach-panel > summary .approach-subheading {
+  margin: 0 0 .25rem;
+  font-size: 1.125rem;
+}
+.portfolio-page #about #approach-panel > summary .approach-slogan {
+  margin: 0 0 1rem;
+}
+.portfolio-page #about #approach-panel > summary .approach-principles {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 1rem 2rem;
+  margin: 0;
+  line-height: 1.6;
+  text-align: left;
+}
+.portfolio-page #about #approach-panel > summary .approach-principles strong {
+  color: inherit;
 }

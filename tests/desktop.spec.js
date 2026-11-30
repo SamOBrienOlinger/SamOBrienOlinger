@@ -43,13 +43,8 @@ test('desktop navigation, focus links and project accordions work without script
     await page.keyboard.press('Tab');
     await expect(link).toBeFocused();
   }
-  await page.keyboard.press('Tab');
-  const peopleSummary = page.locator('#people-panel > summary');
-  await expect(peopleSummary).toBeFocused();
-  await page.keyboard.press('Enter');
-  await expect(page.locator('#people-panel > .accordion-content')).toBeVisible();
-  await expect(page.locator('#people-panel .approach-principles')).toBeVisible();
-  await expect(page.locator('#people-panel li')).toHaveCount(4);
+  await expect(page.locator('#approach-panel > summary .approach-principles')).toBeVisible();
+  await expect(page.locator('#approach-panel > summary .approach-principles li')).toHaveCount(4);
   await page.keyboard.press('Tab');
   await expect(page.locator('#people-panel a[href*="linkedin.com"]')).toBeFocused();
   // The plain-language credential list now precedes the supporting diagram.
