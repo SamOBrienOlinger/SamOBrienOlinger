@@ -108,7 +108,10 @@ test('professional language is specific about evidence, audiences and intended o
 test('collaboration options and migration case study are visible and usable', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');
-  const options = page.getByRole('region', { name: 'Ways we could work together' });
+  await expect(page.locator('#contact .contact-copy > .eyebrow')).toHaveCount(0);
+  await expect(page.locator('#contact-title')).toHaveText('Ways we could work together');
+  const options = page.locator('#contact .collaboration-options');
+  await expect(options).toHaveAccessibleName('Ways we could work together');
   await expect(options).toBeVisible();
   await expect(options.locator('li')).toHaveCount(4);
   await expect(options).toContainText('Research into practice');
