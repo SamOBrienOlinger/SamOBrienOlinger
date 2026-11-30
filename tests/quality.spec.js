@@ -21,7 +21,7 @@ async function expectAxeClear(page, state) {
 test('selected work, identity and contact are available without expanding a panel', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('.hero-name')).toHaveText('Sam O’Brien-Olinger');
-  await expect(page.locator('.hero-role')).toHaveText('Creative frontend developer');
+  await expect(page.locator('.hero-role')).toHaveText('Software developer and social researcher');
   await expect(page.getByRole('main')).toHaveCount(1);
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
   await expect(page.locator('#software-panel')).not.toHaveAttribute('open', '');
@@ -226,7 +226,7 @@ test('the homepage and its expanded controls pass automated accessibility checks
 test('case-study pages pass automated accessibility checks', async ({ page }) => {
   test.setTimeout(60000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const [title, path] of cases) {
+  for (const [title, path] of [...cases, ['Journeys to Ireland', 'journeys-to-ireland.html']]) {
     await page.goto(`./case-studies/${path}`);
     await page.evaluate(() => document.fonts.ready);
     await expectAxeClear(page, title);

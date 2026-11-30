@@ -45,3 +45,27 @@ test('professional language is specific about evidence, audiences and intended o
   await page.locator('#people-panel > summary').click();
   await expect(page.locator('#people-panel')).toContainText('Separate outputs from outcomes.');
 });
+
+
+test('collaboration options and migration case study are visible and usable', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./');
+  const options = page.getByRole('region', { name: 'Ways we could work together' });
+  await expect(options).toBeVisible();
+  await expect(options.locator('li')).toHaveCount(4);
+  await expect(options).toContainText('Research into practice');
+  await expect(options).toContainText('potential collaborations');
+  await expect(page.getByRole('link', { name: 'Discuss a collaboration' })).toHaveAttribute('href', '#contact');
+  await page.getByRole('link', { name: 'Read the Journeys to Ireland case study', exact: true }).click();
+  await expect(page).toHaveURL(/\/case-studies\/journeys-to-ireland\.html$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Journeys to Ireland');
+  await expect(page.locator('#evidence')).toContainText('does not establish');
+  await expect(page.locator('#next-steps')).toContainText('pilot');
+  const image = page.locator('.case-study-image img');
+  await image.scrollIntoViewIfNeeded();
+  await expect.poll(() => image.evaluate(el => el.complete && el.naturalWidth > 0)).toBe(true);
+  await expect(page.locator('main')).toHaveCount(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+  await page.getByRole('link', { name: 'Back to selected work', exact: true }).click();
+  await expect(page).toHaveURL(/\/index\.html#work$/);
+});

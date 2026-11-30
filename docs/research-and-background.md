@@ -48,3 +48,7 @@ The earlier profile also records *Lifelong learning and the odd puncture*. Earli
 Research helps me examine context, interpret evidence and communicate complex information for different audiences. The portfolio’s case studies describe practical design decisions and implemented features. This is a form of translating research-informed thinking into digital resources; it is not evidence that the resources have improved learning or participation. User feedback, usability testing and proportionate project evaluation are distinct sources of evidence about usefulness and outcomes.
 
 Source credits and publication records were reviewed on 28 November 2026. Dates above refer to the publications or contributions, rather than a claim that older policy material describes current rules.
+
+## Current practice and sector language
+
+[Practice, sector language and current sources](practice-and-language.md) records the current Irish guidance and research that inform the portfolio’s approach to public engagement, digital inclusion, clear communication and proportionate evaluation. It also explains when specialist terminology is appropriate and what evidence is needed before making stronger claims.

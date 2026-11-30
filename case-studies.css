@@ -30,6 +30,7 @@
 .case-study-scope { margin: 1.25rem 0 0; padding: 0 0 0 1rem; border-left: 2px solid var(--accent); color: var(--muted); font-size: .9375rem; line-height: 1.65; }
 .case-study-image { margin: 0 0 clamp(2rem, 4vw, 3rem); }
 .case-study-image img { width: 100%; height: auto; aspect-ratio: 1200 / 824; object-fit: contain; border: 1px solid var(--line); border-radius: .625rem; background: var(--surface); box-shadow: 0 .375rem 1.5rem rgb(21 43 58 / .06); }
+.case-study-journeys .case-study-image img { aspect-ratio: 1400 / 788; }
 .case-study-image figcaption { max-width: 75ch; margin: .9rem 0 0; color: var(--muted); font-size: .875rem; line-height: 1.65; }
 .case-study-meta { display: grid; gap: 1.5rem 2rem; margin: 0; padding-block: 1.75rem; border-block: 1px solid var(--line); }
 .case-study-meta dt { margin-bottom: .4rem; color: var(--muted); font-size: .8125rem; font-weight: 500; }

@@ -1,6 +1,6 @@
 # <img src="assets/profile/portfolio-logo.png" width="36" alt=""> Sam Tim Solutions
 
-**Sam O’Brien-Olinger · Creative frontend developer · Dublin, Ireland**
+**Sam O’Brien-Olinger · Software developer and social researcher · Dublin, Ireland**
 
 I build accessible digital tools for learning and participation, informed by social research, policy analysis and community experience.
 
@@ -8,7 +8,8 @@ I build accessible digital tools for learning and participation, informed by soc
 
 - **Try a frontend detail:** The `pro-time` portfolio preview includes a small, optional perspective-switch interaction in its featured work section. [Inspect the component](perspective-mini.js).
 - **Interactive learning:** [Stopped: Both Sides](https://samobrienolinger.github.io/stopped-both-sides/) explores rights and decisions through public and Garda perspectives.
-- **Community information:** [Saggart & Citywest Together](https://samobrienolinger.github.io/saggart-and-citywest-together/) connects local knowledge, services and participation.
+- **Community information and digital inclusion:** [Saggart & Citywest Together](https://samobrienolinger.github.io/saggart-and-citywest-together/) brings together local knowledge, practical guidance and opportunities for participation.
+- **Migration and settlement:** [Journeys to Ireland](https://samobrienolinger.github.io/My-New-Life-in-Ireland/) uses fictional characters, source-linked explanations and practical information for public learning.
 - **Frontend and API development:** [SpoodleSpace’s UI preview](https://samobrienolinger.github.io/spoodle-space-pp5/) demonstrates the interface; the [API source](https://github.com/SamOBrienOlinger/drf-spoodle-space) documents the backend.
 
 <picture>
@@ -37,7 +38,7 @@ I build accessible digital tools for learning and participation, informed by soc
 <a name="explore-my-work"></a>
 <h2><picture><source media="(max-width: 680px)" srcset="assets/profile/ux/work-mobile.svg"><img src="assets/profile/ux/work.svg" width="100%" alt="Explore my work"></picture></h2>
 
-This GitHub profile brings together community information resources, interactive learning and full-stack applications. Open a project to explore the resource or inspect the source code. The website source in this repository leads with three selected case studies and includes a separate seven-project catalogue.
+This GitHub profile brings together community information resources, interactive learning and full-stack applications. Open a project to explore the resource or inspect the source code. The portfolio leads with three featured projects, includes a fourth case study on Journeys to Ireland, and retains a seven-project catalogue.
 
 ### Saggart & Citywest Together
 
@@ -181,7 +182,7 @@ Executive Officer, bringing software development together with a background in p
 [Police, Race and Culture in the ‘New Ireland’](https://link.springer.com/book/10.1057/9781137490452) · Author, Palgrave Macmillan<br>
 [Routledge International Handbook of Police Ethnography](https://www.routledge.com/Routledge-International-Handbook-of-Police-Ethnography/Fleming-Charman/p/book/9780367539399) · Author of Chapter 34, “Police Ethnography and Human Agency”<br>
 
-[Research & background](docs/research-and-background.md)
+[Research & background](docs/research-and-background.md) · [Practice, sector language and current sources](docs/practice-and-language.md)
 
 <a name="approach"></a>
 <a name="people-first-then-the-technology"></a>
@@ -197,7 +198,7 @@ Diploma in Full Stack Software Development · Code Institute, Advanced Front End
 <a name="good-things-start-with-a-conversation"></a>
 <h2><picture><source media="(max-width: 680px)" srcset="assets/profile/ux/contact-mobile.svg"><img src="assets/profile/ux/contact.svg" width="100%" alt="Let’s talk"></picture></h2>
 
-I welcome conversations with community organisations, charities, researchers, educators and public-interest initiatives about digital resources, learning and collaboration.
+I welcome conversations with community organisations, charities, researchers, educators and public-interest initiatives about digital resources, learning and collaboration. Potential areas include accessible information resources, scenario-based learning, knowledge translation and community-informed project development. A first conversation can establish the purpose, intended users, partners and realistic scope.
 
 <p>
   <a href="mailto:samobrienolinger@gmail.com"><img src="assets/profile/ui/email.svg" width="188" height="48" alt="Email Sam O’Brien-Olinger"></a>
@@ -213,7 +214,7 @@ I welcome conversations with community organisations, charities, researchers, ed
 
 ## Portfolio entity relationship diagram
 
-The website presents three selected projects with dedicated case-study pages: Stopped: Both Sides, Saggart & Citywest Together and SpoodleSpace. Its separate catalogue contains seven project cards; this GitHub profile retains the broader nine-project collection above.
+The website features three projects with dedicated case-study pages: Stopped: Both Sides, Saggart & Citywest Together and SpoodleSpace. It also highlights the Journeys to Ireland case study as further public-interest work. Its separate catalogue contains seven project cards; this GitHub profile retains the broader nine-project collection above.
 
 Website content is authored in HTML. JavaScript progressively enhances navigation, the manually controlled catalogue, themes and credential interactions. It manages existing cards rather than generating them from a separate project database. The diagram below shows the basic relationship between cards, their images and the credentials.
 
