@@ -59,7 +59,7 @@ test('desktop navigation, focus links and project accordions work without script
     await expect(page.locator('[data-credentials-venn]').getByRole('link', { name, exact: true })).toBeFocused();
     await page.keyboard.press('Tab');
   }
-  await expect(page.locator('#contact-email')).toBeFocused();
+  await expect(page.locator('#contact .contact-button')).toBeFocused();
   await nav.getByRole('link', { name: 'The Work', exact: true }).click();
   await expect(page.locator('#featured-saggart-citywest-panel')).not.toHaveAttribute('open', '');
   const first = page.locator('#featured-saggart-citywest-panel > summary');

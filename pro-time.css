@@ -490,3 +490,55 @@ html[data-theme="dark"] {
 .portfolio-page #about #approach-panel > summary .approach-principles strong {
   color: inherit;
 }
+
+/* Restore the original contact controls from main, inside the approved contact copy. */
+.portfolio-page #contact .contact-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  justify-content: center;
+  align-items: stretch;
+  gap: .75rem;
+  width: 100%;
+  max-width: 36rem;
+  min-width: 0;
+  margin-inline: auto;
+  padding: clamp(.5rem, 3vw, 1.25rem);
+  border: 1px solid #49617a;
+  border-radius: 1.25rem;
+  background: #1b334e;
+  color: #edf4ff;
+}
+.portfolio-page #contact .contact-actions .contact-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 3.25rem;
+  min-width: 0;
+  width: 100%;
+  gap: .7rem;
+  padding: .85rem 1.15rem;
+  border: 1px solid #b8d5d0;
+  border-radius: .6rem;
+  background: #e6f5f2;
+  color: #152b46;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.portfolio-page #contact .contact-actions .social a {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  min-height: 3.25rem;
+}
+.portfolio-page #contact .contact-actions .social a > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.portfolio-page #contact .contact-actions :focus-visible { outline-color: #a7d9d4; }
+@media (hover: hover) and (pointer: fine) {
+  .portfolio-page #contact .contact-actions .contact-button:hover { background: white; }
+}
+@media (forced-colors: active) {
+  .portfolio-page #contact .contact-actions { border-color: ButtonText; }
+}

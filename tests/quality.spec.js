@@ -43,8 +43,10 @@ test('section choices, identity and contact are available before expanding proje
     await article.locator('.featured-disclosure > summary').click();
   }
   await expect(page.locator('.credential-list > li')).toHaveCount(4);
-  await expect(page.locator('#contact-email')).toHaveText('samobrienolinger@gmail.com');
-  await expect(page.locator('#contact-email')).toHaveAttribute('href', 'mailto:samobrienolinger@gmail.com');
+  await expect(page.locator('#contact .contact-button')).toHaveText('Send me an email');
+  await expect(page.locator('#contact .contact-button')).toHaveAttribute('href', 'mailto:samobrienolinger@gmail.com');
+  await expect(page.locator('#contact .social a')).toHaveText('Find me on LinkedIn');
+  await expect(page.locator('.diagram-caption')).toHaveCount(0);
   await expect(page.locator('.hero .actions')).toHaveCount(0);
   const menu = page.locator('.menu-toggle');
   if (await menu.isVisible()) await menu.click();
@@ -177,29 +179,25 @@ test('each selected case study loads its image and returns to selected work', as
   expect(errors).toEqual([]);
 });
 
-for (const outcome of ['success', 'denied']) {
-  test(`copy email provides an accessible ${outcome === 'success' ? 'success message' : 'manual fallback'}`, async ({ page }) => {
-    await page.addInitScript(result => {
-      Object.defineProperty(navigator, 'clipboard', {
-        configurable: true,
-        value: { writeText: async text => {
-          if (result === 'denied') throw new DOMException('Denied for test', 'NotAllowedError');
-          window.copiedEmailForTest = text;
-        } }
-      });
-    }, outcome);
-    await page.goto('./#contact');
-    const button = page.getByRole('button', { name: 'Copy email address', exact: true });
-    await button.press('Enter');
-    await expect(page.locator('#copy-email-status')).toHaveAttribute('role', 'status');
-    await expect(page.locator('#copy-email-status')).toHaveText(outcome === 'success'
-      ? 'Email address copied.' : 'Select and copy the email address above.');
-    await expect(page.locator('#contact-email')).toBeVisible();
-    if (outcome === 'success') {
-      expect(await page.evaluate(() => window.copiedEmailForTest)).toBe('samobrienolinger@gmail.com');
-    }
-  });
-}
+test('the restored contact links have their original labels, destinations and keyboard order', async ({ page }) => {
+  await page.goto('./#contact');
+  const controls = page.locator('#contact .contact-actions');
+  const email = controls.getByRole('link', { name: 'Send me an email', exact: true });
+  const linkedIn = controls.getByRole('link', { name: 'Find me on LinkedIn', exact: true });
+  await expect(controls.locator('a')).toHaveCount(2);
+  await expect(email).toBeVisible();
+  await expect(email).toHaveAttribute('href', 'mailto:samobrienolinger@gmail.com');
+  await expect(linkedIn).toBeVisible();
+  await expect(linkedIn).toHaveAttribute('href', 'https://www.linkedin.com/in/sam-o-brien-olinger-b658283a/');
+  await expect(email.locator('svg')).toHaveAttribute('aria-hidden', 'true');
+  await expect(linkedIn.locator('svg')).toHaveAttribute('aria-hidden', 'true');
+  await expect(page.locator('#contact #copy-email, #contact #copy-email-status, #contact .contact-profiles')).toHaveCount(0);
+  await expect(page.locator('#contact a[href*="github.com"]')).toHaveCount(0);
+  await email.focus();
+  await expect(email).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(linkedIn).toBeFocused();
+});
 
 test('the homepage and its expanded controls pass automated accessibility checks in both themes', async ({ page }) => {
   test.setTimeout(60000);
@@ -255,8 +253,9 @@ test('essential projects, credentials and email survive disabled JavaScript', as
       await expect(article.locator('.case-study-link')).toBeVisible();
     }
     await expect(page.locator('.credential-list')).toBeVisible();
-    await expect(page.locator('#contact-email')).toBeVisible();
-    await expect(page.locator('#copy-email')).toBeHidden();
+    await expect(page.locator('#contact .contact-button')).toBeVisible();
+    await expect(page.locator('#contact .social a')).toBeVisible();
+    await expect(page.locator('#contact #copy-email')).toHaveCount(0);
     await page.getByRole('article', { name: cases[0][0], exact: true }).locator('.case-study-link').click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(cases[0][0]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);

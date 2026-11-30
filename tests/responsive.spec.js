@@ -76,7 +76,8 @@ test('focus cards and contact actions are readable at normal and enlarged text s
       return rect.width >= 44 && rect.height >= 44 && element.scrollWidth <= element.clientWidth + 1 && element.scrollHeight <= element.clientHeight + 1;
     }));
     expect(labelsFit).toBe(true);
-    const contactActions = await page.locator('.contact-actions a, .contact-actions button:not([hidden])').evaluateAll(elements => elements.map(element => {
+    await expect(page.locator('#contact .contact-actions a')).toHaveCount(2);
+    const contactActions = await page.locator('#contact .contact-actions a').evaluateAll(elements => elements.map(element => {
       const rect = element.getBoundingClientRect();
       return { label: element.textContent.trim(), width: rect.width, height: rect.height,
         fits: element.scrollWidth <= element.clientWidth + 1

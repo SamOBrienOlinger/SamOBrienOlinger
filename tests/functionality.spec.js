@@ -12,7 +12,7 @@ test('each mobile navigation link closes the menu and reaches its section', asyn
     await expect(menu).toHaveAttribute('aria-expanded', 'false');
     await expect(page.locator(`#${id}`)).toBeFocused();
   }
-  await expect(page.locator('#contact-email'))
+  await expect(page.locator('#contact .contact-button'))
     .toHaveAttribute('href', 'mailto:samobrienolinger@gmail.com');
   await page.locator('.back-to-top').click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(2);
