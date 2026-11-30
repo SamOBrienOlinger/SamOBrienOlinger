@@ -5,7 +5,7 @@ test('The Work and The Approach are collapsed primary panels with Research and E
   const nav = page.locator('#site-nav');
   await expect(nav.locator('a[href^="#"]')).toHaveText(['Home', 'The Work', 'The Approach', 'Contact']);
   await expect(page.locator('#work-panel > summary #software-title')).toHaveText('The Work');
-  await expect(page.locator('#work-panel > summary p')).toHaveText('I develop digital resources for public learning, community information and everyday interests. Explore these samples of my work');
+  await expect(page.locator('#work-panel > summary p')).toHaveText('Explore these samples of my work combining interactive learning with local community development; social inclusion; anti-racism; raising awareness about Civil and Human Rights; ...and doggies');
   await expect(page.locator('#approach-panel > summary #approach-title')).toHaveText('The Approach');
   await expect(page.locator('#approach-panel > summary .approach-subheading, #approach-panel > summary .approach-slogan')).toHaveCount(0);
   await expect(page.locator('#approach-panel > summary .approach-principles li')).toHaveCount(4);
