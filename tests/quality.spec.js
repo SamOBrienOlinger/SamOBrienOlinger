@@ -152,7 +152,12 @@ test('each selected case study loads its image and returns to selected work', as
     await image.scrollIntoViewIfNeeded();
     await expect.poll(() => image.evaluate(element => element.complete && element.naturalWidth > 0)).toBe(true);
     await expect(image).toHaveAttribute('srcset', /640w.+960w.+1200w/);
-    await expect(page.locator('#problem, #contribution, #decisions, #implementation, #evidence, #next-steps')).toHaveCount(6);
+    await expect(page.locator('#problem, #contribution, #decisions, #implementation, #next-steps')).toHaveCount(5);
+    if (path === 'stopped-both-sides.html') {
+      await expect(page.locator('#evidence, a[href="#evidence"]')).toHaveCount(0);
+    } else {
+      await expect(page.locator('#evidence')).toHaveCount(1);
+    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), title).toBe(true);
     await page.getByRole('link', { name: 'Back to selected work', exact: true }).click();
     await expect(page).toHaveURL(/\/index\.html#work$/);
