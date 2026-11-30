@@ -7,6 +7,7 @@ test('The Work and The Approach are collapsed primary panels with Research and T
   await expect(page.locator('#work-panel > summary #software-title')).toHaveText('The Work');
   await expect(page.locator('#work-panel > summary p')).toHaveText('I develop digital resources for public learning, community information and everyday interests. Explore these samples of my work');
   await expect(page.locator('#approach-panel > summary #approach-title')).toHaveText('The Approach');
+  await expect(page.locator('#approach-panel > summary p')).toHaveText('My background in advocacy, applied social research and public policy analysis informs how I frame questions, communicate evidence and design digital resources. The publications below illustrate the experience I bring to this work.');
   await expect(page.locator('#work-panel')).not.toHaveAttribute('open', '');
   await expect(page.locator('#approach-panel')).not.toHaveAttribute('open', '');
   await expect(page.locator('#work-panel > .hierarchy-content')).toBeHidden();
