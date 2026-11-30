@@ -2,7 +2,7 @@
 
 [Back to my profile](../README.md)
 
-My background in sociology, public policy and community work informs how I investigate problems and design digital resources. I hold a PhD in Sociology from University College Dublin. The records below distinguish authored publications, contributions to shared work and related policy material.
+My background in sociology, applied social research, policy analysis and community work informs how I examine complex questions and design accessible digital resources. I hold a PhD in Sociology from University College Dublin. The records below distinguish authored publications, contributions to shared work and related policy material.
 
 ## Books and chapters
 
@@ -45,6 +45,6 @@ The earlier profile also records *Lifelong learning and the odd puncture*. Earli
 
 ## Relationship to the digital work
 
-Research provides a foundation for examining context, evidence and how people understand a situation. The portfolio’s selected case studies explain specific design and implementation decisions. Publication history establishes the research background; user testing and project evaluation are separate evidence for whether a digital resource works well for its intended audience.
+Research helps me examine context, interpret evidence and communicate complex information for different audiences. The portfolio’s case studies describe practical design decisions and implemented features. This is a form of translating research-informed thinking into digital resources; it is not evidence that the resources have improved learning or participation. User feedback, usability testing and proportionate project evaluation are distinct sources of evidence about usefulness and outcomes.
 
 Source credits and publication records were reviewed on 28 November 2026. Dates above refer to the publications or contributions, rather than a claim that older policy material describes current rules.

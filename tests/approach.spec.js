@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
-test('The Work and The Approach are primary sections, with Research and People nested', async ({ page }) => {
+test('The Work and The Approach are primary sections, with Research and The People nested', async ({ page }) => {
   await page.goto('./');
   const nav = page.locator('#site-nav');
   await expect(nav.locator('a[href^="#"]')).toHaveText(['Home', 'The Work', 'The Approach', 'Contact']);
@@ -11,7 +11,7 @@ test('The Work and The Approach are primary sections, with Research and People n
   await expect(approach.locator(':scope > section').first()).toHaveAttribute('id', 'research');
   await expect(approach.locator(':scope > section').last()).toHaveAttribute('id', 'people');
   await expect(approach.getByRole('heading', { level: 3, name: 'Research', exact: true })).toHaveCount(1);
-  await expect(approach.getByRole('heading', { level: 3, name: 'People', exact: true })).toHaveCount(1);
+  await expect(approach.getByRole('heading', { level: 3, name: 'The People', exact: true })).toHaveCount(1);
   await expect(page.locator('#research-panel')).not.toHaveAttribute('open', '');
   await expect(page.locator('#people-panel')).not.toHaveAttribute('open', '');
 });
@@ -27,11 +27,27 @@ test('Navigation to The Approach and its subsections preserves focus and section
   await expect(page.locator('#approach')).toBeFocused();
   await expect(page.locator('#site-nav a[href="#approach"]')).toHaveAttribute('aria-current', 'location');
   const subnav = page.getByRole('navigation', { name: 'Explore The Approach' });
-  for (const name of ['Research', 'People']) {
+  for (const [name, id] of [['Research', 'research'], ['The People', 'people']]) {
     await subnav.getByRole('link', { name, exact: true }).click();
-    await expect(page).toHaveURL(new RegExp('#' + name.toLowerCase() + '$'));
-    await expect(page.locator('#' + name.toLowerCase())).toBeFocused();
+    await expect(page).toHaveURL(new RegExp('#' + id + '
     await expect(page.locator('#research-panel')).not.toHaveAttribute('open', '');
     await expect(page.locator('#people-panel')).not.toHaveAttribute('open', '');
   }
+});
+));
+    await expect(page.locator('#' + id)).toBeFocused();
+    await expect(page.locator('#research-panel')).not.toHaveAttribute('open', '');
+    await expect(page.locator('#people-panel')).not.toHaveAttribute('open', '');
+  }
+});
+
+
+test('professional language is specific about evidence, audiences and intended outcomes', async ({ page }) => {
+  await page.goto('./');
+  await expect(page.locator('.hero .lede')).toContainText('social research and community experience');
+  await expect(page.locator('#research .section-heading')).toContainText('applied social research and policy analysis');
+  await expect(page.locator('#people .section-heading')).toContainText('community development, social inclusion and advocacy');
+  await expect(page.locator('#contact .contact-copy')).toContainText('community organisations, charities, researchers, educators');
+  await page.locator('#people-panel > summary').click();
+  await expect(page.locator('#people-panel')).toContainText('Separate outputs from outcomes.');
 });

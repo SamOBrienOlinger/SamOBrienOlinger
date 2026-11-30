@@ -67,7 +67,7 @@ test('focus cards and contact actions are readable at normal and enlarged text s
   await expect(diagram.locator('#software-panel > summary')).toContainText('Browse all seven projects');
   await expect(diagram.locator('#research-panel > summary')).toContainText('Policy and collaborative research');
   await expect(diagram.locator('#people-panel > summary')).toContainText('How I approach the work');
-  await expect(diagram.locator('#software-title, #research-title, #people-title')).toHaveText(['The Work', 'Research', 'People']);
+  await expect(diagram.locator('#software-title, #research-title, #people-title')).toHaveText(['The Work', 'Research', 'The People']);
   for (const size of ['100%', '200%']) {
     await page.evaluate(value => document.documentElement.style.fontSize = value, size);
     const labelsFit = await diagram.locator('.focus-overview > summary').evaluateAll(elements => elements.every(element => {

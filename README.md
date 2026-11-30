@@ -2,7 +2,7 @@
 
 **Sam O’Brien-Olinger · Creative frontend developer · Dublin, Ireland**
 
-I build accessible, playful web interfaces for learning and exploration. Research and community work help shape the ideas behind them.
+I build accessible digital tools for learning and participation, informed by social research, policy analysis and community experience.
 
 [Live portfolio](https://samobrienolinger.github.io/SamOBrienOlinger/#top) · [Project collection](#work) · [Research](#research) · [Contact](#contact)
 
@@ -37,7 +37,7 @@ I build accessible, playful web interfaces for learning and exploration. Researc
 <a name="explore-my-work"></a>
 <h2><picture><source media="(max-width: 680px)" srcset="assets/profile/ux/work-mobile.svg"><img src="assets/profile/ux/work.svg" width="100%" alt="Explore my work"></picture></h2>
 
-This GitHub profile keeps a nine-project collection of community resources, full-stack applications and playful learning. Open a project to try it, or view the code to see how it is built. The website source in this repository leads with three selected case studies and includes a separate seven-project catalogue.
+This GitHub profile brings together community information resources, interactive learning and full-stack applications. Open a project to explore the resource or inspect the source code. The website source in this repository leads with three selected case studies and includes a separate seven-project catalogue.
 
 ### Saggart & Citywest Together
 
@@ -176,7 +176,7 @@ Executive Officer, bringing software development together with a background in p
 <a name="a-foundation-in-evidence"></a>
 <h2><picture><source media="(max-width: 680px)" srcset="assets/profile/ux/research-mobile.svg"><img src="assets/profile/ux/research.svg" width="100%" alt="Research and writing"></picture></h2>
 
-**PhD in Sociology, University College Dublin.** Research shapes how I understand people, test assumptions and design for context.
+**PhD in Sociology, University College Dublin.** My work draws on applied social research and policy analysis to examine context, interpret evidence and communicate complex information for different audiences.
 
 [Police, Race and Culture in the ‘New Ireland’](https://link.springer.com/book/10.1057/9781137490452) · Author, Palgrave Macmillan<br>
 [Routledge International Handbook of Police Ethnography](https://www.routledge.com/Routledge-International-Handbook-of-Police-Ethnography/Fleming-Charman/p/book/9780367539399) · Author of Chapter 34, “Police Ethnography and Human Agency”<br>
@@ -189,7 +189,7 @@ Executive Officer, bringing software development together with a background in p
 
 **Understand the people. Simplify the information. Build something useful.**
 
-My background spans sociology, public policy, education and community development. I bring that perspective to frontend and backend work, with attention to accessibility, maintainability and clear user experience.
+My background spans sociology, public policy, adult education and community development. I bring that experience to frontend and backend development, with attention to accessible design, clear communication and the difference between implemented features and evaluated outcomes.
 
 Diploma in Full Stack Software Development · Code Institute, Advanced Front End · [View credential](https://www.credential.net/profile/samobrienolinger167622/wallet)
 
@@ -197,7 +197,7 @@ Diploma in Full Stack Software Development · Code Institute, Advanced Front End
 <a name="good-things-start-with-a-conversation"></a>
 <h2><picture><source media="(max-width: 680px)" srcset="assets/profile/ux/contact-mobile.svg"><img src="assets/profile/ux/contact.svg" width="100%" alt="Let’s talk"></picture></h2>
 
-Have a digital project, a research question or a community idea? I’d be glad to hear about it.
+I welcome conversations with community organisations, charities, researchers, educators and public-interest initiatives about digital resources, learning and collaboration.
 
 <p>
   <a href="mailto:samobrienolinger@gmail.com"><img src="assets/profile/ui/email.svg" width="188" height="48" alt="Email Sam O’Brien-Olinger"></a>
