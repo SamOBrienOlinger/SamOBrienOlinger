@@ -12,12 +12,12 @@ test('desktop navigation, focus links and project accordions work without script
   await page.goto('./#about');
   await expect(page).toHaveURL(/#about$/);
   await page.locator('#work-panel > summary').click();
-  const softwareSummary = page.locator('.approach #software-panel > summary');
+  const softwareSummary = page.locator('#featured-saggart-citywest-panel > summary');
   await softwareSummary.press('Enter');
-  await expect(page.locator('#software-panel > .accordion-content')).toBeVisible();
+  await expect(page.locator('#featured-saggart-citywest-panel > .work-disclosure-body')).toBeVisible();
   await expect(page).toHaveURL(/#about$/);
   await softwareSummary.press('Space');
-  await expect(page.locator('#software-panel > .accordion-content')).toBeHidden();
+  await expect(page.locator('#featured-saggart-citywest-panel > .work-disclosure-body')).toBeHidden();
   // Open the section hierarchy before checking the supplementary publications.
   await page.locator('#approach-panel > summary').click();
   await page.locator('#research-section-panel > summary').click();
@@ -66,18 +66,17 @@ test('desktop navigation, focus links and project accordions work without script
   }
   await expect(page.locator('#contact-email')).toBeFocused();
   await nav.getByRole('link', { name: 'The Work', exact: true }).click();
-  await expect(page.locator('#software-panel')).not.toHaveAttribute('open', '');
-  await softwareSummary.press('Enter');
-  const first = page.locator('#catalogue-sct > summary');
-  const last = page.locator('#catalogue-allyindex > summary');
+  await expect(page.locator('#featured-saggart-citywest-panel')).not.toHaveAttribute('open', '');
+  const first = page.locator('#featured-saggart-citywest-panel > summary');
+  const last = page.locator('#featured-allyindex-panel > summary');
   await first.press('Enter');
-  await expect(page.locator('#catalogue-sct > .work-disclosure-body')).toBeVisible();
+  await expect(page.locator('#featured-saggart-citywest-panel > .work-disclosure-body')).toBeVisible();
   await last.press('Space');
-  await expect(page.locator('#catalogue-allyindex > .work-disclosure-body')).toBeVisible();
-  await expect(page.locator('#catalogue-sct > .work-disclosure-body')).toBeVisible();
-  await expect(page.locator('[data-project="sct"] img')).toHaveCount(1);
-  await expect.poll(() => page.locator('[data-project="sct"] .project-media img').evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
-  await expect(page.locator('#work-track')).toBeVisible();
+  await expect(page.locator('#featured-allyindex-panel > .work-disclosure-body')).toBeVisible();
+  await expect(page.locator('#featured-saggart-citywest-panel > .work-disclosure-body')).toBeVisible();
+  await expect(page.locator('#featured-saggart-citywest-panel img')).toHaveCount(1);
+  await expect.poll(() => page.locator('#featured-saggart-citywest-panel .featured-project-image img').evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+  await expect(page.locator('.featured-projects')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(errors).toEqual([]);
 });

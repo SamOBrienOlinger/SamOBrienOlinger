@@ -78,20 +78,18 @@ test('expanded Research and People content fits phones, dark mode and enlarged t
 });
 
 
-test('the catalogue opens in place, retains nested disclosures, and fits enlarged text', async ({ page }) => {
+test('The Work retains nested disclosures and fits enlarged text', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' });
   await page.goto('./');
-  await page.locator('#work-panel > summary').click();
-  const summary = page.locator('#software-panel > summary');
-  const content = page.locator('#software-panel > .accordion-content');
-  const catalogue = content.locator('.work-project-list');
-  const project = page.locator('#catalogue-spoodle');
+  const summary = page.locator('#work-panel > summary');
+  const content = page.locator('#work-panel > .hierarchy-content');
+  const projects = content.locator('.featured-projects');
+  const project = page.locator('#featured-spoodlespace-panel');
   await expect(content).toBeHidden();
   await summary.click();
   await expect(content).toBeVisible();
   await expect(page).not.toHaveURL(/#/);
-  await expect(catalogue).toHaveAccessibleName('All seven digital projects');
-  await expect(catalogue.locator('.catalogue-disclosure')).toHaveCount(7);
+  await expect(projects.locator('.featured-disclosure')).toHaveCount(7);
   await project.locator(':scope > summary').click();
   await expect(project.locator(':scope > .work-disclosure-body')).toBeVisible();
   await summary.press('Enter');
@@ -106,27 +104,26 @@ test('the catalogue opens in place, retains nested disclosures, and fits enlarge
     if (await page.locator('.menu-toggle').isVisible()) await page.locator('.menu-toggle').click();
     await workLink.click();
     await expect(page).toHaveURL(/#work$/);
-    await expect(content).toBeHidden();
     await expect(page.locator('#work')).toBeFocused();
-    await summary.click();
+    await expect(content).toBeVisible();
     await expect(project.locator(':scope > .work-disclosure-body')).toBeVisible();
   }
   for (const size of ['100%', '200%']) {
     await page.evaluate(value => document.documentElement.style.fontSize = value, size);
-    await expect.poll(() => page.locator('[data-project="spoodle"]').evaluate(element => {
+    await expect.poll(() => project.evaluate(element => {
       const card = element.getBoundingClientRect();
-      const media = element.querySelector('.project-media').getBoundingClientRect();
-      const panel = element.closest('#software-panel').getBoundingClientRect();
+      const media = element.querySelector('.featured-project-image').getBoundingClientRect();
+      const panel = element.closest('#work-panel').getBoundingClientRect();
       return card.left >= panel.left - 1 && card.right <= panel.right + 1 && media.width > 100
         && element.scrollWidth <= element.clientWidth + 1
         && document.documentElement.scrollWidth <= document.documentElement.clientWidth;
     })).toBe(true);
-    for (const trigger of await catalogue.locator('.work-disclosure > summary').all()) {
+    for (const trigger of await projects.locator('.work-disclosure > summary').all()) {
       const box = await trigger.boundingBox();
       expect(box.width).toBeGreaterThanOrEqual(44);
       expect(box.height).toBeGreaterThanOrEqual(44);
     }
-    const beaver = page.locator('#catalogue-beaver');
+    const beaver = page.locator('#featured-beaver-panel');
     await beaver.locator(':scope > summary').click();
     await expect(beaver.locator(':scope > .work-disclosure-body')).toBeVisible();
     await expect(project.locator(':scope > .work-disclosure-body')).toBeVisible();

@@ -29,8 +29,8 @@ test('section choices, identity and contact are available before expanding proje
   await expect(page.locator('#work-panel > summary')).toBeVisible();
   await expect(page.locator('#approach-panel > summary')).toBeVisible();
   await page.locator('#work-panel > summary').click();
-  await expect(page.locator('#software-panel')).not.toHaveAttribute('open', '');
-  await expect(page.locator('article.featured-project')).toHaveCount(4);
+  await expect(page.locator('#software-panel')).toHaveCount(0);
+  await expect(page.locator('article.featured-project')).toHaveCount(7);
   for (const [title, path] of cases) {
     const article = page.getByRole('article', { name: title, exact: true });
     await expect(article.locator('.work-summary-title')).toHaveText(title);
@@ -51,7 +51,7 @@ test('section choices, identity and contact are available before expanding proje
   await page.getByRole('navigation', { name: 'Primary', exact: true }).getByRole('link', { name: 'The Work', exact: true }).click();
   await expect(page).toHaveURL(/#work$/);
   await expect(page.locator('#work')).toBeFocused();
-  await expect(page.locator('#software-panel')).not.toHaveAttribute('open', '');
+  await expect(page.locator('#software-panel')).toHaveCount(0);
   const headings = await page.locator('h1, h2, h3, h4, h5, h6').evaluateAll(elements =>
     elements.filter(element => element.getClientRects().length)
       .map(element => ({ level: Number(element.tagName[1]), text: element.textContent.trim() })));
@@ -64,13 +64,13 @@ test('section choices, identity and contact are available before expanding proje
 test('featured project accordions stay readable and uncropped at narrow and wide widths', async ({ page }, testInfo) => {
   test.skip(!['Android Chrome 360', 'iOS WebKit 375', 'Desktop Firefox'].includes(testInfo.project.name),
     'Check the expanded work layout once per browser engine.');
-  test.setTimeout(45000);
+  test.setTimeout(60000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');
   await page.locator('#work-panel > summary').click();
   await page.evaluate(() => document.fonts.ready);
   const projects = page.locator('article.featured-project');
-  await expect(projects.locator('.work-summary-title')).toHaveText(cases.map(([title]) => title));
+  await expect(projects.locator('.work-summary-title')).toHaveText([...cases.map(([title]) => title), 'AllyIndex', 'Beaver v Otter', 'Know Yellowknife']);
   for (const panel of await projects.locator('.featured-disclosure').all()) {
     await panel.locator(':scope > summary').click();
   }
@@ -91,7 +91,7 @@ test('featured project accordions stay readable and uncropped at narrow and wide
         return elements.map(article => {
           const image = article.querySelector('img');
           const box = rect(article);
-          const link = article.querySelector('.case-study-link');
+          const link = article.querySelector('.case-study-link, .project-links .text-link');
           return { box, image: rect(image), naturalRatio: image.naturalWidth / image.naturalHeight,
             copy: rect(article.querySelector('.featured-project-copy')),
             title: article.querySelector('.work-summary-title').textContent.trim(), link: rect(link),
@@ -132,7 +132,7 @@ test('featured project accordions stay readable and uncropped at narrow and wide
       });
       expect(Math.abs(whale.renderedRatio - whale.naturalRatio), phase + ': full whale image').toBeLessThan(.02);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), phase).toBe(true);
-      await expect(page.locator('#software-panel')).not.toHaveAttribute('open', '');
+      await expect(page.locator('#software-panel')).toHaveCount(0);
     }
   }
 });
@@ -171,8 +171,8 @@ test('each selected case study loads its image and returns to selected work', as
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), title).toBe(true);
     await page.getByRole('link', { name: 'Back to selected work', exact: true }).click();
     await expect(page).toHaveURL(/\/index\.html#work$/);
-    await expect(page.locator('article.featured-project')).toHaveCount(4);
-    await expect(page.locator('#software-panel')).not.toHaveAttribute('open', '');
+    await expect(page.locator('article.featured-project')).toHaveCount(7);
+    await expect(page.locator('#software-panel')).toHaveCount(0);
   }
   expect(errors).toEqual([]);
 });
@@ -207,7 +207,7 @@ test('the homepage and its expanded controls pass automated accessibility checks
   await page.goto('./');
   await page.evaluate(() => document.fonts.ready);
   await expectAxeClear(page, 'Light homepage');
-  for (const id of ['work-panel', 'software-panel', 'approach-panel', 'research-section-panel', 'people-section-panel', 'research-panel', 'people-panel']) {
+  for (const id of ['work-panel', 'approach-panel', 'research-section-panel', 'people-section-panel', 'research-panel', 'people-panel']) {
     await page.locator(`#${id} > summary`).click();
   }
   for (const trigger of await page.locator('#work .work-disclosure > summary').all()) await trigger.click();

@@ -1,14 +1,14 @@
 const { test, expect } = require('@playwright/test');
 
-const projects = ['sct', 'spoodle', 'beaver', 'new-life', 'both-sides', 'yellowknife', 'allyindex'];
+const projects = ["stopped-both-sides","saggart-citywest","spoodlespace","journeys-to-ireland","allyindex","beaver","yellowknife"];
 
-test('four featured projects and the catalogue start collapsed', async ({ page }) => {
+test('seven featured projects start collapsed', async ({ page }) => {
   await page.goto('./#work');
   await expect(page.locator('#work-panel')).toHaveAttribute('open', '');
   const featured = page.locator('#work .featured-disclosure');
-  await expect(featured).toHaveCount(4);
+  await expect(featured).toHaveCount(7);
   await expect(page.locator('#work .work-disclosure[open]')).toHaveCount(0);
-  await expect(page.locator('#software-panel')).not.toHaveAttribute('open', '');
+  await expect(page.locator('#software-panel, .catalogue-disclosure')).toHaveCount(0);
   await expect(page.locator('.featured-projects > article #featured-journeys-to-ireland-panel > summary')).toBeVisible();
   await expect(page.locator('#work .project-spotlight')).toHaveCount(0);
   for (const panel of await featured.all()) {
@@ -25,13 +25,12 @@ test('four featured projects and the catalogue start collapsed', async ({ page }
   await expect(featured.nth(1).locator(':scope > .work-disclosure-body')).toBeVisible();
 });
 
-test('each catalogue project opens on request and keeps its image and links', async ({ page }) => {
+test('each featured project opens on request and keeps its image and links', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./#work');
-  await page.locator('#software-panel > summary').click();
-  await expect(page.locator('.catalogue-disclosure')).toHaveCount(projects.length);
+  await expect(page.locator('.featured-disclosure')).toHaveCount(projects.length);
   for (const id of projects) {
-    const panel = page.locator('#catalogue-' + id);
+    const panel = page.locator('#featured-' + id + '-panel');
     const trigger = panel.locator(':scope > summary');
     const body = panel.locator(':scope > .work-disclosure-body');
     await expect(body).toBeHidden();
@@ -52,21 +51,19 @@ test('each catalogue project opens on request and keeps its image and links', as
 test('keyboard navigation skips closed project content and opens it on demand', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./#work');
-  const parent = page.locator('#software-panel > summary');
-  await parent.press('Enter');
-  const first = page.locator('#catalogue-sct > summary');
-  const second = page.locator('#catalogue-spoodle > summary');
+  const first = page.locator('#featured-saggart-citywest-panel > summary');
+  const second = page.locator('#featured-spoodlespace-panel > summary');
   await first.focus();
   await page.keyboard.press('Tab');
   await expect(second).toBeFocused();
   await first.press('Enter');
-  await expect(page.locator('#catalogue-sct > .work-disclosure-body')).toBeVisible();
+  await expect(page.locator('#featured-saggart-citywest-panel > .work-disclosure-body')).toBeVisible();
   await page.keyboard.press('Tab');
-  await expect(page.locator('#catalogue-sct .project-media')).toBeFocused();
+  await expect(page.locator('#featured-saggart-citywest-panel .featured-project-image')).toBeFocused();
   await page.keyboard.press('Shift+Tab');
   await expect(first).toBeFocused();
   await first.press('Space');
-  await expect(page.locator('#catalogue-sct > .work-disclosure-body')).toBeHidden();
+  await expect(page.locator('#featured-saggart-citywest-panel > .work-disclosure-body')).toBeHidden();
   await page.keyboard.press('Tab');
   await expect(second).toBeFocused();
 });

@@ -2,14 +2,14 @@
 
 [Back to my profile](../README.md)
 
-This repository contains two presentations: the README displayed on my GitHub profile, and a portfolio website authored in HTML, CSS and JavaScript. The profile keeps a nine-project collection. The website leads with four selected projects and their case studies, followed by a catalogue of seven projects. Each project uses a native, independently expandable accordion.
+This repository contains two presentations: the README displayed on my GitHub profile, and a portfolio website authored in HTML, CSS and JavaScript. The profile keeps a nine-project collection. The website presents seven selected projects together, four with dedicated case studies. Each project uses a native, independently expandable accordion.
 
 ## Repository map
 
 | Path | Purpose |
 | --- | --- |
 | [README.md](../README.md) | GitHub profile introduction, nine-project collection, research and contact links |
-| [index.html](../index.html) | Portfolio identity, selected work, seven catalogue cards, research and background |
+| [index.html](../index.html) | Portfolio identity, seven selected projects, research and background |
 | [case-studies/](../case-studies/) | Separate pages explaining the problem, contribution and design decisions for four selected projects |
 | [styles.css](../styles.css) and [case-studies.css](../case-studies.css) | Shared portfolio styling and case-study layouts |
 | [script.js](../script.js) | Progressive enhancements for navigation and themes; native HTML disclosures handle project expansion |
@@ -19,7 +19,7 @@ This repository contains two presentations: the README displayed on my GitHub pr
 | [tests/](../tests/) | Interaction tests and configured browser checks |
 | [scripts/dev-server.py](../scripts/dev-server.py) | Local static server used by the development command |
 
-Content is authored in HTML. Native details and summary elements allow independent project expansion, including without JavaScript. The catalogue does not generate project cards from a separate database or automatically rotate them.
+Content is authored in HTML. Native details and summary elements allow independent project expansion, including without JavaScript. The project group does not generate project cards from a separate database or automatically rotate them.
 
 ## Run locally
 
@@ -78,7 +78,7 @@ When updating a case study:
 
 - Check the public project, relevant source and attribution before changing the description. Keep project names consistent; the migration project is **Journeys to Ireland**, with its existing `My-New-Life-in-Ireland` repository and URL retained.
 - Maintain the distinction between SpoodleSpace’s public **UI preview** and its full application source. The preview uses sample content and local drafting; accounts and live API activity are disabled there.
-- Update the selected-work card, case-study page and corresponding README entry together when a material fact changes. The profile’s nine-project collection and the website’s seven-card catalogue are deliberately separate; their count and order need not match.
+- Update the selected-work card, case-study page and corresponding README entry together when a material fact changes. The profile’s nine-project collection and the website’s seven-project group are deliberately separate; their count and order need not match.
 - Preserve meaningful screenshot alt text, intrinsic dimensions, responsive variants and captions. Check narrow and wide layouts, native links, keyboard navigation, reduced-motion behaviour and theme presentation after an interface change.
 - Record new test results with their date, revision and scope. Keep source-review dates distinct from test dates and avoid turning community activity figures into claims of website impact.
 

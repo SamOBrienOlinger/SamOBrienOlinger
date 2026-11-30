@@ -33,13 +33,12 @@ test('mobile navigation and project layouts remain usable', async ({ page }) => 
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('#work')).toBeFocused();
   await expect(page.locator('#work-panel')).toHaveAttribute('open', '');
-  await expect(page.locator('#software-panel')).not.toHaveAttribute('open', '');
+  await expect(page.locator('#software-panel')).toHaveCount(0);
   await expect(page.locator('.featured-project').first()).toBeVisible();
-  await page.locator('#software-panel > summary').click();
-  await expect(page.locator('#work-track .catalogue-disclosure')).toHaveCount(7);
-  await expect(page.locator('#work-track .catalogue-disclosure[open]')).toHaveCount(0);
-  await page.locator('#catalogue-sct > summary').click();
-  await expect(page.locator('#catalogue-sct > .work-disclosure-body')).toBeVisible();
+  await expect(page.locator('.featured-projects .featured-disclosure')).toHaveCount(7);
+  await expect(page.locator('.featured-projects .featured-disclosure[open]')).toHaveCount(0);
+  await page.locator('#featured-saggart-citywest-panel > summary').click();
+  await expect(page.locator('#featured-saggart-citywest-panel > .work-disclosure-body')).toBeVisible();
   await expectNoOverflow(page);
 });
 
@@ -95,15 +94,14 @@ test('focus cards and contact actions are readable at normal and enlarged text s
 test('every project keeps one main image and a live link without mobile overflow', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./#work');
-  await page.locator('#software-panel > summary').click();
-  const projects = ['sct', 'spoodle', 'beaver', 'new-life', 'both-sides', 'yellowknife', 'allyindex'];
+  const projects = ["stopped-both-sides","saggart-citywest","spoodlespace","journeys-to-ireland","allyindex","beaver","yellowknife"];
   await expect(page.locator('#work .project-gallery')).toHaveCount(0);
   for (const [index, project] of projects.entries()) {
-    const card = page.locator(`[data-project="${project}"]`);
-    await card.locator('.catalogue-disclosure > summary').click();
+    const card = page.locator(`[aria-labelledby="featured-${project}"]`);
+    await card.locator('.featured-disclosure > summary').click();
     await expect(card.locator('.work-disclosure-body')).toBeVisible();
     await expect(card.locator('img')).toHaveCount(1);
-    const mainImage = card.locator('.project-media img');
+    const mainImage = card.locator('.featured-project-image img');
     await mainImage.scrollIntoViewIfNeeded();
     await expect.poll(() => mainImage.evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true);
     const response = await page.request.get(await mainImage.getAttribute('src'));
@@ -119,10 +117,10 @@ test('every project keeps one main image and a live link without mobile overflow
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize().width);
     await expectNoOverflow(page);
-    await card.locator('.catalogue-disclosure > summary').click();
+    await card.locator('.featured-disclosure > summary').click();
   }
-  await expect(page.locator('[data-project="allyindex"] .project-links a.text-link')).toHaveAttribute('href', 'https://declan444.github.io/24-7-hackathon-team9/index.html');
-  await expect(page.locator('.featured-project .project-links a.source-link[href*="github.com/"]')).toHaveCount(4);
+  await expect(page.locator('#featured-allyindex-panel .project-links a.text-link')).toHaveAttribute('href', 'https://declan444.github.io/24-7-hackathon-team9/index.html');
+  await expect(page.locator('.featured-project .project-links a.source-link[href*="github.com/"]')).toHaveCount(7);
 });
 
 test('theme and menu work when preference storage is blocked', async ({ page }) => {
@@ -152,13 +150,11 @@ test('navigation remains available without JavaScript', async ({ browser }) => {
   await expect(page.locator('.menu-toggle')).toBeHidden();
   await expect(page.locator('#work-panel > .hierarchy-content')).toBeHidden();
   await page.locator('#work-panel > summary').click();
-  await expect(page.locator('#software-panel > .accordion-content')).toBeHidden();
-  await page.locator('#software-panel > summary').click();
-  await expect(page.locator('#work-track')).toBeVisible();
-  await expect(page.locator('#software-panel [data-project]')).toHaveCount(7);
-  await page.locator('#catalogue-sct > summary').click();
-  await expect(page.locator('[data-project="sct"] .project-links a.text-link')).toBeVisible();
-  await expect(page.locator('[data-project="sct"] .project-links a.source-link')).toBeVisible();
+  await expect(page.locator('.featured-projects')).toBeVisible();
+  await expect(page.locator('.featured-projects .featured-disclosure')).toHaveCount(7);
+  await page.locator('#featured-saggart-citywest-panel > summary').click();
+  await expect(page.locator('#featured-saggart-citywest-panel .project-links a.text-link')).toBeVisible();
+  await expect(page.locator('#featured-saggart-citywest-panel .project-links a.source-link')).toBeVisible();
   await expect(page.locator('.publication-cover')).toHaveCount(7);
   await expect(page.locator('#approach-panel > .hierarchy-content')).toBeHidden();
   await page.locator('#approach-panel > summary').click();
@@ -182,8 +178,7 @@ test('layout reflows from a small phone to desktop', async ({ page }, testInfo) 
     'Check the desktop layout once per browser engine.');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./#work');
-  await page.locator('#software-panel > summary').click();
-  await page.locator('#catalogue-sct > summary').click();
+  await page.locator('#featured-saggart-citywest-panel > summary').click();
   for (const width of [320, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     await expectNoOverflow(page);
@@ -191,8 +186,8 @@ test('layout reflows from a small phone to desktop', async ({ page }, testInfo) 
       const box = selector => document.querySelector(selector).getBoundingClientRect();
       const heading = box('#hero-title');
       const heroImage = box('.hero-image');
-      const projectImage = box('[data-project="sct"] .project-media');
-      const projectCopy = box('[data-project="sct"] .project-content');
+      const projectImage = box('#featured-saggart-citywest-panel .featured-project-image');
+      const projectCopy = box('#featured-saggart-citywest-panel .featured-project-copy');
       return {
         heroSideBySide: heading.right < heroImage.left && heading.top < heroImage.bottom,
         projectSideBySide: projectImage.right < projectCopy.left && projectCopy.top < projectImage.bottom,

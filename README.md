@@ -38,7 +38,7 @@ I build accessible digital tools for learning and participation, informed by soc
 <a name="explore-my-work"></a>
 <h2><picture><source media="(max-width: 680px)" srcset="assets/profile/ux/work-mobile.svg"><img src="assets/profile/ux/work.svg" width="100%" alt="Explore my work"></picture></h2>
 
-This GitHub profile brings together community information resources, interactive learning and full-stack applications. Open a project to explore the resource or inspect the source code. The portfolio leads with four featured projects, followed by a seven-project catalogue. Each project opens in its own accordion.
+This GitHub profile brings together community information resources, interactive learning and full-stack applications. Open a project to explore the resource or inspect the source code. The portfolio presents seven featured projects together. Each project opens in its own accordion.
 
 ### Saggart & Citywest Together
 
@@ -214,9 +214,9 @@ I welcome conversations with community organisations, charities, researchers, ed
 
 ## Portfolio entity relationship diagram
 
-The website features four projects with dedicated case-study pages: Stopped: Both Sides, Saggart & Citywest Together, SpoodleSpace and Journeys to Ireland. Its separate catalogue contains seven project cards; this GitHub profile retains the broader nine-project collection above.
+The website features four projects with dedicated case-study pages: Stopped: Both Sides, Saggart & Citywest Together, SpoodleSpace and Journeys to Ireland. AllyIndex, Beaver v Otter and Know Yellowknife are featured alongside them, with direct links to their live resources and code. This GitHub profile retains the broader nine-project collection above.
 
-Website content is authored in HTML. Native HTML disclosures provide the project accordions, including the seven-project catalogue. JavaScript progressively enhances navigation, themes and credential interactions. The diagram below shows the basic relationship between cards, their images and the credentials.
+Website content is authored in HTML. Native HTML disclosures provide the seven project accordions. JavaScript progressively enhances navigation, themes and credential interactions. The diagram below shows the basic relationship between cards, their images and the credentials.
 
 [Case-study pages and maintenance](docs/repository-guide.md#case-study-maintenance) · [Preview image sources](docs/pro-time-preview-sources.md) · [Local setup and release guidance](docs/repository-guide.md)
 
