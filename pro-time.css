@@ -137,9 +137,10 @@ html[data-theme="dark"] {
 .contribution-grid a { justify-self: start; }
 .approach-principles { display: grid; gap: 1.25rem; margin-bottom: 1rem; font-size: 1rem; }
 .approach-principles strong { color: var(--ink); }
-.portfolio-page #people-panel > .text-link { justify-content: flex-start; margin-top: .5rem; padding: .6rem 0; border: 0; border-radius: 0; background: transparent; color: var(--ink); text-decoration: underline; text-underline-offset: .3em; }
-.portfolio-page #people-panel > .text-link:hover { color: var(--accent); transform: none; filter: none; }
-.portfolio-page #people-panel > .text-link:focus-visible { outline-color: var(--accent); }
+.portfolio-page #people-panel > a { display: inline-flex; align-items: center; justify-content: flex-start; gap: .5rem; min-width: 0; max-width: 100%; min-height: 2.75rem; margin-top: .5rem; padding: .6rem 0; border: 0; border-radius: 0; background: transparent; color: var(--ink); font-size: .9375rem; font-weight: 600; line-height: 1.5; text-decoration: underline; text-underline-offset: .3em; }
+.portfolio-page #people-panel > a > span { min-width: 0; overflow-wrap: anywhere; }
+.portfolio-page #people-panel > a:hover { color: var(--accent); transform: none; filter: none; }
+.portfolio-page #people-panel > a:focus-visible { outline-color: var(--accent); }
 
 .background-section { background: var(--soft); border-block: 1px solid var(--line); }
 .background-layout { display: grid; gap: 2.5rem; align-items: center; }
