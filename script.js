@@ -66,6 +66,17 @@
     } catch { /* Leave the browser's normal Copy action available if the write fails. */ }
   });
 
+  let pendingFragmentAlignment;
+  const scrollingKeys = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
+  const cancelFragmentAlignment = () => { pendingFragmentAlignment = null; };
+  // Font completion must not return a visitor who has already moved on.
+  // Keep this independent of the optional header and navigation controls.
+  for (const type of ['wheel', 'touchmove', 'pointerdown']) {
+    window.addEventListener(type, cancelFragmentAlignment, { passive: true });
+  }
+  window.addEventListener('keydown', event => {
+    if (scrollingKeys.has(event.key)) cancelFragmentAlignment();
+  });
 
   // Open the target section and every containing disclosure before navigating.
   // Leave supplementary content closed unless the fragment specifically targets it.
@@ -80,7 +91,21 @@
       ancestors.push(current);
       current = current.parentElement?.closest('details');
     }
+    const opensContent = ancestors.some(disclosure => !disclosure.open);
     for (const disclosure of ancestors.reverse()) disclosure.open = true;
+    if (opensContent) {
+      const request = { hash, target };
+      pendingFragmentAlignment = request;
+      const align = () => requestAnimationFrame(() => {
+        if (pendingFragmentAlignment !== request || window.location.hash !== hash || !target.isConnected) return;
+        target.scrollIntoView({ block: 'start', behavior: 'instant' });
+      });
+      // Preserve the immediate native jump, then align again once either the
+      // chosen fonts or the stable fallback has its final layout metrics.
+      align();
+      const fontReadiness = window.portfolioFontReady || document.fonts?.ready;
+      fontReadiness?.then(align, align);
+    }
   }
   document.querySelectorAll('a[href^="#"]').forEach(link => {
     link.addEventListener('click', event => {
@@ -101,7 +126,7 @@
   function applyTheme(theme) {
     root.dataset.theme = theme;
     themeButton?.setAttribute('aria-label', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#101f29' : '#f7f8f6');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#111e2d' : '#f7f9fc');
   }
   applyTheme(hasThemePreference() ? savedTheme : systemTheme.matches ? 'dark' : 'light');
   if (themeButton) {
@@ -126,6 +151,13 @@
   const menuLabel = menuButton.querySelector('[data-menu-label]');
   const desktop = window.matchMedia('(min-width: 64rem)');
   const navLinks = Array.from(navigation.querySelectorAll('a[href^="#"]'));
+  const sections = navLinks.map(link => document.getElementById(link.hash.slice(1))).filter(Boolean)
+    .sort((a, b) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+  function sectionForHash(hash) {
+    const target = document.getElementById(hash.slice(1));
+    return target && sections.slice().reverse().find(section => section.contains(target));
+  }
+  let navigationTarget = sectionForHash(window.location.hash);
 
   function setMenu(open, returnFocus = false) {
     const expanded = open && !desktop.matches;
@@ -162,6 +194,7 @@
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button > 0) return;
       const wasExpanded = menuButton.getAttribute('aria-expanded') === 'true';
       setMenu(false);
+      navigationTarget = sectionForHash(link.hash);
       markActive(link.hash.slice(1));
       if (wasExpanded) moveFocusToSection(link.hash);
     });
@@ -170,6 +203,7 @@
   header.querySelector('.brand')?.addEventListener('click', event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button > 0) return;
     setMenu(false);
+    navigationTarget = sectionForHash('#top');
     markActive('top');
   });
 
@@ -219,9 +253,7 @@
   if ('ResizeObserver' in window) new ResizeObserver(measureHeader).observe(header);
 
   // The last section above the reading line is stable even for very tall sections.
-  // The Approach contains Research and People; the active navbar state spans both subsections.
-  const sections = navLinks.map(link => document.getElementById(link.hash.slice(1))).filter(Boolean)
-    .sort((a, b) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+  // Background includes Research and Experience in the same navbar section.
   let updateScheduled = false;
   function updateActiveSection() {
     updateScheduled = false;
@@ -233,7 +265,11 @@
       if (section.getBoundingClientRect().top <= readingLine) current = section.id;
     }
     if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 3) {
-      current = sections[sections.length - 1]?.id || current;
+      // Short final sections can prevent an earlier anchor reaching the header.
+      // Honour the visible link target until the reader starts scrolling manually.
+      const targetBox = navigationTarget?.getBoundingClientRect();
+      current = targetBox && targetBox.bottom > anchorClearance && targetBox.top < window.innerHeight
+        ? navigationTarget.id : sections[sections.length - 1]?.id || current;
     }
     markActive(current);
   }
@@ -245,7 +281,20 @@
   }
   window.addEventListener('scroll', scheduleActiveUpdate, { passive: true });
   window.addEventListener('resize', scheduleActiveUpdate, { passive: true });
-  window.addEventListener('hashchange', scheduleActiveUpdate);
+  window.addEventListener('hashchange', () => {
+    navigationTarget = sectionForHash(window.location.hash);
+    scheduleActiveUpdate();
+  });
+  function clearNavigationTarget() {
+    navigationTarget = null;
+    scheduleActiveUpdate();
+  }
+  window.addEventListener('wheel', clearNavigationTarget, { passive: true });
+  window.addEventListener('touchmove', clearNavigationTarget, { passive: true });
+  window.addEventListener('pointerdown', clearNavigationTarget, { passive: true });
+  window.addEventListener('keydown', event => {
+    if (scrollingKeys.has(event.key)) clearNavigationTarget();
+  });
   window.addEventListener('pageshow', () => { setMenu(false); scheduleActiveUpdate(); });
   scheduleActiveUpdate();
 })();
