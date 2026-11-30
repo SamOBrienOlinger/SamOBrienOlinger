@@ -80,10 +80,15 @@ test('collaboration options and migration case study are visible and usable', as
   await expect(options.locator('li')).toHaveCount(4);
   await expect(options).toContainText('Research into practice');
   await expect(options.locator('.collaboration-note')).toHaveCount(0);
-  await expect(page.getByRole('link', { name: 'Discuss a collaboration' })).toHaveAttribute('href', '#contact');
+  await expect(page.locator('.hero .actions')).toHaveCount(0);
+  await expect(page.locator('#site-nav a[href="#contact"]')).toHaveCount(1);
   await page.locator('#work-panel > summary').click();
-  await page.locator('#journeys-spotlight-panel > summary').click();
-  await page.getByRole('link', { name: 'Read the Journeys to Ireland case study', exact: true }).click();
+  const journeys = page.locator('.featured-projects > article[aria-labelledby="featured-journeys-to-ireland"]');
+  await expect(journeys).toHaveCount(1);
+  await journeys.locator('.featured-disclosure > summary').click();
+  await expect(journeys.locator('.featured-project-image img')).toBeVisible();
+  await expect(journeys.locator('.project-facts')).toContainText('React');
+  await journeys.locator('.case-study-link').click();
   await expect(page).toHaveURL(/\/case-studies\/journeys-to-ireland\.html$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Journeys to Ireland');
   await expect(page.locator('#evidence')).toContainText('does not establish');

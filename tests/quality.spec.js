@@ -5,7 +5,8 @@ const { baseURL } = require('./test-environment.cjs');
 const cases = [
   ['Stopped: Both Sides', 'stopped-both-sides.html'],
   ['Saggart & Citywest Together', 'saggart-citywest.html'],
-  ['SpoodleSpace', 'spoodlespace.html']
+  ['SpoodleSpace', 'spoodlespace.html'],
+  ['Journeys to Ireland', 'journeys-to-ireland.html']
 ];
 
 async function expectAxeClear(page, state) {
@@ -29,7 +30,7 @@ test('section choices, identity and contact are available before expanding proje
   await expect(page.locator('#approach-panel > summary')).toBeVisible();
   await page.locator('#work-panel > summary').click();
   await expect(page.locator('#software-panel')).not.toHaveAttribute('open', '');
-  await expect(page.locator('article.featured-project')).toHaveCount(3);
+  await expect(page.locator('article.featured-project')).toHaveCount(4);
   for (const [title, path] of cases) {
     const article = page.getByRole('article', { name: title, exact: true });
     await expect(article.locator('.work-summary-title')).toHaveText(title);
@@ -44,7 +45,10 @@ test('section choices, identity and contact are available before expanding proje
   await expect(page.locator('.credential-list > li')).toHaveCount(4);
   await expect(page.locator('#contact-email')).toHaveText('samobrienolinger@gmail.com');
   await expect(page.locator('#contact-email')).toHaveAttribute('href', 'mailto:samobrienolinger@gmail.com');
-  await page.getByRole('link', { name: 'Explore selected work', exact: true }).click();
+  await expect(page.locator('.hero .actions')).toHaveCount(0);
+  const menu = page.locator('.menu-toggle');
+  if (await menu.isVisible()) await menu.click();
+  await page.getByRole('navigation', { name: 'Primary', exact: true }).getByRole('link', { name: 'The Work', exact: true }).click();
   await expect(page).toHaveURL(/#work$/);
   await expect(page.locator('#work')).toBeFocused();
   await expect(page.locator('#software-panel')).not.toHaveAttribute('open', '');
@@ -151,7 +155,13 @@ test('each selected case study loads its image and returns to selected work', as
     const image = page.locator('.case-study-image img');
     await image.scrollIntoViewIfNeeded();
     await expect.poll(() => image.evaluate(element => element.complete && element.naturalWidth > 0)).toBe(true);
-    await expect(image).toHaveAttribute('srcset', /640w.+960w.+1200w/);
+    if (path === 'journeys-to-ireland.html') {
+      await expect(image).toHaveAttribute('src', '../assets/images/projects/hero-new-life-20261104.webp');
+      await expect(image).toHaveAttribute('width', '1400');
+      await expect(image).toHaveAttribute('height', '788');
+    } else {
+      await expect(image).toHaveAttribute('srcset', /640w.+960w.+1200w/);
+    }
     await expect(page.locator('#problem, #contribution, #decisions, #implementation, #next-steps')).toHaveCount(5);
     if (path === 'stopped-both-sides.html') {
       await expect(page.locator('#evidence, a[href="#evidence"]')).toHaveCount(0);
@@ -161,7 +171,7 @@ test('each selected case study loads its image and returns to selected work', as
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), title).toBe(true);
     await page.getByRole('link', { name: 'Back to selected work', exact: true }).click();
     await expect(page).toHaveURL(/\/index\.html#work$/);
-    await expect(page.locator('article.featured-project')).toHaveCount(3);
+    await expect(page.locator('article.featured-project')).toHaveCount(4);
     await expect(page.locator('#software-panel')).not.toHaveAttribute('open', '');
   }
   expect(errors).toEqual([]);
@@ -226,7 +236,7 @@ test('the homepage and its expanded controls pass automated accessibility checks
 test('case-study pages pass automated accessibility checks', async ({ page }) => {
   test.setTimeout(60000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const [title, path] of [...cases, ['Journeys to Ireland', 'journeys-to-ireland.html']]) {
+  for (const [title, path] of cases) {
     await page.goto(`./case-studies/${path}`);
     await page.evaluate(() => document.fonts.ready);
     await expectAxeClear(page, title);

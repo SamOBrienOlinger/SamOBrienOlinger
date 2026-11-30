@@ -122,7 +122,7 @@ test('every project keeps one main image and a live link without mobile overflow
     await card.locator('.catalogue-disclosure > summary').click();
   }
   await expect(page.locator('[data-project="allyindex"] .project-links a.text-link')).toHaveAttribute('href', 'https://declan444.github.io/24-7-hackathon-team9/index.html');
-  await expect(page.locator('.featured-project .project-links a.source-link[href*="github.com/"]')).toHaveCount(3);
+  await expect(page.locator('.featured-project .project-links a.source-link[href*="github.com/"]')).toHaveCount(4);
 });
 
 test('theme and menu work when preference storage is blocked', async ({ page }) => {

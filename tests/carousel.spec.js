@@ -2,14 +2,15 @@ const { test, expect } = require('@playwright/test');
 
 const projects = ['sct', 'spoodle', 'beaver', 'new-life', 'both-sides', 'yellowknife', 'allyindex'];
 
-test('featured work, the spotlight and the catalogue start collapsed', async ({ page }) => {
+test('four featured projects and the catalogue start collapsed', async ({ page }) => {
   await page.goto('./#work');
   await expect(page.locator('#work-panel')).toHaveAttribute('open', '');
   const featured = page.locator('#work .featured-disclosure');
-  await expect(featured).toHaveCount(3);
+  await expect(featured).toHaveCount(4);
   await expect(page.locator('#work .work-disclosure[open]')).toHaveCount(0);
   await expect(page.locator('#software-panel')).not.toHaveAttribute('open', '');
-  await expect(page.locator('#journeys-spotlight-panel > summary')).toBeVisible();
+  await expect(page.locator('.featured-projects > article #featured-journeys-to-ireland-panel > summary')).toBeVisible();
+  await expect(page.locator('#work .project-spotlight')).toHaveCount(0);
   for (const panel of await featured.all()) {
     await expect(panel.locator(':scope > summary')).toBeVisible();
     await expect(panel.locator(':scope > .work-disclosure-body')).toBeHidden();

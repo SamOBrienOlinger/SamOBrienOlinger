@@ -2,7 +2,7 @@
 
 [Back to my profile](../README.md)
 
-This repository contains two presentations: the README displayed on my GitHub profile, and a portfolio website authored in HTML, CSS and JavaScript. The profile keeps a nine-project collection. The website leads with three selected projects and their case studies, plus Journeys to Ireland, followed by a catalogue of seven projects. Each project uses a native, independently expandable accordion.
+This repository contains two presentations: the README displayed on my GitHub profile, and a portfolio website authored in HTML, CSS and JavaScript. The profile keeps a nine-project collection. The website leads with four selected projects and their case studies, followed by a catalogue of seven projects. Each project uses a native, independently expandable accordion.
 
 ## Repository map
 
@@ -10,7 +10,7 @@ This repository contains two presentations: the README displayed on my GitHub pr
 | --- | --- |
 | [README.md](../README.md) | GitHub profile introduction, nine-project collection, research and contact links |
 | [index.html](../index.html) | Portfolio identity, selected work, seven catalogue cards, research and background |
-| [case-studies/](../case-studies/) | Separate pages explaining the problem, contribution, decisions and evidence for three selected projects |
+| [case-studies/](../case-studies/) | Separate pages explaining the problem, contribution and design decisions for four selected projects |
 | [styles.css](../styles.css) and [case-studies.css](../case-studies.css) | Shared portfolio styling and case-study layouts |
 | [script.js](../script.js) | Progressive enhancements for navigation and themes; native HTML disclosures handle project expansion |
 | [assets/images/case-studies/](../assets/images/case-studies/) | Responsive screenshots of the three public project interfaces |
@@ -60,7 +60,7 @@ Publication uses the manually dispatched [Release tested main to Pages workflow]
 3. In GitHub Actions, open **Release tested main to Pages**, choose **Run workflow**, select `main` and paste the SHA into `main_commit`.
 4. The workflow rechecks the current `main` head, the matching successful check run and the existing Pages source. It allows only an identical or fast-forward update of `portfolio-redesign`; it rechecks both branch heads before updating and never force-pushes.
 5. After confirming the publishing branch matches the requested revision, the workflow explicitly requests a Pages build. Its success message means **build requested**, not publication verified.
-6. Inspect the subsequent Pages build/deployment and confirm its commit matches the requested SHA. Compare the served page and relevant assets with that revision, and open the homepage and all three case studies before recording the release as published.
+6. Inspect the subsequent Pages build/deployment and confirm its commit matches the requested SHA. Compare the served page and relevant assets with that revision, and open the homepage and all four case studies before recording the release as published.
 
 If a branch changes, checks are incomplete, the Pages source differs or the histories diverge, resolve that condition through normal review. Do not bypass the gate or substitute a manual force-push. The workflow does not change Pages settings.
 
@@ -84,7 +84,7 @@ When updating a case study:
 
 ### Preview provenance
 
-The three case-study previews are actual public-interface screenshots captured on **28 November 2026**. Their canonical WebP dimensions are **1200 × 824**, with **960 × 659** and **640 × 440** variants. They preserve the complete captured viewport without retouching or compositing. [Preview sources](pro-time-preview-sources.md) records the exact URLs, capture scope, conversion settings and original checksums.
+Three of the featured case-study previews are actual public-interface screenshots captured on **28 November 2026**. Journeys to Ireland uses its existing illustrated project artwork, as on its case-study page. Their canonical WebP dimensions are **1200 × 824**, with **960 × 659** and **640 × 440** variants. They preserve the complete captured viewport without retouching or compositing. [Preview sources](pro-time-preview-sources.md) records the exact URLs, capture scope, conversion settings and original checksums.
 
 The older [project image source record](../PROJECT-IMAGE-SOURCES.md) documents earlier hero artwork and remains part of the asset history. It is not the provenance record for the new case-study screenshots.
 

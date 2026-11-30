@@ -58,7 +58,7 @@ test('core preview content and project links remain without JavaScript', async (
     await expect(demo.locator('[data-peek-roles]')).toBeHidden();
     await expect(demo.locator('[data-peek-question]')).toContainText('What would you say first?');
     await expect(demo.getByRole('link', { name: 'Encounter source' })).toBeVisible();
-    await expect(page.locator('article.featured-project')).toHaveCount(3);
+    await expect(page.locator('article.featured-project')).toHaveCount(4);
   } finally {
     await context.close();
   }
