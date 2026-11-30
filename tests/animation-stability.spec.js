@@ -96,7 +96,7 @@ test('stalled fonts cannot hide the diagram or shift it when they eventually arr
   });
   try {
     await page.goto('./', { waitUntil: 'domcontentloaded' });
-    const essentialContent = await page.locator('.hero-name, .hero-role, #hero-title > span, .hero .lede, .hero .actions a, .featured-project .work-summary-title, .project-spotlight .work-summary-title, #software-panel > summary h3, .credential-list, #contact-email')
+    const essentialContent = await page.locator('.hero-name, .hero-role, #hero-title > span, .hero .lede, .hero .actions a, #work-panel > summary #software-title, #approach-panel > summary #approach-title, .credential-list, #contact-email')
       .evaluateAll(elements => elements.map(element => {
         let readable = element.getBoundingClientRect().width > 0 && element.getBoundingClientRect().height > 0;
         for (let ancestor = element; ancestor; ancestor = ancestor.parentElement) {
@@ -105,7 +105,7 @@ test('stalled fonts cannot hide the diagram or shift it when they eventually arr
         }
         return { text: element.textContent.trim(), readable };
       }));
-    expect(essentialContent.length).toBeGreaterThan(10);
+    expect(essentialContent.length).toBeGreaterThanOrEqual(11);
     expect(essentialContent.filter(element => !element.readable),
       'Identity, project choices and contact details must be readable before fonts or entrance effects finish').toEqual([]);
     const figure = page.locator('[data-credentials-venn]');

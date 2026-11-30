@@ -67,17 +67,20 @@
   });
 
 
-  // Deep links to a disclosure open it. Section links leave supplementary content
-  // collapsed so selected work remains the first destination.
-  const focusPanels = new Map([
-    ['#software-panel', document.getElementById('software-panel')],
-    ['#research-panel', document.getElementById('research-panel')],
-    ['#people-panel', document.getElementById('people-panel')]
-  ]);
+  // Open the target section and every containing disclosure before navigating.
+  // Leave supplementary content closed unless the fragment specifically targets it.
   function revealFocusPanel(hash) {
-    const panel = focusPanels.get(hash);
-    if (!panel) return;
-    panel.open = true;
+    if (!hash) return;
+    const target = document.getElementById(hash.slice(1));
+    if (!target) return;
+    const panel = target.matches('details') ? target : target.querySelector(':scope > details[data-section-disclosure]');
+    const ancestors = [];
+    let current = panel || target.closest('details');
+    while (current) {
+      ancestors.push(current);
+      current = current.parentElement?.closest('details');
+    }
+    for (const disclosure of ancestors.reverse()) disclosure.open = true;
   }
   document.querySelectorAll('a[href^="#"]').forEach(link => {
     link.addEventListener('click', event => {

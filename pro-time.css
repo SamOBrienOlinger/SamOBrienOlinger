@@ -370,3 +370,88 @@ html[data-theme="dark"] {
 @media (prefers-reduced-motion: reduce) {
   .portfolio-page #work .work-disclosure .accordion-icon::after { transition: none; }
 }
+
+/* Primary and nested section disclosures: the rounded, colour-coded treatment from main. */
+.portfolio-page #about .approach { gap: 1rem; }
+.portfolio-page #about .approach > section,
+.portfolio-page #approach .hierarchy-section { display: block; min-width: 0; padding: 0; border: 0; }
+.portfolio-page #about .hierarchy-panel {
+  margin: 0;
+  border: 3px solid var(--paper);
+  border-radius: 5rem;
+  background: var(--focus-background);
+  color: var(--focus-color, white);
+}
+.portfolio-page #about .hierarchy-panel.approach-people,
+.portfolio-page #about .hierarchy-panel.approach-play { --focus-color: white; }
+.portfolio-page #about .hierarchy-panel.approach-simplify { --focus-color: #152b46; }
+.portfolio-page #about .hierarchy-panel[open] { border-radius: 2rem; }
+.portfolio-page #about .hierarchy-panel > summary {
+  flex-direction: column;
+  justify-content: center;
+  gap: .75rem;
+  min-height: 8.25rem;
+  padding: 1.5rem clamp(1.25rem, 3vw, 2rem);
+  border-radius: 5rem;
+  background: transparent;
+  text-align: center;
+  color: inherit;
+}
+.portfolio-page #about .hierarchy-panel[open] > summary { border-radius: 1.8rem 1.8rem 0 0; }
+.portfolio-page #about .hierarchy-panel > summary :is(h2,h3) {
+  display: block;
+  margin: 0 0 .5rem;
+  color: inherit;
+  font-size: 1.6rem;
+  line-height: 1.3;
+  letter-spacing: -.02em;
+}
+.portfolio-page #about .hierarchy-panel > summary p {
+  max-width: 65ch;
+  margin: 0 auto;
+  color: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.portfolio-page #about .hierarchy-panel > summary .accordion-icon { color: currentColor; border-color: currentColor; }
+.portfolio-page #about .hierarchy-panel > summary:focus-visible { outline-color: var(--focus-outline, #a7d9d4); outline-offset: -5px; }
+.portfolio-page #about .hierarchy-panel > .hierarchy-content {
+  display: block;
+  min-width: 0;
+  padding: var(--panel-space);
+  border-radius: 0 0 1.8rem 1.8rem;
+  border-color: #8aa6bf;
+  background: var(--surface);
+  color: var(--ink);
+}
+.portfolio-page #about .hierarchy-panel:not([open]) > .hierarchy-content { display: none; }
+.portfolio-page #about #approach-panel > .hierarchy-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.portfolio-page #about #approach-panel:not([open]) > .hierarchy-content { display: none; }
+.portfolio-page #about .hierarchy-section .selected-publications { margin-top: .5rem; }
+.portfolio-page #about .hierarchy-section .contribution-grid { grid-column: auto; grid-row: auto; }
+@media (min-width: 64rem) {
+  .portfolio-page #about .hierarchy-panel,
+  .portfolio-page #about .hierarchy-panel[open] { border-radius: 1.25rem; }
+  .portfolio-page #about .hierarchy-panel > summary {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 7rem;
+    padding: 1rem clamp(1rem, 3vw, 2rem);
+    border-radius: 1.25rem;
+    text-align: left;
+  }
+  .portfolio-page #about .hierarchy-panel > summary p { margin-inline: 0; max-width: 70ch; }
+  .portfolio-page #about .hierarchy-panel[open] > summary { border-radius: 1.1rem 1.1rem 0 0; }
+  .portfolio-page #about .hierarchy-panel > .hierarchy-content { border-radius: 0 0 1.1rem 1.1rem; }
+}
+@media (max-width: 25rem) {
+  .portfolio-page #about .hierarchy-panel,
+  .portfolio-page #about .hierarchy-panel > summary { border-radius: 2rem; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .portfolio-page #about .hierarchy-panel > summary:hover { background: var(--focus-hover); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-page #about .hierarchy-panel > summary .accordion-icon::after { transition: none; }
+}

@@ -18,12 +18,16 @@ async function expectAxeClear(page, state) {
   })), null, 2)}`).toEqual([]);
 }
 
-test('project choices, identity and contact are available without expanding a panel', async ({ page }) => {
+test('section choices, identity and contact are available before expanding projects', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('.hero-name')).toHaveText('Sam O’Brien-Olinger');
   await expect(page.locator('.hero-role')).toHaveText('Software developer and social researcher');
   await expect(page.getByRole('main')).toHaveCount(1);
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+  await expect(page.locator('#work-panel')).not.toHaveAttribute('open', '');
+  await expect(page.locator('#work-panel > summary')).toBeVisible();
+  await expect(page.locator('#approach-panel > summary')).toBeVisible();
+  await page.locator('#work-panel > summary').click();
   await expect(page.locator('#software-panel')).not.toHaveAttribute('open', '');
   await expect(page.locator('article.featured-project')).toHaveCount(3);
   for (const [title, path] of cases) {
@@ -59,6 +63,7 @@ test('featured project accordions stay readable and uncropped at narrow and wide
   test.setTimeout(45000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');
+  await page.locator('#work-panel > summary').click();
   await page.evaluate(() => document.fonts.ready);
   const projects = page.locator('article.featured-project');
   await expect(projects.locator('.work-summary-title')).toHaveText(cases.map(([title]) => title));
@@ -134,6 +139,7 @@ test('each selected case study loads its image and returns to selected work', as
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const [title, path] of cases) {
     await page.goto('./');
+    await page.locator('#work-panel > summary').click();
     const article = page.getByRole('article', { name: title, exact: true });
     await article.locator('.featured-disclosure > summary').click();
     await article.locator('.case-study-link').click();
@@ -186,7 +192,7 @@ test('the homepage and its expanded controls pass automated accessibility checks
   await page.goto('./');
   await page.evaluate(() => document.fonts.ready);
   await expectAxeClear(page, 'Light homepage');
-  for (const id of ['software-panel', 'research-panel', 'people-panel']) {
+  for (const id of ['work-panel', 'software-panel', 'approach-panel', 'research-section-panel', 'people-section-panel', 'research-panel', 'people-panel']) {
     await page.locator(`#${id} > summary`).click();
   }
   for (const trigger of await page.locator('#work .work-disclosure > summary').all()) await trigger.click();
@@ -227,6 +233,7 @@ test('essential projects, credentials and email survive disabled JavaScript', as
   try {
     const page = await context.newPage();
     await page.goto('./');
+    await page.locator('#work-panel > summary').click();
     for (const [title] of cases) {
       const article = page.getByRole('article', { name: title, exact: true });
       await article.locator('.featured-disclosure > summary').click();

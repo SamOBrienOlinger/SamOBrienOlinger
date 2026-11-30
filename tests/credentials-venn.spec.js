@@ -289,6 +289,8 @@ test('the community Venn link reaches People without expanding supplementary det
     await expect(panel).not.toHaveAttribute('open', '');
     await expect(panel.locator(':scope > .accordion-content')).toBeHidden();
     await expect(page.locator('#people')).toBeFocused();
+    await expect(page.locator('#approach-panel')).toHaveAttribute('open', '');
+    await expect(page.locator('#people-section-panel')).toHaveAttribute('open', '');
     await expect.poll(() => page.locator('#people-title').evaluate(element => {
       const box = element.getBoundingClientRect();
       const header = document.querySelector('.site-header').getBoundingClientRect();

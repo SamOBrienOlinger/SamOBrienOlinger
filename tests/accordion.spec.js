@@ -3,6 +3,8 @@ const { test, expect } = require('@playwright/test');
 test('Research and People accordions support pointer and keyboard activation', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');
+  await page.locator('#approach-panel > summary').click();
+  await page.locator('#research-section-panel > summary').click();
   const outerSummary = page.locator('.approach #research-panel > summary');
   const publishedWork = page.locator('#research-publications');
   await expect(publishedWork).toBeHidden();
@@ -17,14 +19,14 @@ test('Research and People accordions support pointer and keyboard activation', a
   await page.getByRole('navigation', { name: 'Primary', exact: true }).getByRole('link', { name: 'The Approach', exact: true }).click();
   await expect(page).toHaveURL(/#approach$/);
   await expect(page.locator('#approach')).toBeFocused();
-  await page.getByRole('navigation', { name: 'Explore The Approach' }).getByRole('link', { name: 'Research' }).click();
-  await expect(page).toHaveURL(/#research$/);
+  await expect(page.locator('#approach-panel')).toHaveAttribute('open', '');
+  await expect(page.locator('#research-section-panel')).toHaveAttribute('open', '');
   await expect(publishedWork).toBeHidden();
-  await expect(page.locator('#research')).toBeFocused();
   await outerSummary.press('Enter');
   await expect(publishedWork).toBeVisible();
   await outerSummary.press('Space');
   await expect(publishedWork).toBeHidden();
+  await page.locator('#people-section-panel > summary').click();
   const peopleSummary = page.locator('#people-panel > summary');
   const peopleContent = page.locator('#people-panel > .accordion-content');
   await expect(peopleContent).toBeHidden();
@@ -45,6 +47,7 @@ test('expanded Research and People content fits phones, dark mode and enlarged t
   await expect(page.locator('#people-panel > .accordion-content')).toBeHidden();
   await page.locator('#people-panel > summary').click();
   await expect(page.locator('#people-panel > .accordion-content')).toBeVisible();
+  await page.locator('#research-section-panel > summary').click();
   await page.locator('#research-panel > summary').click();
   await expect(page.locator('#people .approach-principles')).toBeVisible();
   await expect(page.locator('#research-publications .publication').first()).toBeVisible();
@@ -53,7 +56,7 @@ test('expanded Research and People content fits phones, dark mode and enlarged t
   await expect(page.locator('#research .publication-cover')).toHaveCount(7);
   for (const size of ['100%', '200%']) {
     await page.evaluate(value => document.documentElement.style.fontSize = value, size);
-    const summaries = await page.locator('.accordion > summary').evaluateAll(elements => elements.map(element => {
+    const summaries = await page.locator('.accordion > summary:visible').evaluateAll(elements => elements.map(element => {
       const rect = element.getBoundingClientRect();
       return { width: rect.width, height: rect.height, fits: element.scrollWidth <= element.clientWidth + 1 };
     }));
@@ -78,6 +81,7 @@ test('expanded Research and People content fits phones, dark mode and enlarged t
 test('the catalogue opens in place, retains nested disclosures, and fits enlarged text', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' });
   await page.goto('./');
+  await page.locator('#work-panel > summary').click();
   const summary = page.locator('#software-panel > summary');
   const content = page.locator('#software-panel > .accordion-content');
   const catalogue = content.locator('.work-project-list');

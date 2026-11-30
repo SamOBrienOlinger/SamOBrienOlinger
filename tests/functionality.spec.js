@@ -28,6 +28,7 @@ test('reduced motion keeps the hero readable and project accordions manual', asy
     return { opacity: style.opacity, transform: style.transform, animation: style.animationName };
   }));
   expect(styles).toEqual(Array.from({ length: 3 }, () => ({ opacity: '1', transform: 'none', animation: 'none' })));
+  await expect(page.locator('#work-panel[open], #approach-panel[open]')).toHaveCount(0);
   await expect(page.locator('#work .work-disclosure[open]')).toHaveCount(0);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await expect(page.locator('#hero-title')).toHaveClass(/is-revealing/);

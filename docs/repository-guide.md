@@ -111,3 +111,7 @@ Together Sans is hosted locally; its licence and derivation notes are in [assets
 The existing profile includes earlier captures of Saggart & Citywest Together, SpoodleSpace’s design preview, Journeys to Ireland and Stopped: Both Sides. Project artwork and third-party media retain the credits and terms in their respective repositories. The newer case-study captures have their own dated provenance record above.
 
 No repository-level licence is added by these documentation changes. Linked projects, publications, photographs and third-party assets retain their own ownership and reuse terms.
+
+### Homepage section hierarchy
+
+The Work and The Approach start collapsed. The Work contains the project disclosures; The Approach contains separate Research and The People disclosures. Native `details` elements remain usable without JavaScript. Fragment navigation reveals the requested section and its ancestors. Project and supplementary panels retain their independent open state while their parent is temporarily closed.

@@ -4,6 +4,7 @@ const projects = ['sct', 'spoodle', 'beaver', 'new-life', 'both-sides', 'yellowk
 
 test('featured work, the spotlight and the catalogue start collapsed', async ({ page }) => {
   await page.goto('./#work');
+  await expect(page.locator('#work-panel')).toHaveAttribute('open', '');
   const featured = page.locator('#work .featured-disclosure');
   await expect(featured).toHaveCount(3);
   await expect(page.locator('#work .work-disclosure[open]')).toHaveCount(0);

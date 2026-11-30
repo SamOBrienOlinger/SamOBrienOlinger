@@ -3,6 +3,7 @@ const { baseURL } = require('./test-environment.cjs');
 
 test('optional perspective sample switches roles, retains each response and resets', async ({ page }) => {
   await page.goto('./');
+  await page.locator('#work-panel > summary').click();
   await page.locator('#featured-stopped-both-sides-panel > summary').click();
   const demo = page.locator('#perspective-peek');
   await expect(demo).not.toHaveAttribute('open', '');
@@ -31,6 +32,7 @@ test('preview reflows without horizontal document overflow', async ({ page }) =>
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('./');
+    await page.locator('#work-panel > summary').click();
     await page.locator('#featured-stopped-both-sides-panel > summary').click();
     await page.locator('#perspective-peek summary').click();
     await expect(page.locator('[data-peek-choices]')).toBeVisible();
@@ -49,6 +51,7 @@ test('core preview content and project links remain without JavaScript', async (
   try {
     const page = await context.newPage();
     await page.goto('./');
+    await page.locator('#work-panel > summary').click();
     await page.locator('#featured-stopped-both-sides-panel > summary').click();
     const demo = page.locator('#perspective-peek');
     await demo.locator('summary').click();

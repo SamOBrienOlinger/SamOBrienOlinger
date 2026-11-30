@@ -11,13 +11,16 @@ test('desktop navigation, focus links and project accordions work without script
   await expect(nav).toBeVisible();
   await page.goto('./#about');
   await expect(page).toHaveURL(/#about$/);
+  await page.locator('#work-panel > summary').click();
   const softwareSummary = page.locator('.approach #software-panel > summary');
   await softwareSummary.press('Enter');
   await expect(page.locator('#software-panel > .accordion-content')).toBeVisible();
   await expect(page).toHaveURL(/#about$/);
   await softwareSummary.press('Space');
   await expect(page.locator('#software-panel > .accordion-content')).toBeHidden();
-  // The Research card expands in place and keeps focus in the About flow.
+  // Open the section hierarchy before checking the supplementary publications.
+  await page.locator('#approach-panel > summary').click();
+  await page.locator('#research-section-panel > summary').click();
   const researchSummary = page.locator('.approach #research-panel > summary');
   await researchSummary.press('Enter');
   await expect(page).toHaveURL(/#about$/);
@@ -32,6 +35,10 @@ test('desktop navigation, focus links and project accordions work without script
   await expect(researchSummary).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(publications).toBeHidden();
+  await page.locator('#research-section-panel > summary').press('Enter');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#people-section-panel > summary')).toBeFocused();
+  await page.locator('#people-section-panel > summary').press('Enter');
   for (const link of await page.locator('#people .contribution-grid a').all()) {
     await page.keyboard.press('Tab');
     await expect(link).toBeFocused();

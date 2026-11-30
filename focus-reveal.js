@@ -3,10 +3,10 @@
 
   const stack = document.querySelector('[data-focus-reveal]');
   if (!stack || !window.matchMedia || !('IntersectionObserver' in window)) return;
-  const sections = Array.from(stack.querySelectorAll(':scope > section.portfolio-section, :scope > .approach-group > section.portfolio-section'));
+  const sections = Array.from(stack.querySelectorAll(':scope > section.portfolio-section'));
   const cards = sections.map(section => ({
     section,
-    panel: section.querySelector('.focus-overview'),
+    panel: section.querySelector(':scope > .hierarchy-panel'),
     inView: false,
     hasRevealed: false
   })).filter(card => card.panel);

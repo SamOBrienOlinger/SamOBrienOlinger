@@ -223,3 +223,5 @@ Website content is authored in HTML. Native HTML disclosures provide the project
 [![The portfolio contains project cards and credentials. Every project card has preview artwork.](docs/diagrams/portfolio-projects-and-credentials.svg)](docs/diagrams/portfolio-projects-and-credentials.svg)
 
 <sub>© 2026 Sam O’Brien-Olinger · Sam Tim Solutions · [Setup & credits](docs/repository-guide.md) · [Profile maintenance](docs/profile-layout.md)</sub>
+
+The homepage's **The Work** and **The Approach** sections are independently expandable. The Approach contains separate Research and The People accordions. Section links open the relevant panel and its ancestors without opening supplementary details automatically.

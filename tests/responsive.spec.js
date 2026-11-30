@@ -32,6 +32,7 @@ test('mobile navigation and project layouts remain usable', async ({ page }) => 
   await nav.getByRole('link', { name: 'The Work', exact: true }).click();
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('#work')).toBeFocused();
+  await expect(page.locator('#work-panel')).toHaveAttribute('open', '');
   await expect(page.locator('#software-panel')).not.toHaveAttribute('open', '');
   await expect(page.locator('.featured-project').first()).toBeVisible();
   await page.locator('#software-panel > summary').click();
@@ -64,13 +65,14 @@ test('focus cards and contact actions are readable at normal and enlarged text s
   await page.goto('./#about');
   const diagram = page.getByRole('group', { name: 'Areas of focus' });
   await expect(diagram).toBeVisible();
-  await expect(diagram.locator('#software-panel > summary')).toContainText('Browse all seven projects');
-  await expect(diagram.locator('#research-panel > summary')).toContainText('Policy and collaborative research');
-  await expect(diagram.locator('#people-panel > summary')).toContainText('How I approach the work');
-  await expect(diagram.locator('#software-title, #research-title, #people-title')).toHaveText(['The Work', 'Research', 'The People']);
+  await expect(diagram.locator('#software-title, #approach-title')).toHaveText(['The Work', 'The Approach']);
+  await page.locator('#approach-panel > summary').click();
+  await expect(diagram.locator('#research-title, #people-title')).toHaveText(['Research', 'The People']);
+  await expect(diagram.locator('#research-section-panel > summary')).toBeVisible();
+  await expect(diagram.locator('#people-section-panel > summary')).toBeVisible();
   for (const size of ['100%', '200%']) {
     await page.evaluate(value => document.documentElement.style.fontSize = value, size);
-    const labelsFit = await diagram.locator('.focus-overview > summary').evaluateAll(elements => elements.every(element => {
+    const labelsFit = await diagram.locator('.focus-overview > summary:visible').evaluateAll(elements => elements.every(element => {
       const rect = element.getBoundingClientRect();
       return rect.width >= 44 && rect.height >= 44 && element.scrollWidth <= element.clientWidth + 1 && element.scrollHeight <= element.clientHeight + 1;
     }));
@@ -148,6 +150,8 @@ test('navigation remains available without JavaScript', async ({ browser }) => {
   await page.goto(baseURL);
   await expect(page.getByRole('navigation', { name: 'Primary', exact: true })).toBeVisible();
   await expect(page.locator('.menu-toggle')).toBeHidden();
+  await expect(page.locator('#work-panel > .hierarchy-content')).toBeHidden();
+  await page.locator('#work-panel > summary').click();
   await expect(page.locator('#software-panel > .accordion-content')).toBeHidden();
   await page.locator('#software-panel > summary').click();
   await expect(page.locator('#work-track')).toBeVisible();
@@ -156,9 +160,13 @@ test('navigation remains available without JavaScript', async ({ browser }) => {
   await expect(page.locator('[data-project="sct"] .project-links a.text-link')).toBeVisible();
   await expect(page.locator('[data-project="sct"] .project-links a.source-link')).toBeVisible();
   await expect(page.locator('.publication-cover')).toHaveCount(7);
+  await expect(page.locator('#approach-panel > .hierarchy-content')).toBeHidden();
+  await page.locator('#approach-panel > summary').click();
+  await page.locator('#research-section-panel > summary').click();
   await expect(page.locator('#research-publications')).toBeHidden();
   await page.locator('#research-panel > summary').click();
   await expect(page.locator('#research-publications')).toBeVisible();
+  await page.locator('#people-section-panel > summary').click();
   await expect(page.locator('#people-panel > .accordion-content')).toBeHidden();
   await page.locator('#people-panel > summary').click();
   await expect(page.locator('#people-panel > .accordion-content')).toBeVisible();
