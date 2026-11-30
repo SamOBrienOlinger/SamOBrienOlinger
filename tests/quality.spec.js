@@ -28,6 +28,8 @@ test('section choices, identity and contact are available before expanding proje
   await expect(page.locator('#work-panel')).not.toHaveAttribute('open', '');
   await expect(page.locator('#work-panel > summary')).toBeVisible();
   await expect(page.locator('#approach-panel > summary')).toBeVisible();
+  await expect(page.locator('#working-together-panel > summary')).toBeVisible();
+  await expect(page.locator('#working-together-panel > .hierarchy-content')).toBeHidden();
   await page.locator('#work-panel > summary').click();
   await expect(page.locator('#software-panel')).toHaveCount(0);
   await expect(page.locator('article.featured-project')).toHaveCount(7);
@@ -51,7 +53,7 @@ test('section choices, identity and contact are available before expanding proje
   await expect(page.locator('.hero .actions')).toHaveCount(0);
   const menu = page.locator('.menu-toggle');
   if (await menu.isVisible()) await menu.click();
-  await page.getByRole('navigation', { name: 'Primary', exact: true }).getByRole('link', { name: 'The Work', exact: true }).click();
+  await page.getByRole('navigation', { name: 'Primary', exact: true }).getByRole('link', { name: 'Projects', exact: true }).click();
   await expect(page).toHaveURL(/#work$/);
   await expect(page.locator('#work')).toBeFocused();
   await expect(page.locator('#software-panel')).toHaveCount(0);
@@ -209,7 +211,7 @@ test('the homepage and its expanded controls pass automated accessibility checks
   await page.goto('./');
   await page.evaluate(() => document.fonts.ready);
   await expectAxeClear(page, 'Light homepage');
-  for (const id of ['work-panel', 'approach-panel', 'research-section-panel', 'people-section-panel', 'research-panel']) {
+  for (const id of ['work-panel', 'approach-panel', 'research-section-panel', 'people-section-panel', 'research-panel', 'working-together-panel']) {
     await page.locator(`#${id} > summary`).click();
   }
   for (const trigger of await page.locator('#work .work-disclosure > summary').all()) await trigger.click();
@@ -262,6 +264,9 @@ test('essential projects, credentials and email survive disabled JavaScript', as
     await expect(page.locator('.credential-list')).toBeHidden();
     await page.locator('#people-section-panel > summary').click();
     await expect(page.locator('#people-section-panel .credential-list')).toBeVisible();
+    await expect(page.locator('#working-together .collaboration-options')).toBeHidden();
+    await page.locator('#working-together-panel > summary').click();
+    await expect(page.locator('#working-together .collaboration-options')).toBeVisible();
     await expect(page.locator('#contact .contact-button')).toBeVisible();
     await expect(page.locator('#contact .social a')).toBeVisible();
     await expect(page.locator('#contact #copy-email')).toHaveCount(0);

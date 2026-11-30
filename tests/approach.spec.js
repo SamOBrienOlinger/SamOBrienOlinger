@@ -1,12 +1,14 @@
 const { test, expect } = require('@playwright/test');
 
-test('The Work and The Approach are collapsed primary panels with Research and Experience nested', async ({ page }) => {
+test('Projects, My background and Working together are collapsed primary panels with Research and Experience nested', async ({ page }) => {
   await page.goto('./');
   const nav = page.locator('#site-nav');
-  await expect(nav.locator('a[href^="#"]')).toHaveText(['Home', 'The Work', 'The Approach', 'Contact']);
-  await expect(page.locator('#work-panel > summary #software-title')).toHaveText('The Work');
+  await expect(nav.locator('a[href^="#"]')).toHaveText(['Home', 'Projects', 'My background', 'Working together', 'Contact']);
+  expect(await page.locator('[data-focus-reveal] > section.portfolio-section').evaluateAll(sections => sections.map(section => section.id)))
+    .toEqual(['work', 'approach', 'working-together']);
+  await expect(page.locator('#work-panel > summary #software-title')).toHaveText('Projects');
   await expect(page.locator('#work-panel > summary p')).toHaveText('Explore these samples of my work combining interactive learning with local community development; social inclusion; anti-racism; raising awareness about Civil and Human Rights; ...and doggies');
-  await expect(page.locator('#approach-panel > summary #approach-title')).toHaveText('The Approach');
+  await expect(page.locator('#approach-panel > summary #approach-title')).toHaveText('My background');
   await expect(page.locator('#approach-panel > summary .approach-subheading, #approach-panel > summary .approach-slogan')).toHaveCount(0);
   await expect(page.locator('#approach-panel > summary .approach-principles li')).toHaveCount(4);
   await expect(page.locator('#approach-panel > summary .approach-principles li').first()).toHaveText("Start with people. I use an evidence-informed approach rooted in people's lived experience to contextualise the project's purpose.");
@@ -16,6 +18,9 @@ test('The Work and The Approach are collapsed primary panels with Research and E
   await expect(page.locator('#approach-panel')).not.toHaveAttribute('open', '');
   await expect(page.locator('#work-panel > .hierarchy-content')).toBeHidden();
   await expect(page.locator('#approach-panel > .hierarchy-content')).toBeHidden();
+  await expect(page.locator('#working-together-panel')).not.toHaveAttribute('open', '');
+  await expect(page.locator('#working-together-panel > summary #working-together-title')).toHaveText('Working together');
+  await expect(page.locator('#working-together-panel > .hierarchy-content')).toBeHidden();
   const approach = page.locator('#approach-panel');
   const sections = approach.locator(':scope > .hierarchy-content > section');
   await expect(sections).toHaveCount(2);
@@ -61,7 +66,7 @@ test('Navigation opens section panels and deep links reveal their ancestors', as
   const toggle = page.locator('.menu-toggle');
   if (await toggle.isVisible()) await toggle.click();
   const mainNav = page.getByRole('navigation', { name: 'Primary' });
-  await mainNav.getByRole('link', { name: 'The Approach', exact: true }).click();
+  await mainNav.getByRole('link', { name: 'My background', exact: true }).click();
   await expect(page).toHaveURL(/#approach$/);
   await expect(page.locator('#approach')).toBeFocused();
   await expect(page.locator('#approach-panel')).toHaveAttribute('open', '');
@@ -80,6 +85,10 @@ test('Navigation opens section panels and deep links reveal their ancestors', as
   await expect(page.locator('#research-section-panel')).toHaveAttribute('open', '');
   await expect(page.locator('#research-panel')).not.toHaveAttribute('open', '');
   await expect(page.locator('#people .approach-principles')).toHaveCount(0);
+  await page.goto('./#working-together');
+  await expect(page.locator('#working-together-panel')).toHaveAttribute('open', '');
+  await expect(page.locator('#working-together .collaboration-options')).toBeVisible();
+  await expect(page.locator('#site-nav a[href="#working-together"]')).toHaveAttribute('aria-current', 'location');
 });
 
 test('professional language is specific about evidence, audiences and intended outcomes', async ({ page }) => {
@@ -105,17 +114,30 @@ test('professional language is specific about evidence, audiences and intended o
 });
 
 
-test('collaboration options and migration case study are visible and usable', async ({ page }) => {
+test('Working together retains collaboration options with native disclosure controls and the migration case study remains usable', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');
   await expect(page.locator('#contact .contact-copy > .eyebrow')).toHaveCount(0);
   await expect(page.locator('#contact-title')).toHaveText('Ways we could work together');
-  const options = page.locator('#contact .collaboration-options');
-  await expect(options).toHaveAccessibleName('Ways we could work together');
+  await expect(page.locator('#contact .collaboration-options')).toHaveCount(0);
+  await expect(page.locator('.collaboration-options')).toHaveCount(1);
+  const options = page.locator('#working-together-panel > .hierarchy-content > .collaboration-options');
+  const summary = page.locator('#working-together-panel > summary');
+  await expect(options).toBeHidden();
+  await summary.click();
   await expect(options).toBeVisible();
+  await expect(options).toHaveAccessibleName('Ways we could work together');
   await expect(options.locator('li')).toHaveCount(4);
+  await expect(options.locator('li > strong')).toHaveText([
+    'Accessible digital resources', 'Learning and communication',
+    'Research into practice', 'Community-informed project development'
+  ]);
   await expect(options).toContainText('Research into practice');
   await expect(options.locator('.collaboration-note')).toHaveCount(0);
+  await summary.press('Enter');
+  await expect(options).toBeHidden();
+  await summary.press('Space');
+  await expect(options).toBeVisible();
   await expect(page.locator('.hero .actions')).toHaveCount(0);
   await expect(page.locator('#site-nav a[href="#contact"]')).toHaveCount(1);
   await page.locator('#work-panel > summary').click();

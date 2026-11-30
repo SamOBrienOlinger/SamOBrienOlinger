@@ -4,7 +4,7 @@ const { baseURL } = require('./test-environment.cjs');
 const stackSelector = '[data-focus-reveal]';
 const sectionSelector = ':scope > section.portfolio-section';
 const panelSelector = `${stackSelector} > section.portfolio-section > .hierarchy-panel`;
-const panelIds = ['work-panel', 'approach-panel'];
+const panelIds = ['work-panel', 'approach-panel', 'working-together-panel'];
 
 test.beforeEach(({}, testInfo) => {
   test.skip(!['Android Chrome 360', 'iOS WebKit 375', 'Desktop Firefox'].includes(testInfo.project.name),
@@ -24,7 +24,7 @@ async function expectClearCards(page, phase) {
       overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
     };
   });
-  expect(layout.count, phase).toBe(2);
+  expect(layout.count, phase).toBe(3);
   expect(layout.positiveArea, phase).toBe(true);
   expect(Math.min(...layout.gaps), `${phase}: cards cover one another: ${JSON.stringify(layout)}`).toBeGreaterThan(0);
   expect(layout.readable, `${phase}: a card is hidden`).toBe(true);
@@ -41,14 +41,15 @@ async function checkStaticMatrix(page) {
     // Firefox cannot settle while scripting is disabled.
     await expect.poll(() => page.evaluate(() => document.fonts.status)).toBe('loaded');
   }
-  await expect(page.locator('#software-title, #approach-title')).toHaveText(['The Work', 'The Approach']);
+  await expect(page.locator('#software-title, #approach-title, #working-together-title'))
+    .toHaveText(['Projects', 'My background', 'Working together']);
   for (const width of [320, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     for (const size of ['100%', '200%']) {
       await page.evaluate(value => { document.documentElement.style.fontSize = value; }, size);
       const phase = `${width}px / ${size} text`;
       await expectClearCards(page, `${phase}, closed`);
-      // Accumulate both open panels, then close each with the keyboard.
+      // Accumulate all three open panels, then close each with the keyboard.
       for (const id of panelIds) {
         await page.locator(`#${id} > summary .accordion-icon`).click();
         await expect(page.locator(`#${id}`)).toHaveAttribute('open', '');
@@ -155,7 +156,7 @@ for (const width of [320, 768, 1440]) {
           finalOpacity: cards.map(card => Number(getComputedStyle(card).opacity)) };
       });
       const diagnostics = JSON.stringify(result);
-      expect(result.finalOpacity, 'Every completed card must remain readable').toEqual([1, 1]);
+      expect(result.finalOpacity, 'Every completed card must remain readable').toEqual([1, 1, 1]);
       expect(result.frames, 'Observe the layout across real animation frames').toBeGreaterThan(1);
       expect(result.minOpacity, 'Essential content must remain visible during any entrance').toBe(1);
       expect(result.minGap, `Cards touched or overlapped during an entrance: ${diagnostics}`).toBeGreaterThan(0);
@@ -178,7 +179,7 @@ test('completed cards and Venn stay fixed when scrolling away and returning', as
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     await card.evaluate(async element => { await Promise.all(element.getAnimations().map(animation => animation.finished)); });
   }
-  // The supporting diagram lives inside Experience within The Approach.
+  // The supporting diagram lives inside Experience within My background.
   await page.locator('#approach-panel, #people-section-panel').evaluateAll(panels => {
     panels.forEach(panel => { panel.open = true; });
   });

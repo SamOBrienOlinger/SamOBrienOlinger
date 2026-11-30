@@ -431,6 +431,7 @@ html[data-theme="dark"] {
 .portfolio-page #about #approach-panel:not([open]) > .hierarchy-content { display: none; }
 .portfolio-page #about .hierarchy-section .selected-publications { margin-top: .5rem; }
 .portfolio-page #about .hierarchy-section .contribution-grid { grid-column: auto; grid-row: auto; }
+.portfolio-page #working-together .collaboration-options { max-width: 48rem; margin: 0 auto; }
 /* Background follows the existing Experience content inside its disclosure. */
 .portfolio-page #people .background-section {
   min-width: 0;

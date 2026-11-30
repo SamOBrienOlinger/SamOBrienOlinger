@@ -11,11 +11,12 @@ test('short desktop navigation keeps the selected section active after scrolling
   await expect(page.locator('.menu-toggle')).toBeHidden();
   const nav = page.getByRole('navigation', { name: 'Primary', exact: true });
 
-  for (const [name, id] of [['The Work', 'work'], ['The Approach', 'approach']]) {
+  for (const [name, id] of [['Projects', 'work'], ['My background', 'approach'], ['Working together', 'working-together']]) {
     const link = nav.getByRole('link', { name, exact: true });
     const section = page.locator(`#${id}`);
     await link.click();
     await expect(page).toHaveURL(new RegExp(`#${id}$`));
+    await expect(page.locator(`#${id}-panel`)).toHaveAttribute('open', '');
     await expect.poll(() => section.evaluate(element => Math.abs(
       element.getBoundingClientRect().top - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)
     )), { message: `${name} must settle below the sticky header at its anchor clearance` }).toBeLessThanOrEqual(1);

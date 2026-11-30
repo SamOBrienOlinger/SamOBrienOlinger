@@ -5,7 +5,7 @@ test('each mobile navigation link closes the menu and reaches its section', asyn
   await page.goto('./');
   const menu = page.locator('.menu-toggle');
   const nav = page.getByRole('navigation', { name: 'Primary', exact: true });
-  for (const [name, id] of [['The Work', 'work'], ['The Approach', 'approach'], ['Contact', 'contact'], ['Home', 'top']]) {
+  for (const [name, id] of [['Projects', 'work'], ['My background', 'approach'], ['Working together', 'working-together'], ['Contact', 'contact'], ['Home', 'top']]) {
     await menu.click();
     await nav.getByRole('link', { name, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`#${id}$`));
@@ -28,7 +28,7 @@ test('reduced motion keeps the hero readable and project accordions manual', asy
     return { opacity: style.opacity, transform: style.transform, animation: style.animationName };
   }));
   expect(styles).toEqual(Array.from({ length: 3 }, () => ({ opacity: '1', transform: 'none', animation: 'none' })));
-  await expect(page.locator('#work-panel[open], #approach-panel[open]')).toHaveCount(0);
+  await expect(page.locator('[data-section-disclosure][open]')).toHaveCount(0);
   await expect(page.locator('#work .work-disclosure[open]')).toHaveCount(0);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await expect(page.locator('#hero-title')).toHaveClass(/is-revealing/);

@@ -16,7 +16,7 @@ test('Research and Experience accordions support pointer and keyboard activation
   await outerSummary.click();
   await expect(publishedWork).toBeHidden();
   await page.locator('.menu-toggle').click();
-  await page.getByRole('navigation', { name: 'Primary', exact: true }).getByRole('link', { name: 'The Approach', exact: true }).click();
+  await page.getByRole('navigation', { name: 'Primary', exact: true }).getByRole('link', { name: 'My background', exact: true }).click();
   await expect(page).toHaveURL(/#approach$/);
   await expect(page.locator('#approach')).toBeFocused();
   await expect(page.locator('#approach-panel')).toHaveAttribute('open', '');
@@ -82,7 +82,7 @@ test('expanded Research and Experience content fits phones, dark mode and enlarg
 });
 
 
-test('The Work retains nested disclosures and fits enlarged text', async ({ page }) => {
+test('Projects retains nested disclosures and fits enlarged text', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' });
   await page.goto('./');
   const summary = page.locator('#work-panel > summary');
@@ -101,7 +101,7 @@ test('The Work retains nested disclosures and fits enlarged text', async ({ page
   await summary.press('Space');
   await expect(content).toBeVisible();
   await expect(project).toHaveAttribute('open', '');
-  const workLink = page.getByRole('navigation', { name: 'Primary', exact: true }).getByRole('link', { name: 'The Work', exact: true });
+  const workLink = page.getByRole('navigation', { name: 'Primary', exact: true }).getByRole('link', { name: 'Projects', exact: true });
   for (let attempt = 0; attempt < 2; attempt++) {
     await summary.click();
     await expect(content).toBeHidden();

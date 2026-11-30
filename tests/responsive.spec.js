@@ -26,10 +26,10 @@ test('mobile navigation and project layouts remain usable', async ({ page }) => 
     expect(box.height, box.label + ' height').toBeGreaterThanOrEqual(44);
   }
   const nav = page.getByRole('navigation', { name: 'Primary', exact: true });
-  for (const name of ['Home', 'The Work', 'The Approach', 'Contact']) {
+  for (const name of ['Home', 'Projects', 'My background', 'Working together', 'Contact']) {
     await expect(nav.getByRole('link', { name, exact: name !== 'Contact' })).toBeVisible();
   }
-  await nav.getByRole('link', { name: 'The Work', exact: true }).click();
+  await nav.getByRole('link', { name: 'Projects', exact: true }).click();
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('#work')).toBeFocused();
   await expect(page.locator('#work-panel')).toHaveAttribute('open', '');
@@ -39,6 +39,14 @@ test('mobile navigation and project layouts remain usable', async ({ page }) => 
   await expect(page.locator('.featured-projects .featured-disclosure[open]')).toHaveCount(0);
   await page.locator('#featured-saggart-citywest-panel > summary').click();
   await expect(page.locator('#featured-saggart-citywest-panel > .work-disclosure-body')).toBeVisible();
+  await expectNoOverflow(page);
+  await menu.click();
+  await nav.getByRole('link', { name: 'Working together', exact: true }).click();
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await expect(page).toHaveURL(/#working-together$/);
+  await expect(page.locator('#working-together')).toBeFocused();
+  await expect(page.locator('#working-together-panel')).toHaveAttribute('open', '');
+  await expect(page.locator('#working-together .collaboration-options')).toBeVisible();
   await expectNoOverflow(page);
 });
 
@@ -64,7 +72,7 @@ test('focus cards and contact actions are readable at normal and enlarged text s
   await page.goto('./#about');
   const diagram = page.getByRole('group', { name: 'Areas of focus' });
   await expect(diagram).toBeVisible();
-  await expect(diagram.locator('#software-title, #approach-title')).toHaveText(['The Work', 'The Approach']);
+  await expect(diagram.locator('#software-title, #approach-title, #working-together-title')).toHaveText(['Projects', 'My background', 'Working together']);
   await page.locator('#approach-panel > summary').click();
   await expect(diagram.locator('#research-title, #people-title')).toHaveText(['Research', 'Experience']);
   await expect(diagram.locator('#research-section-panel > summary')).toBeVisible();
@@ -170,6 +178,10 @@ test('navigation remains available without JavaScript', async ({ browser }) => {
   await expect(page.locator('#people-title')).toHaveText('Experience');
   await expect(page.locator('#people-section-panel .background-section')).toBeVisible();
   await expect(page.locator('#people-section-panel .credential-list > li')).toHaveCount(4);
+  await expect(page.locator('#working-together .collaboration-options')).toBeHidden();
+  await page.locator('#working-together-panel > summary').click();
+  await expect(page.locator('#working-together .collaboration-options')).toBeVisible();
+  await expect(page.locator('#working-together .collaboration-options li')).toHaveCount(4);
   await expect(page.locator('#approach-panel > summary .approach-principles')).toBeVisible();
   await expect(page.locator('#research-publications .publication').first()).toBeVisible();
   await expect(page.locator('.publication').last()).toBeVisible();
