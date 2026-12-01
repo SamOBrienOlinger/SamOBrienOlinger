@@ -4,6 +4,27 @@
   const year = document.getElementById('year');
   if (year) year.textContent = String(new Date().getFullYear());
 
+  // Keep the address usable even when clipboard permission or JavaScript is unavailable.
+  const emailLink = document.getElementById('contact-email');
+  const copyEmailButton = document.getElementById('copy-email');
+  const copyEmailStatus = document.getElementById('copy-email-status');
+  if (emailLink && copyEmailButton && copyEmailStatus) {
+    copyEmailButton.hidden = false;
+    copyEmailButton.addEventListener('click', async () => {
+      copyEmailButton.disabled = true;
+      copyEmailStatus.textContent = '';
+      try {
+        if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+        await navigator.clipboard.writeText(emailLink.textContent.trim());
+        copyEmailStatus.textContent = 'Email address copied.';
+      } catch {
+        copyEmailStatus.textContent = 'Select and copy the email address above.';
+      } finally {
+        copyEmailButton.disabled = false;
+      }
+    });
+  }
+
   // Reveal the three hero words in sequence whenever the heading enters view.
   // Text stays readable if JavaScript, IntersectionObserver or motion is unavailable.
   const heroTitle = document.getElementById('hero-title');
@@ -45,24 +66,52 @@
     } catch { /* Leave the browser's normal Copy action available if the write fails. */ }
   });
 
-
-  // Navigation reveals the matching focus card while keeping native anchor links.
-  // Native details/summary controls remain usable without JavaScript.
-  const focusPanels = new Map([
-    ['#work', document.getElementById('software-panel')],
-    ['#research', document.getElementById('research-panel')],
-    ['#people', document.getElementById('people-panel')]
-  ]);
-  function revealFocusPanel(hash) {
-    const panel = focusPanels.get(hash);
-    if (!panel) return;
-    panel.open = true;
+  let pendingFragmentAlignment;
+  const scrollingKeys = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
+  const cancelFragmentAlignment = () => { pendingFragmentAlignment = null; };
+  // Font completion must not return a visitor who has already moved on.
+  // Keep this independent of the optional header and navigation controls.
+  for (const type of ['wheel', 'touchmove', 'pointerdown']) {
+    window.addEventListener(type, cancelFragmentAlignment, { passive: true });
   }
-  document.querySelectorAll('a[href="#work"], a[href="#research"], a[href="#people"]').forEach(link => {
+  window.addEventListener('keydown', event => {
+    if (scrollingKeys.has(event.key)) cancelFragmentAlignment();
+  });
+
+  // Open the target section and every containing disclosure before navigating.
+  // Leave supplementary content closed unless the fragment specifically targets it.
+  function revealFocusPanel(hash) {
+    if (!hash) return;
+    const target = document.getElementById(hash.slice(1));
+    if (!target) return;
+    const panel = target.matches('details') ? target : target.querySelector(':scope > details[data-section-disclosure]');
+    const ancestors = [];
+    let current = panel || target.closest('details');
+    while (current) {
+      ancestors.push(current);
+      current = current.parentElement?.closest('details');
+    }
+    const opensContent = ancestors.some(disclosure => !disclosure.open);
+    for (const disclosure of ancestors.reverse()) disclosure.open = true;
+    if (opensContent) {
+      const request = { hash, target };
+      pendingFragmentAlignment = request;
+      const align = () => requestAnimationFrame(() => {
+        if (pendingFragmentAlignment !== request || window.location.hash !== hash || !target.isConnected) return;
+        target.scrollIntoView({ block: 'start', behavior: 'instant' });
+      });
+      // Preserve the immediate native jump, then align again once either the
+      // chosen fonts or the stable fallback has its final layout metrics.
+      align();
+      const fontReadiness = window.portfolioFontReady || document.fonts?.ready;
+      fontReadiness?.then(align, align);
+    }
+  }
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
     link.addEventListener('click', event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button > 0) return;
       revealFocusPanel(link.hash);
-      if (link.closest('[data-credentials-venn]')) moveFocusToSection(link.hash);
+      moveFocusToSection(link.hash);
     });
   });
   window.addEventListener('hashchange', () => revealFocusPanel(window.location.hash));
@@ -102,6 +151,13 @@
   const menuLabel = menuButton.querySelector('[data-menu-label]');
   const desktop = window.matchMedia('(min-width: 64rem)');
   const navLinks = Array.from(navigation.querySelectorAll('a[href^="#"]'));
+  const sections = navLinks.map(link => document.getElementById(link.hash.slice(1))).filter(Boolean)
+    .sort((a, b) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+  function sectionForHash(hash) {
+    const target = document.getElementById(hash.slice(1));
+    return target && sections.slice().reverse().find(section => section.contains(target));
+  }
+  let navigationTarget = sectionForHash(window.location.hash);
 
   function setMenu(open, returnFocus = false) {
     const expanded = open && !desktop.matches;
@@ -138,6 +194,7 @@
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button > 0) return;
       const wasExpanded = menuButton.getAttribute('aria-expanded') === 'true';
       setMenu(false);
+      navigationTarget = sectionForHash(link.hash);
       markActive(link.hash.slice(1));
       if (wasExpanded) moveFocusToSection(link.hash);
     });
@@ -146,6 +203,7 @@
   header.querySelector('.brand')?.addEventListener('click', event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button > 0) return;
     setMenu(false);
+    navigationTarget = sectionForHash('#top');
     markActive('top');
   });
 
@@ -195,9 +253,7 @@
   if ('ResizeObserver' in window) new ResizeObserver(measureHeader).observe(header);
 
   // The last section above the reading line is stable even for very tall sections.
-  // Work and Research are nested within Approach; follow document order independently of menu order.
-  const sections = navLinks.map(link => document.getElementById(link.hash.slice(1))).filter(Boolean)
-    .sort((a, b) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+  // Background includes Research and Experience in the same navbar section.
   let updateScheduled = false;
   function updateActiveSection() {
     updateScheduled = false;
@@ -209,7 +265,11 @@
       if (section.getBoundingClientRect().top <= readingLine) current = section.id;
     }
     if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 3) {
-      current = sections[sections.length - 1]?.id || current;
+      // Short final sections can prevent an earlier anchor reaching the header.
+      // Honour the visible link target until the reader starts scrolling manually.
+      const targetBox = navigationTarget?.getBoundingClientRect();
+      current = targetBox && targetBox.bottom > anchorClearance && targetBox.top < window.innerHeight
+        ? navigationTarget.id : sections[sections.length - 1]?.id || current;
     }
     markActive(current);
   }
@@ -221,7 +281,20 @@
   }
   window.addEventListener('scroll', scheduleActiveUpdate, { passive: true });
   window.addEventListener('resize', scheduleActiveUpdate, { passive: true });
-  window.addEventListener('hashchange', scheduleActiveUpdate);
+  window.addEventListener('hashchange', () => {
+    navigationTarget = sectionForHash(window.location.hash);
+    scheduleActiveUpdate();
+  });
+  function clearNavigationTarget() {
+    navigationTarget = null;
+    scheduleActiveUpdate();
+  }
+  window.addEventListener('wheel', clearNavigationTarget, { passive: true });
+  window.addEventListener('touchmove', clearNavigationTarget, { passive: true });
+  window.addEventListener('pointerdown', clearNavigationTarget, { passive: true });
+  window.addEventListener('keydown', event => {
+    if (scrollingKeys.has(event.key)) clearNavigationTarget();
+  });
   window.addEventListener('pageshow', () => { setMenu(false); scheduleActiveUpdate(); });
   scheduleActiveUpdate();
 })();

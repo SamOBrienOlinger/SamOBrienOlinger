@@ -1,11 +1,13 @@
 const { test, expect } = require('@playwright/test');
+const { baseURL } = require('./test-environment.cjs');
 
 const stackSelector = '[data-focus-reveal]';
-const panelSelector = `${stackSelector} > section > .focus-overview`;
-const panelIds = ['software-panel', 'research-panel', 'people-panel'];
+const sectionSelector = ':scope > section.portfolio-section';
+const panelSelector = `${stackSelector} > section.portfolio-section > .hierarchy-panel`;
+const panelIds = ['work-panel', 'approach-panel', 'working-together-panel'];
 
 test.beforeEach(({}, testInfo) => {
-  test.skip(!['Android Chrome 360', 'iOS WebKit 375'].includes(testInfo.project.name),
+  test.skip(!['Android Chrome 360', 'iOS WebKit 375', 'Desktop Firefox'].includes(testInfo.project.name),
     'Exercise the complete layout matrix once per browser engine.');
 });
 
@@ -31,28 +33,37 @@ async function expectClearCards(page, phase) {
 }
 
 async function checkStaticMatrix(page) {
-  await page.goto('/#about');
-  await page.evaluate(async () => { await (window.portfolioFontReady || document.fonts.ready); });
-  await expect(page.locator(`${panelSelector} > summary h3`)).toHaveText(['Software', 'Research', 'People']);
+  await page.goto('./#about');
+  if (await page.evaluate(() => Boolean(window.portfolioFontReady))) {
+    await page.evaluate(() => window.portfolioFontReady);
+  } else {
+    // Keep no-script geometry checks independent of an in-page promise that
+    // Firefox cannot settle while scripting is disabled.
+    await expect.poll(() => page.evaluate(() => document.fonts.status)).toBe('loaded');
+  }
+  await expect(page.locator('#software-title, #approach-title, #working-together-title'))
+    .toHaveText(['Projects', 'Background', 'Working together']);
+  await expect(page.locator('#approach-panel > summary .approach-summary-copy > p')).toBeVisible();
   for (const width of [320, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     for (const size of ['100%', '200%']) {
       await page.evaluate(value => { document.documentElement.style.fontSize = value; }, size);
       const phase = `${width}px / ${size} text`;
       await expectClearCards(page, `${phase}, closed`);
-      if (width === 1440 && size === '100%') {
-        const columns = await page.locator('.about-layout').evaluate(element => {
-          const left = element.querySelector('.about-intro').getBoundingClientRect();
-          const right = element.querySelector('.about-copy').getBoundingClientRect();
-          return { separated: right.left > left.right, aligned: Math.abs(left.top - right.top) < 1 };
-        });
-        expect(columns, 'The normal desktop About/Venn layout retains two columns').toEqual({ separated: true, aligned: true });
-      }
       // Accumulate all three open panels, then close each with the keyboard.
       for (const id of panelIds) {
         await page.locator(`#${id} > summary .accordion-icon`).click();
         await expect(page.locator(`#${id}`)).toHaveAttribute('open', '');
         await expectClearCards(page, `${phase}, opened ${id}`);
+      }
+      for (const id of ['research-section-panel', 'people-section-panel']) {
+        await page.locator('#' + id + ' > summary').click();
+        await expect(page.locator('#' + id + ' > .hierarchy-content')).toBeVisible();
+        await expectClearCards(page, phase + ', nested ' + id);
+      }
+      for (const id of ['people-section-panel', 'research-section-panel']) {
+        await page.locator('#' + id + ' > summary').press('Enter');
+        await expect(page.locator('#' + id + ' > .hierarchy-content')).toBeHidden();
       }
       for (const id of [...panelIds].reverse()) {
         await page.locator(`#${id} > summary`).press('Enter');
@@ -72,7 +83,7 @@ test('reduced-motion cards stay separate when closed, expanded and enlarged at e
 test('without JavaScript all cards remain readable, separate and natively expandable', async ({ browser }) => {
   test.setTimeout(60000);
   const context = await browser.newContext({
-    baseURL: 'http://127.0.0.1:4173', viewport: { width: 320, height: 900 },
+    baseURL: baseURL, viewport: { width: 320, height: 900 },
     javaScriptEnabled: false, reducedMotion: 'no-preference'
   });
   try {
@@ -84,31 +95,31 @@ test('without JavaScript all cards remain readable, separate and natively expand
 
 for (const width of [320, 768, 1440]) {
   for (const textSize of ['100%', '200%']) {
-    test(`the real card entrances never overlap at ${width}px with ${textSize} text`, async ({ page }) => {
+    test(`cards stay visible and never overlap during scrolling at ${width}px with ${textSize} text`, async ({ page }) => {
       test.setTimeout(45000);
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       await page.setViewportSize({ width, height: 480 });
-      await page.goto('/');
+      await page.goto('./');
       await page.evaluate(async size => {
         document.documentElement.style.fontSize = size;
         await (window.portfolioFontReady || document.fonts.ready);
       }, textSize);
       const stack = page.locator(stackSelector);
-      expect(await stack.evaluate(element => element.getBoundingClientRect().top)).toBeGreaterThan(480);
       const result = await stack.evaluate(async element => {
-        const sections = Array.from(element.querySelectorAll(':scope > section'));
-        const cards = sections.map(section => section.querySelector('.focus-overview'));
+        const sections = Array.from(element.querySelectorAll(':scope > section.portfolio-section'));
+        const cards = sections.map(section => section.querySelector(':scope > .hierarchy-panel'));
         const frame = () => new Promise(requestAnimationFrame);
         const layout = () => sections.flatMap(section => {
           const box = section.getBoundingClientRect();
           return [box.top + scrollY, box.height];
         });
         const originalLayout = layout(), animated = new Set();
-        const result = { minGap: Infinity, layoutDrift: 0, settledDrift: 0, frames: 0, movingFrames: 0 };
+        const result = { minGap: Infinity, minOpacity: 1, layoutDrift: 0, settledDrift: 0, frames: 0, movingFrames: 0 };
         let stopped = false, frameId;
         const sample = () => {
           const boxes = cards.map(card => card.getBoundingClientRect());
           result.minGap = Math.min(result.minGap, ...boxes.slice(1).map((box, index) => box.top - boxes[index].bottom));
+          result.minOpacity = Math.min(result.minOpacity, ...cards.map(card => Number(getComputedStyle(card).opacity)));
           result.layoutDrift = Math.max(result.layoutDrift, ...layout().map((value, index) => Math.abs(value - originalLayout[index])));
           cards.forEach((card, index) => { if (card.getAnimations().length) animated.add(index); });
           if (cards.some(card => card.getAnimations().some(animation => animation.playState === 'running'))) result.movingFrames++;
@@ -119,11 +130,10 @@ for (const width of [320, 768, 1440]) {
         try {
           for (let index = 0; index < cards.length; index++) {
             sections[index].scrollIntoView({ block: 'center', behavior: 'instant' });
-            const deadline = performance.now() + 6000;
-            while (!cards[index].getAnimations().length) {
-              if (performance.now() > deadline) throw new Error(`Card ${index + 1} never performed its entrance`);
-              await frame();
-            }
+            // An entrance is optional. Sample the actual movement without
+            // requiring content to start off-screen or become transparent.
+            await frame();
+            await frame();
             await Promise.all(cards[index].getAnimations().map(animation => animation.finished));
           }
           const settled = cards.flatMap(card => {
@@ -147,9 +157,9 @@ for (const width of [320, 768, 1440]) {
           finalOpacity: cards.map(card => Number(getComputedStyle(card).opacity)) };
       });
       const diagnostics = JSON.stringify(result);
-      expect(result.animatedCards, 'All three cards must exercise real entrance animations').toBe(3);
       expect(result.finalOpacity, 'Every completed card must remain readable').toEqual([1, 1, 1]);
-      expect(result.movingFrames).toBeGreaterThan(1);
+      expect(result.frames, 'Observe the layout across real animation frames').toBeGreaterThan(1);
+      expect(result.minOpacity, 'Essential content must remain visible during any entrance').toBe(1);
       expect(result.minGap, `Cards touched or overlapped during an entrance: ${diagnostics}`).toBeGreaterThan(0);
       expect(result.layoutDrift, `An entrance changed the reserved layout: ${diagnostics}`).toBeLessThanOrEqual(1);
       expect(result.settledDrift, `Cards moved after their entrances finished: ${diagnostics}`).toBeLessThanOrEqual(1);
@@ -161,21 +171,27 @@ test('completed cards and Venn stay fixed when scrolling away and returning', as
   test.setTimeout(60000);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.setViewportSize({ width: page.viewportSize().width, height: 480 });
-  await page.goto('/');
+  await page.goto('./');
   await page.evaluate(async () => { await (window.portfolioFontReady || document.fonts.ready); });
   const stack = page.locator(stackSelector), diagram = page.locator('[data-credentials-venn]');
-  for (const section of await stack.locator(':scope > section').all()) {
+  for (const section of await stack.locator(sectionSelector).all()) {
     await section.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
-    const card = section.locator('.focus-overview');
-    await expect.poll(() => card.evaluate(element => element.getAnimations().length)).toBeGreaterThan(0);
+    const card = section.locator(':scope > .hierarchy-panel');
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     await card.evaluate(async element => { await Promise.all(element.getAnimations().map(animation => animation.finished)); });
   }
+  // The supporting diagram lives inside Experience within Background.
+  await page.locator('#approach-panel, #people-section-panel').evaluateAll(panels => {
+    panels.forEach(panel => { panel.open = true; });
+  });
+  await expect(page.locator('#approach-panel')).toHaveAttribute('open', '');
+  await expect(page.locator('#people-section-panel')).toHaveAttribute('open', '');
   await diagram.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
-  await expect.poll(() => diagram.evaluate(element => element.getAnimations({ subtree: true }).length)).toBeGreaterThan(0);
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   await diagram.evaluate(async element => { await Promise.all(element.getAnimations({ subtree: true }).map(animation => animation.finished)); });
   const result = await page.evaluate(async () => {
     const stack = document.querySelector('[data-focus-reveal]');
-    const cards = Array.from(stack.querySelectorAll(':scope > section > .focus-overview'));
+    const cards = Array.from(stack.querySelectorAll(':scope > section.portfolio-section > .hierarchy-panel'));
     const diagram = document.querySelector('[data-credentials-venn]');
     const geometry = () => [document.documentElement.scrollHeight, ...[...cards, diagram].flatMap(element => {
       const box = element.getBoundingClientRect();

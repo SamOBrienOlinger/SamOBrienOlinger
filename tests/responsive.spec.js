@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { baseURL } = require('./test-environment.cjs');
 
 async function expectNoOverflow(page) {
   const metrics = await page.evaluate(() => ({
@@ -9,7 +10,7 @@ async function expectNoOverflow(page) {
 }
 
 test('mobile navigation and project layouts remain usable', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   await expect(page.getByRole('heading', { name: /Curiosity/ })).toBeVisible();
   await expectNoOverflow(page);
   const menu = page.locator('.menu-toggle');
@@ -25,21 +26,32 @@ test('mobile navigation and project layouts remain usable', async ({ page }) => 
     expect(box.height, box.label + ' height').toBeGreaterThanOrEqual(44);
   }
   const nav = page.getByRole('navigation', { name: 'Primary', exact: true });
-  for (const name of ['Home', 'Software', 'Research', 'People', 'Contact']) {
+  for (const name of ['Home', 'Projects', 'Background', 'Working together', 'Contact']) {
     await expect(nav.getByRole('link', { name, exact: name !== 'Contact' })).toBeVisible();
   }
-  await nav.getByRole('link', { name: 'Software', exact: true }).click();
+  await nav.getByRole('link', { name: 'Projects', exact: true }).click();
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('#work')).toBeFocused();
-  await expect.poll(() => page.locator('.project[data-project][aria-hidden="false"]').evaluateAll(cards => cards.length === 1 && cards.every(card => {
-    const rect = card.getBoundingClientRect();
-    return rect.left >= -0.5 && rect.right <= window.innerWidth + 0.5;
-  }))).toBe(true);
+  await expect(page.locator('#work-panel')).toHaveAttribute('open', '');
+  await expect(page.locator('#software-panel')).toHaveCount(0);
+  await expect(page.locator('.featured-project').first()).toBeVisible();
+  await expect(page.locator('.featured-projects .featured-disclosure')).toHaveCount(7);
+  await expect(page.locator('.featured-projects .featured-disclosure[open]')).toHaveCount(0);
+  await page.locator('#featured-saggart-citywest-panel > summary').click();
+  await expect(page.locator('#featured-saggart-citywest-panel > .work-disclosure-body')).toBeVisible();
+  await expectNoOverflow(page);
+  await menu.click();
+  await nav.getByRole('link', { name: 'Working together', exact: true }).click();
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await expect(page).toHaveURL(/#working-together$/);
+  await expect(page.locator('#working-together')).toBeFocused();
+  await expect(page.locator('#working-together-panel')).toHaveAttribute('open', '');
+  await expect(page.locator('#working-together .collaboration-options')).toBeVisible();
   await expectNoOverflow(page);
 });
 
 test('the theme control stays inside the mobile menu and Escape returns focus from it', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   const menu = page.locator('.menu-toggle');
   const theme = page.locator('#site-nav .theme-toggle');
   await expect(page.locator('.theme-toggle')).toHaveCount(1);
@@ -57,49 +69,56 @@ test('the theme control stays inside the mobile menu and Escape returns focus fr
 });
 
 test('focus cards and contact actions are readable at normal and enlarged text sizes', async ({ page }) => {
-  await page.goto('/#about');
+  await page.goto('./#about');
   const diagram = page.getByRole('group', { name: 'Areas of focus' });
   await expect(diagram).toBeVisible();
-  await expect(diagram.locator('#software-panel > summary')).toContainText('Software');
-  await expect(diagram.locator('#software-panel > summary')).toContainText('Community resources, learning through play and applications built around real interests and positive outcomes.');
-  await expect(diagram.locator('#research-panel > summary')).toContainText('Research');
-  await expect(diagram.locator('#research-panel > summary')).toContainText('Evidence-based, social policy and critical thinking');
-  await expect(diagram.locator('#people-panel > summary')).toContainText('People');
-  await expect(diagram.locator('#people-panel > summary')).toContainText('Supporting communities');
+  await expect(diagram.locator('#software-title, #approach-title, #working-together-title')).toHaveText(['Projects', 'Background', 'Working together']);
+  await page.locator('#approach-panel > summary').click();
+  await expect(diagram.locator('#research-title, #people-title')).toHaveText(['Research', 'Experience']);
+  await expect(diagram.locator('#research-section-panel > summary')).toBeVisible();
+  await expect(diagram.locator('#people-section-panel > summary')).toBeVisible();
   for (const size of ['100%', '200%']) {
     await page.evaluate(value => document.documentElement.style.fontSize = value, size);
-    const labelsFit = await diagram.locator('.focus-overview > summary').evaluateAll(elements => elements.every(element => {
+    const labelsFit = await diagram.locator('.focus-overview > summary:visible').evaluateAll(elements => elements.every(element => {
       const rect = element.getBoundingClientRect();
       return rect.width >= 44 && rect.height >= 44 && element.scrollWidth <= element.clientWidth + 1 && element.scrollHeight <= element.clientHeight + 1;
     }));
     expect(labelsFit).toBe(true);
-    const contactActionsFit = await page.locator('.contact-actions a').evaluateAll(elements => elements.every(element => {
+    await expect(page.locator('#contact .contact-actions a')).toHaveCount(2);
+    const contactActions = await page.locator('#contact .contact-actions a').evaluateAll(elements => elements.map(element => {
       const rect = element.getBoundingClientRect();
-      return rect.width >= 44 && rect.height >= 44 && element.scrollWidth <= element.clientWidth + 1
-        && rect.left >= 0 && rect.right <= document.documentElement.clientWidth + 1;
+      return { label: element.textContent.trim(), width: rect.width, height: rect.height,
+        fits: element.scrollWidth <= element.clientWidth + 1
+          && rect.left >= 0 && rect.right <= document.documentElement.clientWidth + 1 };
     }));
-    expect(contactActionsFit).toBe(true);
+    for (const action of contactActions) {
+      expect(action.width, `${size}: ${JSON.stringify(action)}`).toBeGreaterThanOrEqual(44);
+      expect(action.height, `${size}: ${JSON.stringify(action)}`).toBeGreaterThanOrEqual(44);
+      expect(action.fits, `${size}: ${JSON.stringify(action)}`).toBe(true);
+    }
     await expectNoOverflow(page);
   }
 });
 
 test('every project keeps one main image and a live link without mobile overflow', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/#work');
-  const projects = ['sct', 'spoodle', 'beaver', 'new-life', 'both-sides', 'yellowknife', 'allyindex'];
+  await page.goto('./#work');
+  const projects = ["stopped-both-sides","saggart-citywest","spoodlespace","journeys-to-ireland","allyindex","beaver","yellowknife"];
   await expect(page.locator('#work .project-gallery')).toHaveCount(0);
   for (const [index, project] of projects.entries()) {
-    const card = page.locator(`[data-project="${project}"]`);
-    await expect(card).toHaveAttribute('aria-hidden', 'false');
+    const card = page.locator(`[aria-labelledby="featured-${project}"]`);
+    await card.locator('.featured-disclosure > summary').click();
+    await expect(card.locator('.work-disclosure-body')).toBeVisible();
     await expect(card.locator('img')).toHaveCount(1);
-    const mainImage = card.locator('.project-media img');
+    const mainImage = card.locator('.featured-project-image img');
     await mainImage.scrollIntoViewIfNeeded();
     await expect.poll(() => mainImage.evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true);
     const response = await page.request.get(await mainImage.getAttribute('src'));
     expect(response.ok(), `${project}: main image`).toBe(true);
     expect(response.headers()['content-type']).toMatch(/^image\//);
-    const liveLink = card.locator('.project-links a');
+    const liveLink = card.locator('.project-links a.text-link');
     await expect(liveLink).toHaveCount(1);
+    await expect(card.locator('.project-links a.source-link')).toHaveAttribute('href', /^https:\/\/github\.com\//);
     await expect(liveLink).toHaveAttribute('href', /^https:\/\//);
     const box = await liveLink.boundingBox();
     expect(box.width).toBeGreaterThanOrEqual(44);
@@ -107,10 +126,10 @@ test('every project keeps one main image and a live link without mobile overflow
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize().width);
     await expectNoOverflow(page);
-    if (index < projects.length - 1) await page.getByRole('button', { name: 'Next project', exact: true }).click();
+    await card.locator('.featured-disclosure > summary').click();
   }
-  await expect(page.locator('[data-project="allyindex"] .project-links a')).toHaveAttribute('href', 'https://declan444.github.io/24-7-hackathon-team9/index.html');
-  await expect(page.locator('#work a[href*="github.com/"]')).toHaveCount(0);
+  await expect(page.locator('#featured-allyindex-panel .project-links a.text-link')).toHaveAttribute('href', 'https://declan444.github.io/24-7-hackathon-team9/index.html');
+  await expect(page.locator('.featured-project .project-links a.source-link[href*="github.com/"]')).toHaveCount(7);
 });
 
 test('theme and menu work when preference storage is blocked', async ({ page }) => {
@@ -118,7 +137,7 @@ test('theme and menu work when preference storage is blocked', async ({ page }) 
     Storage.prototype.getItem = () => { throw new Error('Storage blocked'); };
     Storage.prototype.setItem = () => { throw new Error('Storage blocked'); };
   });
-  await page.goto('/');
+  await page.goto('./');
   const root = page.locator('html');
   const initialTheme = await root.getAttribute('data-theme');
   const menu = page.locator('.menu-toggle');
@@ -135,22 +154,35 @@ test('theme and menu work when preference storage is blocked', async ({ page }) 
 test('navigation remains available without JavaScript', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 320, height: 700 } });
   const page = await context.newPage();
-  await page.goto('http://127.0.0.1:4173/');
+  await page.goto(baseURL);
   await expect(page.getByRole('navigation', { name: 'Primary', exact: true })).toBeVisible();
   await expect(page.locator('.menu-toggle')).toBeHidden();
-  await expect(page.locator('#software-panel > .accordion-content')).toBeHidden();
-  await page.locator('#software-panel > summary').click();
-  await expect(page.locator('#work-track')).toBeVisible();
-  await expect(page.locator('#software-panel [data-project]')).toHaveCount(7);
-  await expect(page.locator('[data-project="sct"] .project-links a')).toBeVisible();
+  await expect(page.locator('#work-panel > .hierarchy-content')).toBeHidden();
+  await page.locator('#work-panel > summary').click();
+  await expect(page.locator('.featured-projects')).toBeVisible();
+  await expect(page.locator('.featured-projects .featured-disclosure')).toHaveCount(7);
+  await page.locator('#featured-saggart-citywest-panel > summary').click();
+  await expect(page.locator('#featured-saggart-citywest-panel .project-links a.text-link')).toBeVisible();
+  await expect(page.locator('#featured-saggart-citywest-panel .project-links a.source-link')).toBeVisible();
   await expect(page.locator('.publication-cover')).toHaveCount(7);
+  await expect(page.locator('#approach-panel > .hierarchy-content')).toBeHidden();
+  await expect(page.locator('.background-section')).toBeHidden();
+  await page.locator('#approach-panel > summary').click();
+  await page.locator('#research-section-panel > summary').click();
   await expect(page.locator('#research-publications')).toBeHidden();
   await page.locator('#research-panel > summary').click();
   await expect(page.locator('#research-publications')).toBeVisible();
-  await expect(page.locator('#people-panel > .accordion-content')).toBeHidden();
-  await page.locator('#people-panel > summary').click();
-  await expect(page.locator('#people-panel > .accordion-content')).toBeVisible();
-  await expect(page.locator('#people-panel .research-experience')).toBeVisible();
+  await expect(page.locator('.background-section')).toBeHidden();
+  await page.locator('#people-section-panel > summary').click();
+  await expect(page.locator('#people-panel > a')).toBeVisible();
+  await expect(page.locator('#people-title')).toHaveText('Experience');
+  await expect(page.locator('#people-section-panel .background-section')).toBeVisible();
+  await expect(page.locator('#people-section-panel .credential-list > li')).toHaveCount(4);
+  await expect(page.locator('#working-together .collaboration-options')).toBeHidden();
+  await page.locator('#working-together-panel > summary').click();
+  await expect(page.locator('#working-together .collaboration-options')).toBeVisible();
+  await expect(page.locator('#working-together .collaboration-options li')).toHaveCount(4);
+  await expect(page.locator('#approach-panel > summary .approach-summary-copy > p')).toBeVisible();
   await expect(page.locator('#research-publications .publication').first()).toBeVisible();
   await expect(page.locator('.publication').last()).toBeVisible();
   await expectNoOverflow(page);
@@ -158,10 +190,11 @@ test('navigation remains available without JavaScript', async ({ browser }) => {
 });
 
 test('layout reflows from a small phone to desktop', async ({ page }, testInfo) => {
-  test.skip(!['Android Chrome 360', 'iOS WebKit 375'].includes(testInfo.project.name),
+  test.skip(!['Android Chrome 360', 'iOS WebKit 375', 'Desktop Firefox'].includes(testInfo.project.name),
     'Check the desktop layout once per browser engine.');
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/#work');
+  await page.goto('./#work');
+  await page.locator('#featured-saggart-citywest-panel > summary').click();
   for (const width of [320, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     await expectNoOverflow(page);
@@ -169,13 +202,15 @@ test('layout reflows from a small phone to desktop', async ({ page }, testInfo) 
       const box = selector => document.querySelector(selector).getBoundingClientRect();
       const heading = box('#hero-title');
       const heroImage = box('.hero-image');
-      const projectImage = box('[data-project="sct"] .project-media');
-      const projectCopy = box('[data-project="sct"] .project-content');
+      const projectImage = box('#featured-saggart-citywest-panel .featured-project-image');
+      const projectCopy = box('#featured-saggart-citywest-panel .featured-project-copy');
       return {
         heroSideBySide: heading.right < heroImage.left && heading.top < heroImage.bottom,
         projectSideBySide: projectImage.right < projectCopy.left && projectCopy.top < projectImage.bottom,
-        panelWidth: box('#software-panel').width,
-        credentialsWidth: box('.credentials-venn').width
+        featuredContained: Array.from(document.querySelectorAll('.featured-project')).every(card => {
+          const rect = card.getBoundingClientRect();
+          return rect.left >= 0 && rect.right <= document.documentElement.clientWidth + 1;
+        })
       };
     });
     if (width >= 1024) {
@@ -183,106 +218,34 @@ test('layout reflows from a small phone to desktop', async ({ page }, testInfo) 
       await expect(page.getByRole('navigation', { name: 'Primary', exact: true })).toBeVisible();
       expect(layout.heroSideBySide, `${width}px: keep the headline beside the image`).toBe(true);
       expect(layout.projectSideBySide, `${width}px: keep the project preview beside its description`).toBe(true);
-      expect(layout.panelWidth, `${width}px: give the portfolio column more room than the credentials`)
-        .toBeGreaterThan(layout.credentialsWidth * 1.5);
     } else {
       await expect(page.locator('.menu-toggle')).toBeVisible();
       expect(layout.heroSideBySide).toBe(false);
       expect(layout.projectSideBySide).toBe(false);
     }
+    expect(layout.featuredContained, `${width}px: selected projects remain within the page`).toBe(true);
   }
 });
 
-test('the tagline is exact and the brand uses the same darker blue gradient as the hero', async ({ page }, testInfo) => {
-  test.skip(!['Android Chrome 360', 'iOS WebKit 375'].includes(testInfo.project.name),
+test('the hero retains its identity and three readable colour steps in both themes', async ({ page }, testInfo) => {
+  test.skip(!['Android Chrome 360', 'iOS WebKit 375', 'Desktop Firefox'].includes(testInfo.project.name),
     'Check the rendered colours once per browser engine.');
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });
-  await page.goto('/');
-  await expect(page.locator('.hero .lede')).toHaveText('Digital experiences to empower people and strengthen communities');
+  await page.goto('./');
+  await expect(page.locator('.hero .lede')).toHaveText('I build online resources informed by social research to deliver digital experiences that empower people and strengthen communities.');
   await expect(page.locator('.brand-name > span')).toHaveText(['Sam', 'Tim', 'Solutions']);
-  const luminance = colour => colour.match(/[\d.]+/g).slice(0, 3).map(Number)
-    .map(value => value / 255).map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4)
-    .reduce((sum, value, index) => sum + value * [.2126, .7152, .0722][index], 0);
+  await expect(page.locator('#hero-title > span')).toHaveText(['Curiosity', 'Creativity', 'Purpose']);
   for (const scheme of ['light', 'dark']) {
     await page.emulateMedia({ colorScheme: scheme });
     await expect(page.locator('html')).toHaveAttribute('data-theme', scheme);
-    const colours = await page.evaluate(() => ({
-      brand: Array.from(document.querySelectorAll('.brand-name > span')).map(word => getComputedStyle(word).color),
-      hero: Array.from(document.querySelectorAll('#hero-title > span')).map(word => getComputedStyle(word).color)
-    }));
-    expect(colours.brand, `${scheme}: Sam, Tim and Solutions must match the corresponding hero words`).toEqual(colours.hero);
-    expect(new Set(colours.hero).size, `${scheme}: keep three distinct gradient steps`).toBe(3);
-    const oldPurpose = scheme === 'light' ? 'rgb(68, 107, 139)' : 'rgb(146, 184, 214)';
-    expect(luminance(colours.hero[2]), `${scheme}: Purpose must be darker than its previous colour`).toBeLessThan(luminance(oldPurpose));
-  }
-});
-
-test('the wordmark stays horizontally centred and clear of controls at every header size', async ({ page }, testInfo) => {
-  test.skip(!['Android Chrome 360', 'iOS WebKit 375'].includes(testInfo.project.name),
-    'Exercise the full header width and text-size matrix once per browser engine.');
-  test.setTimeout(45000);
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
-  await page.evaluate(async () => { await (window.portfolioFontReady || document.fonts.ready); });
-  const menu = page.locator('.menu-toggle');
-  const nav = page.locator('#site-nav');
-  const theme = nav.locator('.theme-toggle');
-  const checkCentre = async phase => {
-    const metrics = await page.locator('.brand-name').evaluate(name => {
-      const box = name.getBoundingClientRect();
-      const menu = document.querySelector('.menu-toggle');
-      const menuBox = menu.getBoundingClientRect();
-      const walker = document.createTreeWalker(name, NodeFilter.SHOW_TEXT);
-      const textBoxes = [];
-      while (walker.nextNode()) {
-        if (!walker.currentNode.textContent.trim()) continue;
-        const range = document.createRange();
-        range.selectNodeContents(walker.currentNode);
-        textBoxes.push(...range.getClientRects());
-      }
-      const textLeft = Math.min(...textBoxes.map(rect => rect.left));
-      const textRight = Math.max(...textBoxes.map(rect => rect.right));
-      const centre = document.documentElement.clientWidth / 2;
-      return {
-        boxError: Math.abs((box.left + box.right) / 2 - centre),
-        textError: Math.abs((textLeft + textRight) / 2 - centre),
-        fits: textLeft >= box.left - 1 && textRight <= box.right + 1
-          && name.scrollWidth <= name.clientWidth + 1,
-        menuClear: !menu.getClientRects().length || textRight <= menuBox.left
-      };
-    });
-    expect(metrics.boxError, `${phase}: wordmark container is off-centre`).toBeLessThanOrEqual(1);
-    expect(metrics.textError, `${phase}: visible wordmark text is off-centre`).toBeLessThanOrEqual(1);
-    expect(metrics.fits, `${phase}: wordmark text is clipped`).toBe(true);
-    expect(metrics.menuClear, `${phase}: wordmark overlaps the menu button`).toBe(true);
-    await expectNoOverflow(page);
-  };
-  for (const width of [320, 375, 768, 1024, 1440]) {
-    await page.setViewportSize({ width, height: 1000 });
-    for (const size of ['100%', '200%']) {
-      await page.evaluate(value => { document.documentElement.style.fontSize = value; }, size);
-      const phase = `${width}px / ${size} text`;
-      await checkCentre(phase);
-      if (width < 1024) {
-        await expect(menu).toBeVisible();
-        await expect(theme).toBeHidden();
-        await menu.click();
-        await expect(theme).toBeVisible();
-        await checkCentre(`${phase}, menu open`);
-        await menu.click();
-        await expect(theme).toBeHidden();
-      } else {
-        await expect(menu).toBeHidden();
-        await expect(nav).toBeVisible();
-        await expect(theme).toBeVisible();
-        const position = await nav.evaluate(element => {
-          const box = element.getBoundingClientRect();
-          const brand = document.querySelector('.brand-name').getBoundingClientRect();
-          return { belowBrand: box.top >= brand.bottom, centreError: Math.abs((box.left + box.right) / 2 - document.documentElement.clientWidth / 2) };
-        });
-        expect(position.belowBrand, `${phase}: desktop navigation must sit below the wordmark`).toBe(true);
-        expect(position.centreError, `${phase}: desktop navigation is off-centre`).toBeLessThanOrEqual(1);
-      }
-    }
+    const words = await page.locator('#hero-title > span').evaluateAll(elements => elements.map(word => ({
+      colour: getComputedStyle(word).color,
+      opacity: Number(getComputedStyle(word).opacity),
+      visible: getComputedStyle(word).visibility === 'visible' && word.getBoundingClientRect().height > 0
+    })));
+    expect(new Set(words.map(word => word.colour)).size, `${scheme}: keep three distinct colour steps`).toBe(3);
+    expect(words.every(word => word.opacity === 1 && word.visible), `${scheme}: all three words must remain readable`).toBe(true);
+    // The complete light/dark axe journeys check contrast against the actual
+    // backgrounds, without freezing this design to a previous RGB palette.
   }
 });

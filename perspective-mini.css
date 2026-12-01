@@ -1,0 +1,27 @@
+/* One optional interactive detail in the existing selected-work presentation. */
+.perspective-peek { margin-top: 1.4rem; padding-top: .25rem; border-top: 1px solid var(--line); font-size: .93rem; }
+.perspective-peek summary { cursor: pointer; padding: .85rem .1rem; min-height: 44px; color: var(--ink); }
+.perspective-peek summary strong { font-weight: 650; }
+.perspective-peek summary span { display: block; margin-top: .25rem; color: var(--muted); font-size: .875rem; line-height: 1.5; }
+.perspective-peek summary:focus-visible,
+.perspective-peek button:focus-visible,
+.perspective-peek a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.peek-body { padding: .35rem .1rem 1.25rem; }
+.peek-scene { margin: 0 0 1rem; line-height: 1.6; color: var(--muted); }
+.peek-roles, .peek-choices { display: flex; flex-wrap: wrap; gap: .5rem; }
+.peek-roles { margin-bottom: 1rem; }
+.peek-roles button, .peek-choices button, .peek-reset { font: inherit; cursor: pointer; color: var(--ink); background: var(--surface); border: 1px solid var(--control-line); border-radius: .55rem; padding: .65rem .85rem; min-height: 44px; text-align: left; transition: color .18s ease, background-color .18s ease, border-color .18s ease; }
+.peek-roles button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.peek-roles button:hover:not([aria-pressed="true"]), .peek-choices button:hover:not([aria-pressed="true"]) { border-color: var(--accent); }
+.peek-stage { margin-bottom: .8rem; }
+.peek-label { color: var(--muted); font-size: .78rem; letter-spacing: .025em; margin: 0 0 .25rem; }
+.peek-stage h4 { margin: 0; font-size: 1.08rem; line-height: 1.4; }
+.peek-choices { flex-direction: column; }
+.peek-choices button { width: 100%; overflow-wrap: anywhere; }
+.peek-choices button[aria-pressed="true"] { border-color: var(--accent); background: var(--soft); box-shadow: inset 3px 0 var(--accent); }
+.peek-feedback { margin: .9rem 0 0; padding: .85rem 1rem; border-left: 3px solid var(--accent); background: var(--soft); color: var(--ink); line-height: 1.55; }
+.peek-reset { margin-top: .85rem; padding-inline: .7rem; border: 0; background: transparent; text-decoration: underline; text-underline-offset: .18em; }
+.peek-note { margin: .85rem 0 0; color: var(--muted); font-size: .82rem; line-height: 1.55; }
+.peek-note a { color: var(--accent); }
+.peek-roles[hidden], .peek-choices[hidden], .peek-feedback[hidden], .peek-reset[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .peek-roles button, .peek-choices button, .peek-reset { transition: none; } }

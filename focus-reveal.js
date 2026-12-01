@@ -3,15 +3,14 @@
 
   const stack = document.querySelector('[data-focus-reveal]');
   if (!stack || !window.matchMedia || !('IntersectionObserver' in window)) return;
-  const cards = Array.from(stack.children).map(section => ({
+  const sections = Array.from(stack.querySelectorAll(':scope > section.portfolio-section'));
+  const cards = sections.map(section => ({
     section,
-    panel: section.querySelector('.focus-overview'),
+    panel: section.querySelector(':scope > .hierarchy-panel'),
     inView: false,
     hasRevealed: false
   })).filter(card => card.panel);
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const fontReadiness = window.portfolioFontReady || document.fonts?.ready;
-  let fontsReady = !fontReadiness;
   let observer;
 
   function settle(card) {
@@ -21,7 +20,7 @@
   }
 
   function reveal(card) {
-    if (card.hasRevealed || !card.inView || !fontsReady || motion.matches) return;
+    if (card.hasRevealed || !card.inView || motion.matches) return;
     card.hasRevealed = true;
     card.panel.classList.add('is-revealing');
     // Observe the stationary section, animate only the card inside it, and
@@ -55,7 +54,7 @@
 
   cards.forEach(card => {
     // Navigation and keyboard interaction should expose the requested card
-    // immediately, including while its entrance is waiting for fonts.
+    // immediately. Font loading never controls content visibility.
     if (card.panel.open) settle(card);
     card.panel.addEventListener('focusin', () => settle(card));
     card.panel.addEventListener('toggle', () => {
@@ -63,11 +62,6 @@
     });
   });
   syncMotion();
-  const finishFontSetup = () => {
-    fontsReady = true;
-    cards.forEach(reveal);
-  };
-  fontReadiness?.then(finishFontSetup, finishFontSetup);
   if (motion.addEventListener) motion.addEventListener('change', syncMotion);
   else motion.addListener(syncMotion);
   window.addEventListener('pageshow', event => {

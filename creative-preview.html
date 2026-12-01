@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Sam O’Brien-Olinger, creative frontend developer. Explore interactive learning, original browser experiments and thoughtful interfaces, with case studies and source code.">
+  <meta name="author" content="Sam O’Brien-Olinger">
+  <meta name="theme-color" content="#F7F8F6">
+  <title>Creative frontend exploration (archived preview) | Sam Tim Solutions</title>
+  <link rel="canonical" href="https://samobrienolinger.github.io/SamOBrienOlinger/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Sam O&#8217;Brien-Olinger | Creative frontend development">
+  <meta property="og:description" content="Frontend development for learning, play and exploration. Try the interfaces, explore the experiments and inspect the code.">
+  <meta property="og:url" content="https://samobrienolinger.github.io/SamOBrienOlinger/">
+  <meta property="og:image" content="https://samobrienolinger.github.io/SamOBrienOlinger/assets/images/sleepy-sperm-whales.jpeg">
+  <meta property="og:image:width" content="1045">
+  <meta property="og:image:height" content="691">
+  <meta property="og:image:alt" content="A pod of sperm whales sleeping vertically beneath a diver.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/images/underwater-favicon.png?v=20261113" type="image/png">
+  <link rel="preload" href="assets/fonts/together-sans/TogetherSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/together-sans/TogetherSans-Medium.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/together-sans/TogetherSans-Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=20261128-pro-time">
+  <link rel="stylesheet" href="pro-time.css?v=20261128-editorial">
+  <link rel="stylesheet" href="creative.css?v=20261129">
+  <link rel="stylesheet" href="showcase-demos.css?v=20261129">
+  <link rel="stylesheet" href="experiments.css?v=20261129">
+  <script src="showcase-demos.js?v=20261129" defer></script>
+  <script src="experiments.js?v=20261129" defer></script>
+  <script src="font-readiness.js?v=20261128" defer></script>
+  <script src="script.js?v=20261128-editorial" defer></script>
+  <script src="carousel.js?v=20261128" defer></script>
+  <script src="credentials-venn.js?v=20261128" defer></script>
+  <script src="certificate.js?v=20261128" defer></script>
+  <script src="focus-reveal.js?v=20261128" defer></script>
+</head>
+<body class="portfolio-page" id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" data-header>
+    <div class="header-inner container">
+      <a class="brand" href="#top" aria-label="Sam Tim Solutions, back to top">
+        <span class="brand-name"><span>Sam</span> <span>Tim</span> <span>Solutions</span></span>
+      </a>
+      <div class="header-controls">
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" hidden>
+          <span class="sr-only" data-menu-label>Menu</span><span class="menu-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+      <nav class="site-nav" id="site-nav" aria-label="Primary">
+        <a href="#work">Work</a>
+        <a href="#experiments">Experiments</a>
+        <a href="#about">About</a>
+        <a class="nav-contact" href="#contact">Contact</a>
+        <button class="theme-toggle" type="button" aria-label="Switch to dark theme" hidden><span aria-hidden="true">◐</span></button>
+      </nav>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <section class="hero container creative-hero" aria-labelledby="hero-title">
+      <div class="hero-layout">
+<div class="hero-introduction"><p class="hero-name">Sam O'Brien-Olinger</p><p class="hero-role">Creative frontend developer / Dublin, Ireland</p></div>
+<h1 id="hero-title">Frontend development for <em>learning,</em> play and exploration.</h1>
+<article class="encounter-sample" id="sample-encounter" aria-labelledby="encounter-title" data-encounter-stage="choose">
+  <header class="encounter-topline"><span class="demo-label">Stopped: Both Sides · Sample interactive encounter</span><span class="demo-counter" id="encounter-step">01 / Choose</span></header>
+  <h2 id="encounter-title">One moment.<br><em>Two perspectives.</em></h2>
+  <p class="encounter-scene">Alex is walking home after a late shift. A Garda stops beside Alex and asks where Alex is going. No suspected offence or requirement to remain has been explained.</p>
+  <div class="encounter-role-picker" role="group" aria-label="Choose a perspective">
+    <button type="button" data-encounter-role="public" aria-pressed="false" disabled><img src="assets/images/demos/public-perspective.webp" alt="" width="42" height="42"><span>Member of the public</span></button>
+    <button type="button" data-encounter-role="garda" aria-pressed="false" disabled><img src="assets/images/demos/garda-perspective.webp" alt="" width="42" height="42"><span>Garda</span></button>
+  </div>
+  <div class="encounter-turn" id="encounter-turn" hidden>
+    <p class="demo-label" id="encounter-perspective"></p>
+    <h3 id="encounter-question" tabindex="-1"></h3>
+    <div class="encounter-choices" id="encounter-choices" role="group" aria-labelledby="encounter-question"></div>
+    <div class="encounter-feedback" id="encounter-feedback" hidden><span class="demo-label">Your decision</span><p id="encounter-feedback-text"></p><button class="demo-button" type="button" id="encounter-explain">Open the explanation <span aria-hidden="true">↗</span></button></div>
+    <section class="encounter-explanation" id="encounter-explanation" aria-labelledby="encounter-explanation-title" hidden><h3 id="encounter-explanation-title" tabindex="-1">Why this matters</h3><p id="encounter-lesson"></p><p class="demo-footnote">Read alongside <a href="https://www.citizensinformation.ie/en/justice/arrests/questioning-and-surveillance/" target="_blank" rel="noopener noreferrer">Citizens Information: Garda questioning <span class="sr-only">(opens in a new tab)</span></a> and the <a href="https://www.garda.ie/en/about-us/publications/policy-documents/code-of-ethics-2020.pdf" target="_blank" rel="noopener noreferrer">Garda Code of Ethics (PDF) <span class="sr-only">(opens in a new tab)</span></a>.</p></section>
+    <div class="encounter-compare-actions"><button class="demo-button" type="button" id="encounter-compare" hidden>Compare the other perspective <span aria-hidden="true">⇄</span></button><button class="demo-button" type="button" id="encounter-return" hidden>Return to your first perspective <span aria-hidden="true">↶</span></button></div>
+    <p class="encounter-memory" id="encounter-memory" hidden></p>
+  </div>
+  <footer class="encounter-footer"><button type="button" class="demo-reset" id="encounter-reset" disabled>Start again</button><a href="https://samobrienolinger.github.io/stopped-both-sides/" target="_blank" rel="noopener noreferrer">Explore the full application <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></footer>
+  <p class="demo-footnote">A source-derived learning sample, not legal advice. <a href="https://github.com/SamOBrienOlinger/stopped-both-sides/blob/ddb0b31d0340841190449f648267b9fcb960cab5/encounters/counterparts.mjs" target="_blank" rel="noopener noreferrer">Original encounter source <span class="sr-only">(opens in a new tab)</span></a> · <a href="https://github.com/SamOBrienOlinger/SamOBrienOlinger/blob/pro-time/showcase-demos.js" target="_blank" rel="noopener noreferrer">Demo code <span class="sr-only">(opens in a new tab)</span></a></p>
+  <p class="sr-only" id="encounter-announcement" role="status" aria-live="polite" aria-atomic="true"></p>
+  <noscript><p class="demo-fallback">Choose a perspective in the full application to try this encounter. This local sample needs JavaScript; the scene and project links remain available.</p></noscript>
+</article>
+<p class="lede">I make complex ideas explorable through thoughtful interfaces, interactive stories and a little curiosity.</p>
+<div class="actions"><a class="button primary" href="#work">Explore the work <span aria-hidden="true">&#8595;</span></a><a class="text-link" href="#experiments">Try an experiment</a></div>
+<div class="hero-signature"><figure class="hero-image"><img src="assets/images/sleepy-sperm-whales.jpeg" width="1045" height="691" alt="A pod of sperm whales sleeping vertically beneath a diver" decoding="async" fetchpriority="high"></figure><p><span>Curiosity.</span> <span>Creativity.</span> <span>Purpose.</span><small>A way of looking at the world.</small></p></div>
+      </div>
+      <p class="hero-footnote"><span class="availability-mark" aria-hidden="true"></span> Made to be explored. Built with HTML, CSS and JavaScript.</p>
+    </section>
+
+    <div class="section about-section" id="portfolio">
+      <div class="container about-layout"><div class="about-intro"><div class="approach" role="group" aria-label="Areas of focus" data-focus-reveal>
+        <section class="approach-software portfolio-section" id="work" aria-labelledby="software-title">
+          <div class="section-heading"><div><p class="eyebrow">Selected work</p><h2 id="software-title">Interfaces with a purpose.</h2></div><p>Three different frontend challenges. Try a small part of each, then explore the complete interface and the decisions behind it.</p></div>
+          <div class="featured-projects"><article class="featured-project featured-project--lead" aria-labelledby="featured-stopped-both-sides">
+      <a class="featured-project-image" href="case-studies/stopped-both-sides.html" aria-label="Read the Stopped: Both Sides case study">
+        <img class="project-preview-sbs" src="assets/images/case-studies/stopped-both-sides.webp" srcset="assets/images/case-studies/stopped-both-sides-640.webp 640w, assets/images/case-studies/stopped-both-sides-960.webp 960w, assets/images/case-studies/stopped-both-sides.webp 1200w" sizes="(min-width: 81rem) 680px, (min-width: 64rem) 54vw, calc(100vw - 2rem)" width="1200" height="824" alt="The Stopped: Both Sides opening page with public and Garda perspectives." loading="lazy" decoding="async">
+      </a>
+      <div class="featured-project-copy">
+        <p class="project-category">Interactive learning</p>
+        <h3 id="featured-stopped-both-sides"><a href="case-studies/stopped-both-sides.html">Stopped: Both Sides</a></h3>
+        <p>Keep the context. Change the perspective. A branching learning interface that connects a decision to its explanation, then lets you reconsider it from the other side.</p>
+        <dl class="project-facts"><div><dt>My role</dt><dd>Design, development &amp; educational content</dd></div><div><dt>Built with</dt><dd>HTML · CSS · JavaScript modules</dd></div></dl>
+
+        <a class="text-link demo-jump" href="#sample-encounter">Try the sample encounter above &#8599;</a><p class="frontend-decision"><strong>The frontend decision</strong> Explicit interaction states preserve the visitor's choice when the perspective changes.</p><a class="case-study-link" href="case-studies/stopped-both-sides.html">Read the case study</a>
+        <div class="project-links"><a class="text-link" href="https://samobrienolinger.github.io/stopped-both-sides/">Explore the learning resource</a><a class="source-link" href="https://github.com/SamOBrienOlinger/stopped-both-sides">View code</a></div>
+      </div>
+    </article><article class="featured-project" aria-labelledby="featured-saggart-citywest">
+      <a class="featured-project-image" href="case-studies/saggart-citywest.html" aria-label="Read the Saggart &amp; Citywest Together case study">
+        <img class="project-preview-sct" src="assets/images/case-studies/saggart-citywest.webp" srcset="assets/images/case-studies/saggart-citywest-640.webp 640w, assets/images/case-studies/saggart-citywest-960.webp 960w, assets/images/case-studies/saggart-citywest.webp 1200w" sizes="(min-width: 81rem) 576px, (min-width: 44rem) calc((100vw - 8rem) / 2), calc(100vw - 2rem)" width="1200" height="824" alt="Saggart and Citywest Together, with local information and community navigation." loading="lazy" decoding="async">
+      </a>
+      <div class="featured-project-copy">
+        <p class="project-category">Community resource</p>
+        <h3 id="featured-saggart-citywest"><a href="case-studies/saggart-citywest.html">Saggart &amp; Citywest Together</a></h3>
+        <p>Help visitors find a way into varied local information. A responsive topic directory connects place, transport and community, alongside the full site's multilingual resources.</p>
+        <dl class="project-facts"><div><dt>My role</dt><dd>Community co-founder &amp; website developer</dd></div><div><dt>Built with</dt><dd>HTML · CSS · JavaScript</dd></div></dl>
+
+        <section class="community-demo project-mini-demo" id="community-demo" aria-labelledby="community-demo-title">
+  <div class="mini-demo-heading"><span class="demo-label">Try the interface · Topic explorer</span><span aria-hidden="true">↗</span></div>
+  <h4 id="community-demo-title">Find a way into the neighbourhood.</h4>
+  <p class="demo-footnote">A compact adaptation of the live site’s topic directory. Choose a topic to explore a source-derived excerpt.</p>
+  <nav class="community-topics" aria-label="Explore a local topic"><a href="https://samobrienolinger.github.io/saggart-and-citywest-together/learn.html#place" data-community-topic="place">Place &amp; identity</a><a href="https://samobrienolinger.github.io/saggart-and-citywest-together/learn.html#connections" data-community-topic="connections">Connections</a><a href="https://samobrienolinger.github.io/saggart-and-citywest-together/learn.html#community" data-community-topic="community">Community</a></nav>
+  <div class="community-topic-content" id="community-topic-content"><span class="demo-label" id="community-topic-scope">Historic village</span><h5 id="community-topic-title">Saggart village</h5><p id="community-topic-copy">Saggart is an historic village in the foothills of the Dublin Mountains, south of the N7.</p><a id="community-topic-link" href="https://samobrienolinger.github.io/saggart-and-citywest-together/learn.html#place" target="_blank" rel="noopener noreferrer">Read this topic on the live site <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></div>
+  <div class="mini-demo-footer"><button class="demo-reset" type="button" id="community-reset" disabled>Reset topics</button><a href="https://github.com/SamOBrienOlinger/saggart-and-citywest-together/blob/0c391d7ddab4381360ef4ff1c63bc7749a1d3df8/assets/js/explore.js" target="_blank" rel="noopener noreferrer">Original interaction source <span class="sr-only">(opens in a new tab)</span></a><a href="https://github.com/SamOBrienOlinger/SamOBrienOlinger/blob/pro-time/showcase-demos.js" target="_blank" rel="noopener noreferrer">Demo code <span class="sr-only">(opens in a new tab)</span></a></div>
+  <p class="sr-only" id="community-announcement" role="status" aria-live="polite" aria-atomic="true"></p>
+  <noscript><p class="demo-fallback">The topic links open the complete topic on the live site.</p></noscript>
+</section><p class="frontend-decision"><strong>The frontend decision</strong> Keep real section links as the foundation; add active-topic feedback without hiding the route to the content.</p><a class="case-study-link" href="case-studies/saggart-citywest.html">Read the case study</a>
+        <div class="project-links"><a class="text-link" href="https://samobrienolinger.github.io/saggart-and-citywest-together/">Explore the community resource</a><a class="source-link" href="https://github.com/SamOBrienOlinger/saggart-and-citywest-together">View code</a></div>
+      </div>
+    </article><article class="featured-project" aria-labelledby="featured-spoodlespace">
+      <a class="featured-project-image" href="case-studies/spoodlespace.html" aria-label="Read the SpoodleSpace case study">
+        <img class="project-preview-spoodle" src="assets/images/case-studies/spoodlespace.webp" srcset="assets/images/case-studies/spoodlespace-640.webp 640w, assets/images/case-studies/spoodlespace-960.webp 960w, assets/images/case-studies/spoodlespace.webp 1200w" sizes="(min-width: 81rem) 576px, (min-width: 44rem) calc((100vw - 8rem) / 2), calc(100vw - 2rem)" width="1200" height="824" alt="SpoodleSpace interface preview, with its sample-content notice and dog community introduction." loading="lazy" decoding="async">
+      </a>
+      <div class="featured-project-copy">
+        <p class="project-category">Full-stack application</p>
+        <h3 id="featured-spoodlespace"><a href="case-studies/spoodlespace.html">SpoodleSpace</a></h3>
+        <p>Make application state understandable. A React interface separates drafting and previewing from the account and API services of the full dog-community application.</p>
+        <dl class="project-facts"><div><dt>My role</dt><dd>Frontend &amp; API development</dd></div><div><dt>Built with</dt><dd>React · Python · Django REST Framework</dd></div></dl>
+        <p class="project-scope">Interface preview: sample content and local drafting; accounts and live activity are unavailable.</p>
+        <section class="draft-demo project-mini-demo" id="draft-demo" aria-labelledby="draft-demo-title">
+  <div class="mini-demo-heading"><span class="demo-label">Try the interface · Local composer</span><span class="draft-local-label">On this page only</span></div>
+  <h4 id="draft-demo-title">A small moment. A considered preview.</h4>
+  <p class="demo-footnote">A compact adaptation of SpoodleSpace’s demo composer. Text stays in memory on this page. Nothing is published or sent.</p>
+  <form id="draft-form"><fieldset id="draft-fields" disabled><legend class="sr-only">Compose a local sample post</legend><div class="draft-field"><label for="draft-title">Post title <span class="demo-footnote">(required)</span></label><input id="draft-title" name="title" type="text" maxlength="80" required placeholder="A walk worth remembering" autocomplete="off"></div><div class="draft-field"><label for="draft-content">The story <span class="demo-footnote">(optional)</span></label><textarea id="draft-content" name="content" rows="3" maxlength="600" placeholder="What happened on your latest adventure?"></textarea></div><button class="demo-button" type="submit" id="draft-preview">Preview post <span aria-hidden="true">↗</span></button></fieldset></form>
+  <section class="draft-result" id="draft-result" aria-labelledby="draft-result-title" tabindex="-1" hidden><span class="demo-label">Your local preview</span><h5 id="draft-result-title"></h5><p id="draft-result-content"></p><p class="demo-footnote">Sample draft · Only visible on this page</p><button type="button" class="demo-button" id="draft-edit">Keep editing <span aria-hidden="true">↶</span></button></section>
+  <div class="mini-demo-footer"><button class="demo-reset" type="button" id="draft-reset" disabled>Clear draft</button><a href="https://samobrienolinger.github.io/spoodle-space-pp5/" target="_blank" rel="noopener noreferrer">Open the full UI preview <span class="sr-only">(opens in a new tab)</span></a><a href="https://github.com/SamOBrienOlinger/spoodle-space-pp5/blob/79a0fe98dbcaebe2d8be59c8b54d1aecf1bff90c/src/pages/posts/PostForm.js" target="_blank" rel="noopener noreferrer">Original composer source <span class="sr-only">(opens in a new tab)</span></a><a href="https://github.com/SamOBrienOlinger/SamOBrienOlinger/blob/pro-time/showcase-demos.js" target="_blank" rel="noopener noreferrer">Demo code <span class="sr-only">(opens in a new tab)</span></a></div>
+  <p class="sr-only" id="draft-announcement" role="status" aria-live="polite" aria-atomic="true"></p>
+  <noscript><p class="demo-fallback">The composer requires JavaScript. Open the full UI preview to explore the project and read its deployment information.</p></noscript>
+</section><p class="frontend-decision"><strong>The frontend decision</strong> Keep editing and preview states distinct, with honest feedback about what stays local.</p><a class="case-study-link" href="case-studies/spoodlespace.html">Read the case study</a>
+        <div class="project-links"><a class="text-link" href="https://samobrienolinger.github.io/spoodle-space-pp5/">Open interface preview</a><a class="source-link" href="https://github.com/SamOBrienOlinger/spoodle-space-pp5">View code</a></div>
+      </div>
+    </article></div>
+          <details class="accordion focus-overview software-overview approach-people" id="software-panel">
+            <summary><div class="focus-label"><h3>Browse all seven projects</h3><p>Community resources, learning games and full-stack applications.</p></div><span class="accordion-icon" aria-hidden="true"></span></summary>
+            <div class="accordion-content"><div class="work-carousel" role="region" aria-roledescription="carousel" aria-label="All seven software projects" data-carousel>
+                    <div class="work-track" id="work-track" tabindex="0" aria-label="Project cards. Swipe left or right, or use the arrow keys.">
+                      <article class="project" data-project="sct" role="group" aria-roledescription="slide" aria-label="1 of 7: Saggart &amp; Citywest Together">
+                        <a class="project-media sct-media" href="https://samobrienolinger.github.io/saggart-and-citywest-together/" aria-label="Visit Saggart &amp; Citywest Together">
+                          <img src="assets/images/projects/hero-sct-20261104.webp" alt="Illustration of Saggart and Citywest with a village church, homes, a Luas tram and green hills beneath a bright sun." width="1400" height="933" loading="lazy" decoding="async"></a>
+                        <div class="project-content">
+                          <h4 id="sct-title">Saggart &amp; Citywest Together</h4>
+                          <p>A community resource connecting neighbours with local history, practical supports and opportunities to take part.</p>
+                          <p>Take the local-knowledge quiz</p>
+                          <p>See how our community activities support newcomers and established residents explore the place they share.</p>
+                          <div class="project-links"><a class="source-link" href="https://github.com/SamOBrienOlinger/saggart-and-citywest-together">View code</a>
+                            <a class="text-link" href="https://samobrienolinger.github.io/saggart-and-citywest-together/">Explore the community resource</a>
+                          </div>
+                        </div>
+                      </article>
+                      <article class="project" data-project="spoodle" role="group" aria-roledescription="slide" aria-label="2 of 7: SpoodleSpace">
+                        <a class="project-media spoodle-media" href="https://samobrienolinger.github.io/spoodle-space-pp5/" aria-label="Visit SpoodleSpace"><img src="assets/images/projects/hero-spoodle-20261109.webp" alt="Mobile SpoodleSpace landing page with five navigation tabs, a running cockapoo and the welcome message." width="740" height="1400" loading="lazy" decoding="async"></a>
+                        <div class="project-content">
+                          <h4 id="spoodle-title"><a href="https://samobrienolinger.github.io/spoodle-space-pp5/">SpoodleSpace</a></h4>
+                          <p>A React and Django social application for dog owners. The public interface preview uses sample content and local drafting; accounts and live activity are unavailable.</p>
+                          <div class="project-links"><a class="source-link" href="https://github.com/SamOBrienOlinger/spoodle-space-pp5">View code</a>
+                            <a class="text-link" href="https://samobrienolinger.github.io/spoodle-space-pp5/" aria-label="Open the SpoodleSpace interface preview">Open interface preview</a>
+                          </div>
+                        </div>
+                      </article>
+                      <article class="project" data-project="beaver" role="group" aria-roledescription="slide" aria-label="3 of 7: Beaver v Otter">
+                        <a class="project-media beaver-media" href="https://samobrienolinger.github.io/beaver-v-otter/" aria-label="Visit Beaver v Otter"><img src="assets/images/projects/hero-beaver-no-sun-trees-20261112.webp" alt="Beaver and otter holding hands on a river rock, with seven data centres behind them and a larger central facility visible between their faces." width="601" height="539" loading="lazy" decoding="async"></a>
+                        <div class="project-content">
+                          <h4 id="beaver-title"><a href="https://samobrienolinger.github.io/beaver-v-otter/">Beaver v Otter</a></h4>
+                          <p>A choice-based learning game about river ecosystems, data centres and collective action.</p>
+                          <p>Choose a beaver or an otter, work through challenges and explore how ecological evidence can inform decisions about the water they share.</p>
+                          <ul class="project-tags" aria-label="Project focus">
+                            <li>Learning through play</li>
+                            <li>River ecology</li>
+                          </ul>
+                          <div class="project-links"><a class="source-link" href="https://github.com/SamOBrienOlinger/beaver-v-otter">View code</a>
+                            <a class="text-link" href="https://samobrienolinger.github.io/beaver-v-otter/">Play Beaver v Otter</a>
+                          </div>
+                        </div>
+                      </article>
+                      <article class="project" data-project="new-life" role="group" aria-roledescription="slide" aria-label="4 of 7: Journeys to Ireland">
+                        <a class="project-media new-life-media" href="https://samobrienolinger.github.io/My-New-Life-in-Ireland/" aria-label="Visit Journeys to Ireland"><img src="assets/images/projects/hero-new-life-20261104.webp" alt="Illustration of people walking beside the River Liffey, with Dublin landmarks and green countryside across the water." width="1400" height="788" loading="lazy" decoding="async"><span class="journey-preview-title">Every journey<br>to Ireland<br><span>is different.</span></span></a><div class="project-content">
+                          <h4 id="new-life-title">Journeys to Ireland</h4>
+                          <p>An interactive learning resource exploring migration and settlement through twelve fictional characters.</p>
+                          <p>Follow a five-stage journey, consider decisions and explanations.</p>
+                          <p>Explore the information hub and Fact or Fiction activities to deepen your understanding.</p>
+                          <div class="project-links"><a class="source-link" href="https://github.com/SamOBrienOlinger/My-New-Life-in-Ireland">View code</a>
+                            <a class="text-link" href="https://samobrienolinger.github.io/My-New-Life-in-Ireland/" aria-label="Explore Journeys to Ireland">Explore the project</a>
+                          </div>
+                        </div></article>
+                      <article class="project" data-project="both-sides" role="group" aria-roledescription="slide" aria-label="5 of 7: Stopped: Both Sides">
+                        <a class="project-media both-sides-media" href="https://samobrienolinger.github.io/stopped-both-sides/" aria-label="Visit Stopped: Both Sides"><img src="assets/images/projects/hero-both-sides-20261104.webp" alt="Two toy-brick illustrations showing a public and Garda street encounter in Dublin from opposing perspectives." width="1024" height="470" loading="lazy" decoding="async"></a>
+                        <div class="project-content"><h4 id="both-sides-title">Stopped: Both Sides</h4><p>A choice-based learning game exploring public rights and police officers’ decision-making in Ireland.</p>
+                          <p>Follow fictional encounters, consider a response and read the explanation.</p>
+                          <p>Switch characters and perspectives to see the same situation from the other side.</p>              <div class="project-links"><a class="source-link" href="https://github.com/SamOBrienOlinger/stopped-both-sides">View code</a><a class="text-link" href="https://samobrienolinger.github.io/stopped-both-sides/">Explore Stopped: Both Sides</a></div></div>
+                      </article>
+                      <article class="project" data-project="yellowknife" role="group" aria-roledescription="slide" aria-label="6 of 7: Know Yellowknife"><a class="project-media yellowknife-media" href="https://samobrienolinger.github.io/know-yellowknife/" aria-label="Visit Know Yellowknife"><img src="assets/images/projects/hero-yellowknife-20261104.webp" alt="Graphic novel illustration of Yellowknife’s skyline among blue lakes, rocky shores and golden autumn forest." width="1400" height="798" loading="lazy" decoding="async"></a><div class="project-content">
+                          <h4 id="yellowknife-title">Know Yellowknife</h4>
+                          <p>A learning hub exploring Yellowknife’s peoples, histories, languages and civic life. Browse source-linked topics, then try a replayable ten-question quiz with answer explanations to build local knowledge and a sense of belonging.</p>
+                          <div class="project-links"><a class="source-link" href="https://github.com/SamOBrienOlinger/know-yellowknife">View code</a>
+                            <a class="text-link" href="https://samobrienolinger.github.io/know-yellowknife/" aria-label="Visit the website for Know Yellowknife">Visit the website</a>
+                          </div>
+                        </div></article>
+                      <article class="project" data-project="allyindex" role="group" aria-roledescription="slide" aria-label="7 of 7: AllyIndex"><a class="project-media allyindex-media" href="https://declan444.github.io/24-7-hackathon-team9/index.html" aria-label="Visit AllyIndex"><img src="assets/images/projects/hero-allyindex-20261104.webp" alt="AllyIndex homepage hero with a carousel of Pride photographs and its Welcome to AllyIndex quiz invitation." width="1348" height="695" loading="lazy" decoding="async"></a><div class="project-content">
+                          <h4 id="allyindex-title">AllyIndex</h4>
+                          <p>A collaborative hackathon project exploring LGBTQ+ terminology, history and allyship through self-guided learning and a knowledge quiz. View the original team repository for contributor credits.</p>
+                          <div class="project-links"><a class="source-link" href="https://github.com/declan444/24-7-hackathon-team9">View team code</a>
+                            <a class="text-link" href="https://declan444.github.io/24-7-hackathon-team9/index.html" aria-label="Visit the website for AllyIndex">Visit the website</a>
+                          </div>
+                        </div></article>
+                    </div>
+                    <div class="carousel-toolbar" hidden>
+                      <span class="carousel-count" aria-hidden="true"><span data-project-number>01</span><span class="carousel-total"> / 7</span></span>
+                      <span class="carousel-progress" aria-hidden="true"></span>
+                      <div class="carousel-navigation">
+                        <button class="carousel-arrow" type="button" data-previous aria-controls="work-track" aria-label="Previous project">Previous</button>
+                        <button class="carousel-arrow" type="button" data-next aria-controls="work-track" aria-label="Next project">Next</button>
+                      </div>
+                    </div>
+                    <p class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-carousel-status></p>
+                  </div>
+<p class="work-footer">Use Previous and Next, swipe, or focus the cards and use the arrow keys. Projects move only when you choose.</p></div>
+          </details>
+        </section>
+
+<section class="experiments-section portfolio-section" id="experiments" aria-labelledby="experiments-title">
+  <div class="section-heading"><div><p class="eyebrow">A small browser playground</p><h2 id="experiments-title">What happens if…</h2></div><p>Change a constraint. Feel the difference. Follow a little curiosity. Three original experiments, made with the browser.</p></div>
+  <p class="experiment-fallback">These experiments use JavaScript. Their ideas, previews and source code remain available without it.</p>
+  <article class="experiment experiment-composition" id="composition-lab" aria-labelledby="composition-title">
+    <header class="experiment-heading"><div><span class="experiment-number" aria-hidden="true">01 / Space</span><h3 id="composition-title">A layout that listens.</h3></div><p>A field guide that changes its composition with the space you give it. Resize the frame; the content stays the same.</p></header>
+    <fieldset class="experiment-controls composition-controls" disabled data-composition-controls><legend class="sr-only">Composition controls</legend><label for="composition-width">Frame width <output id="composition-width-value" for="composition-width">720 px</output></label><input id="composition-width" type="range" min="280" max="1000" value="720" step="10" aria-describedby="composition-width-help"><div class="experiment-presets" aria-label="Width presets"><button type="button" data-width="320">Mobile</button><button type="button" data-width="768">Tablet</button><button type="button" data-width="1000">Desktop</button><button type="button" data-composition-reset>Reset width</button></div></fieldset>
+    <p class="experiment-note" id="composition-width-help">The frame fits the space on your screen. <span data-composition-measure>Requested: 720 px.</span></p>
+    <div class="composition-stage"><div class="composition-frame" data-composition-frame style="--frame-width:720px">
+      <div class="composition-content"><header class="composition-navigation"><strong>FIELDNOTES<span aria-hidden="true"> ↗</span></strong><div class="composition-navigation-items"><span>Explore</span><span>Collections</span><span>Journal</span></div></header><div class="composition-story"><div class="composition-story-copy"><p class="composition-kicker">An everyday expedition</p><h4>Look a little<br>closer.</h4><p>The next discovery might be right where you are.</p><span class="composition-story-tag">A guide to noticing</span></div><svg class="composition-landscape" viewBox="0 0 500 360" role="img" aria-label="An original landscape with a rising sun, curved hills and a winding path"><rect width="500" height="360" fill="#cee1da"/><circle cx="350" cy="90" r="51" fill="#f5bb74"/><path d="M0 160Q110 80 250 200T500 135V360H0Z" fill="#96b7a6"/><path d="M0 250Q160 120 300 260T500 200V360H0Z" fill="#426d62"/><path d="M170 360Q380 300 275 242Q240 220 270 207Q220 225 245 249Q310 290 80 360Z" fill="#f5e8cd"/><path d="M55 155v65m-18-31 18-25 18 25m-30-13 12-23 12 23" stroke="#274e49" stroke-width="5" fill="none" stroke-linecap="round"/></svg></div><div class="composition-tiles"><div><span aria-hidden="true">↗</span><strong>Follow a path</strong><span>New directions</span></div><div><span aria-hidden="true">◉</span><strong>Find a detail</strong><span>Small discoveries</span></div><div><span aria-hidden="true">≋</span><strong>Take your time</strong><span>A slower pace</span></div></div></div>
+    </div></div>
+    <footer class="experiment-footer"><p><strong>Under the surface</strong> CSS Grid, Flexbox, fluid type and container queries recompose the interface at its own width. A stacked base layout supports older browsers.</p><a href="https://github.com/SamOBrienOlinger/SamOBrienOlinger/blob/pro-time/experiments.css">Explore the layout CSS ↗</a></footer>
+  </article>
+  <div class="experiments-pair">
+    <article class="experiment experiment-motion" id="motion-studio" aria-labelledby="motion-title">
+      <header class="experiment-heading"><div><span class="experiment-number" aria-hidden="true">02 / Time</span><h3 id="motion-title">Same journey.<br>Different feeling.</h3></div><p>Two signals travel the same distance. Give one a different rhythm and compare how it arrives.</p></header>
+      <fieldset class="experiment-controls motion-controls" disabled data-motion-controls><legend class="sr-only">Motion controls</legend><label for="motion-duration">Duration <output id="motion-duration-value" for="motion-duration">900 ms</output><input id="motion-duration" type="range" min="200" max="2000" value="900" step="100"></label><label for="motion-easing">Movement<select id="motion-easing"><option value="ease-out">Ease out</option><option value="ease-in-out">Ease in and out</option><option value="cubic-bezier(.34,1.56,.64,1)">A little overshoot</option><option value="linear">Linear</option></select></label><div class="motion-buttons"><button type="button" data-motion-play>Play / replay</button><button type="button" data-motion-pause disabled>Pause</button><button type="button" data-motion-reset>Reset motion</button></div></fieldset>
+      <div class="motion-comparison" aria-label="Animation comparison"><div class="motion-track-label"><span>Steady / linear</span><span aria-hidden="true">A → B</span></div><div class="motion-track"><span class="motion-signal motion-signal-steady" aria-hidden="true" data-motion-steady></span></div><div class="motion-track-label"><span data-motion-easing-label>Ease out</span><span aria-hidden="true">A → B</span></div><div class="motion-track"><span class="motion-signal motion-signal-eased" aria-hidden="true" data-motion-eased></span></div></div>
+      <p class="experiment-feedback" role="status" data-motion-status>Ready when you are. Nothing moves until you press play.</p><code class="motion-code" data-motion-code>900ms ease-out · transform</code>
+      <footer class="experiment-footer"><p><strong>Under the surface</strong> Web Animations API, transform-only movement, cancellable animation state and your reduced-motion preference.</p><a href="https://github.com/SamOBrienOlinger/SamOBrienOlinger/blob/pro-time/experiments.js">Explore the motion JavaScript ↗</a></footer>
+    </article>
+    <article class="experiment experiment-scene" id="svg-scene" aria-labelledby="scene-title">
+      <header class="experiment-heading"><div><span class="experiment-number" aria-hidden="true">03 / Curiosity</span><h3 id="scene-title">Below the surface.</h3></div><p>A tiny ocean, drawn in SVG. Choose a point of curiosity to change the scene and uncover a thought about making interfaces.</p></header>
+      <div class="ocean-scene" data-ocean-scene data-discovery="overview"><svg viewBox="0 0 640 440" role="img" aria-labelledby="ocean-title ocean-description"><title id="ocean-title">A little ocean to explore</title><desc id="ocean-description">A whale beneath a sunlit surface, a coral garden and a small diving bell. Use the labelled buttons below to explore each.</desc><defs><linearGradient id="ocean-depth" x2="0" y2="1"><stop stop-color="#225c68"/><stop offset="1" stop-color="#102f46"/></linearGradient><pattern id="ocean-grain" width="70" height="70" patternUnits="userSpaceOnUse"><circle cx="14" cy="28" r="1.8" fill="#b6e0d4" opacity=".4"/><circle cx="54" cy="62" r="1" fill="#b6e0d4" opacity=".3"/></pattern></defs><rect width="640" height="440" rx="12" fill="url(#ocean-depth)"/><path d="M65 0 170 350 300 350 195 0M380 0 430 260 500 260 470 0" fill="#a3d8cc" opacity=".06"/><path d="M0 25Q80 6 160 25T320 25T480 25T640 25M0 40Q80 21 160 40T320 40T480 40T640 40" stroke="#a3d8cc" stroke-width="2" opacity=".45" fill="none"/><rect width="640" height="440" fill="url(#ocean-grain)"/><path d="M0 389Q140 340 300 390T640 370V440H0Z" fill="#143746"/><g class="ocean-whale" data-ocean-object="whale"><ellipse cx="275" cy="185" rx="110" ry="55" fill="#a7c7bf"/><path d="M178 168Q124 135 103 155L128 181 97 207Q134 221 177 195" fill="#7da7a2"/><path d="M270 212Q253 259 227 256L237 215" fill="#6b9694"/><path d="M303 220Q348 232 374 203" stroke="#608887" stroke-width="3" fill="none"/><circle cx="351" cy="179" r="4" fill="#102f46"/><path d="M347 146 352 129" stroke="#d3e7dc" stroke-width="3" stroke-linecap="round"/><circle cx="354" cy="113" r="5" fill="none" stroke="#b8d9cd" stroke-width="2"/></g><g class="ocean-coral" data-ocean-object="coral" stroke="#dfaa87" stroke-width="10" stroke-linecap="round" fill="none"><path d="M100 391V320m0 30-26-27m26 40 30-32m-56-8v-19m56 27v-24m-30 13 18-22"/><path d="M155 402v-45m0 15 20-18m-20 30-17-16" stroke="#90bcaa" stroke-width="8"/></g><g class="ocean-bell" data-ocean-object="bell"><path d="M505 0V251" stroke="#9bc2bb" stroke-width="2"/><path d="M473 301v-21a32 32 0 0 1 64 0v21l9 12h-82Z" fill="#e7b775"/><circle cx="505" cy="282" r="13" fill="#285b65" stroke="#f5d5a5" stroke-width="4"/><path d="M464 316h82" stroke="#dfa05f" stroke-width="7" stroke-linecap="round"/><path class="ocean-bell-light" d="m489 318-29 83h90l-29-83" fill="#f5d5a5" opacity=".12"/></g><g fill="#c9e0d5" opacity=".8"><path d="m402 90 15 6-15 6 3-6Z"/><path d="m429 104 12 5-12 5 2-5Z"/><path d="m391 111 10 4-10 4 2-4Z"/></g><text x="25" y="416" fill="#c5ded6" font-family="sans-serif" font-size="12" letter-spacing="2">A SMALL WORLD / MADE OF PATHS</text></svg></div>
+      <fieldset class="experiment-controls scene-controls" disabled data-scene-controls><legend class="sr-only">Explore the scene</legend><button type="button" data-scene-choice="whale" aria-pressed="false">Follow the whale</button><button type="button" data-scene-choice="coral" aria-pressed="false">Visit the garden</button><button type="button" data-scene-choice="bell" aria-pressed="false">Light the diving bell</button><button type="button" data-scene-reset>Reset scene</button></fieldset>
+      <div class="scene-note" id="scene-note" role="status"><h4 data-scene-heading>Every detail is a way in.</h4><p data-scene-copy>Choose the whale, the garden or the diving bell. Each reveals a different layer of the same small world.</p></div>
+      <footer class="experiment-footer"><p><strong>Under the surface</strong> Original SVG paths, layered state changes and labelled HTML buttons. The same controls work by keyboard and touch.</p><a href="https://github.com/SamOBrienOlinger/SamOBrienOlinger/blob/pro-time/experiments.html">Explore the SVG artwork ↗</a></footer>
+    </article>
+  </div>
+</section>
+
+<section id="about" class="portfolio-section creative-about" aria-labelledby="about-title"><div class="about-intro-block"><p class="eyebrow">About / The person behind the interfaces</p><h2 id="about-title">Curious about people.<br>Creative with the browser.</h2><p>I'm a software developer with a background in social research and community work. I build learning experiences and useful interfaces that give people a way to explore ideas for themselves.</p><p>Research helps me question assumptions. Community work keeps the purpose visible. Frontend development is where I turn those interests into something you can use.</p><a class="text-link" href="#career-background">Qualifications and experience &#8595;</a></div>
+        <section class="approach-research portfolio-section" id="research" aria-labelledby="research-title">
+          <div class="section-heading"><div><p class="eyebrow">A foundation in evidence</p><h2 id="research-title">Research</h2></div><p>My sociology background shapes how I frame a problem, examine assumptions and make complex information useful. These publications show the research behind that approach.</p></div>
+          <div class="publication-list selected-publications"><a class="publication" href="https://www.routledge.com/Routledge-International-Handbook-of-Police-Ethnography/Fleming-Charman/p/book/9780367539399"><img class="publication-cover" src="assets/images/routledge-international-handbook-police-ethnography.webp" width="300" height="450" alt="" loading="lazy" decoding="async"><span class="publication-copy"><span class="publication-meta">Chapter author · Routledge · 2023</span><strong>Police Ethnography and Human Agency</strong><span class="publication-relevance">Chapter 34 in the Routledge International Handbook of Police Ethnography. A foundation for thinking about agency and the context of police decisions.</span></span></a>
+<a class="publication" href="https://link.springer.com/book/10.1057/9781137490452"><img class="publication-cover" src="assets/images/police-race-culture-new-ireland.webp" width="180" height="277" alt="" loading="lazy" decoding="async"><span class="publication-copy"><span class="publication-meta">Author · Palgrave Macmillan · 2016</span><strong>Police, Race and Culture in the ‘New Ireland’</strong><span class="publication-relevance">A sociological study of policing, race and culture. This research informs my interest in rights, institutions and everyday encounters.</span></span></a></div>
+          <details class="accordion focus-overview research-overview approach-play" id="research-panel">
+            <summary><div class="focus-label"><h3>Policy and collaborative research</h3><p>Education, equality, youth programmes and care.</p></div><span class="accordion-icon" aria-hidden="true"></span></summary>
+            <div class="accordion-content"><div id="research-publications"><h4 class="research-publications-title">Selected contributions</h4><div class="publication-list"><a class="publication" href="https://www.aontas.com/assets/resources/Submissions/Equality%20Acts%20Consultation%20Paper_AONTAS%202021.docx.pdf"><img class="publication-cover" src="assets/images/aontas-equality-acts-2021.webp" width="1058" height="1503" alt="" loading="lazy" decoding="async"><span class="publication-copy"><span class="publication-meta">Contributor · AONTAS · 2021</span><strong>Review of the Equality Acts</strong><span class="publication-relevance">A policy submission bringing an adult and community education perspective to equality legislation.</span></span></a>
+<a class="publication" href="https://www.aontas.com/assets/resources/Submissions/AONTAS%20Submission_NAP%202022-2026.pdf"><img class="publication-cover" src="assets/images/aontas-equity-access-2022-2026.webp" width="1043" height="1497" alt="" loading="lazy" decoding="async"><span class="publication-copy"><span class="publication-meta">Contributor · AONTAS · 2021</span><strong>National Plan for Equity of Access to Higher Education 2022–2026</strong><span class="publication-relevance">A submission on participation, equity and routes into higher education.</span></span></a>
+<a class="publication" href="https://www.aontas.com/assets/resources/CEN%20Census/CEN%20Census%20Policy%20Paper.pdf"><img class="publication-cover" src="assets/images/community-education-covid-19.webp" width="1077" height="1321" alt="" loading="lazy" decoding="async"><span class="publication-copy"><span class="publication-meta">AONTAS policy context · 2021</span><strong>Educational Equality is Central to Ireland’s Recovery</strong><span class="publication-relevance">An AONTAS policy paper by Dr Niamh O’Reilly, included as context for my community education work. It examines learner needs and the effects of the COVID-19 pandemic.</span></span></a>
+<a class="publication" href="https://www.researchgate.net/publication/301485569_Elder_Abuse_Context_and_Theory_Finland_Ireland_Italy_and_Romania"><img class="publication-cover" src="assets/images/elder-abuse-context-theory.webp" width="845" height="1154" alt="" loading="lazy" decoding="async"><span class="publication-copy"><span class="publication-meta">Contributing author · Erasmus+ S.T.AGE · 2016</span><strong>Elder Abuse, Context and Theory</strong><span class="publication-relevance">A comparative research report covering Finland, Ireland, Italy and Romania.</span></span></a>
+<a class="publication" href="https://www.drugsandalcohol.ie/23242/1/ValueforMoneyYouthProjects.pdf"><img class="publication-cover" src="assets/images/value-for-money-youth-programmes.webp" width="1058" height="1466" alt="" loading="lazy" decoding="async"><span class="publication-copy"><span class="publication-meta">Literature review co-author · 2014</span><strong>Value for Money and Policy Review of Youth Programmes</strong><span class="publication-relevance">With John Bamber: the literature review in Appendix 4. The full policy review is a Department of Children and Youth Affairs publication.</span></span></a>
+<a class="publication publication-text" href="https://www.linkedin.com/pulse/acceptable-level-racism-research-clearly-shows-proper-sam"><span class="publication-year">2015</span><span class="publication-copy"><span class="publication-meta">Contributor · Age Action · 2015</span><strong>Intercultural Care Home Project</strong><span class="publication-relevance">Contributed to a project examining intercultural experiences in residential care. Read project background: the historical report PDF is currently unavailable.</span></span></a></div><p class="research-note">Authorship and contributions vary by publication. The linked source is the authoritative record. <a class="text-link" href="https://github.com/SamOBrienOlinger/SamOBrienOlinger/blob/pro-time/docs/research-and-background.md">Read the research and background notes</a></p></div></div>
+          </details>
+        </section>
+
+        <section class="approach-community portfolio-section" id="people" aria-labelledby="people-title">
+          <div class="section-heading"><div><p class="eyebrow">Work in context</p><h2 id="people-title">People</h2></div><p>More than a decade in the community and voluntary sector informs the questions I bring to software: who needs this, what gets in their way, and how can it be clearer?</p></div>
+          <div class="contribution-grid">
+            <article><h3>Local connection</h3><p>As a co-founder of Saggart &amp; Citywest Together, I connect community work with a website for local information, shared history and participation.</p><a class="text-link" href="case-studies/saggart-citywest.html">Read the community case study</a></article>
+            <article><h3>Learning and participation</h3><p>My work in adult and community education includes consultation with education organisations and contributions to policy on equality and access.</p><a class="text-link" href="#research">Explore the research</a></article>
+            <article><h3>Rights in everyday life</h3><p>Research into policing, culture and social inclusion informs learning projects that let people consider a situation, compare perspectives and examine sources.</p><a class="text-link" href="case-studies/stopped-both-sides.html">Read the learning case study</a></article>
+          </div>
+          <details class="accordion focus-overview people-overview approach-simplify" id="people-panel">
+            <summary><div class="focus-label"><h3>How I approach the work</h3><p>Understand the context. Make the information clear. Build and review.</p></div><span class="accordion-icon" aria-hidden="true"></span></summary>
+            <div class="accordion-content"><ul class="approach-principles"><li><strong>Start with people and context.</strong> Draw on research, community knowledge and the purpose of the resource.</li><li><strong>Make complexity explorable.</strong> Use clear language, visible choices and supporting evidence.</li><li><strong>Keep the work inspectable.</strong> Publish source code, document decisions and distinguish what has been built from what still needs evaluation.</li></ul><a class="text-link" href="https://www.linkedin.com/in/sam-o-brien-olinger-b658283a/">More about my experience on LinkedIn</a></div>
+          </details>
+        </section>
+</section>
+      </div></div></div>
+    </div>
+
+    <section class="section background-section" aria-labelledby="background-title">
+      <div class="container background-layout"><div class="background-copy"><p class="eyebrow">Connected experience</p><h2 id="background-title">Background</h2><p class="background-intro">Research, software and community work are complementary parts of my practice.</p>
+        <ul class="credential-list">
+          <li><h3>PhD in Sociology</h3><p>University College Dublin</p><a class="text-link" href="assets/images/credentials/phd-sociology-certificate.jpg">View degree certificate</a></li>
+          <li><h3>Diploma in Full Stack Software Development</h3><p>Code Institute · Advanced Front End</p><a class="text-link" href="https://www.credential.net/profile/samobrienolinger167622/wallet">View credential</a></li>
+          <li><h3>Community and voluntary sector</h3><p>More than a decade working across social inclusion, education and community development.</p></li>
+          <li><h3>Community co-founder</h3><p>Saggart &amp; Citywest Together</p><a class="text-link" href="case-studies/saggart-citywest.html">See the project in context</a></li>
+        </ul>
+      </div><div class="about-copy"><figure class="credentials-venn" id="career-background" aria-labelledby="credentials-title" data-credentials-venn>
+            <figcaption id="credentials-title" class="sr-only">Education and professional experience</figcaption>
+            <div class="credentials-venn-canvas">
+            <svg viewBox="300 20 930 930" aria-hidden="true" focusable="false">
+              <defs>
+                <linearGradient id="venn-blue-glass" x1="0" y1="0" x2="0.35" y2="1">
+                  <stop offset="0" stop-color="#a9d6f5" stop-opacity=".34" />
+                  <stop offset="1" stop-color="#78b3de" stop-opacity=".24" />
+                </linearGradient>
+                <clipPath id="venn-clip-0" clipPathUnits="userSpaceOnUse"><circle cx="590" cy="310" r="275" /></clipPath>
+                <clipPath id="venn-clip-1" clipPathUnits="userSpaceOnUse"><circle cx="940" cy="310" r="275" /></clipPath>
+                <clipPath id="venn-clip-2" clipPathUnits="userSpaceOnUse"><circle cx="590" cy="650" r="280" /></clipPath>
+                <clipPath id="venn-clip-3" clipPathUnits="userSpaceOnUse"><circle cx="940" cy="650" r="280" /></clipPath>
+                <mask id="venn-exclude-gold" maskUnits="userSpaceOnUse" x="285" y="0" width="970" height="980">
+                  <rect x="285" y="0" width="970" height="980" fill="white" />
+                  <circle cx="590" cy="650" r="280" fill="black" />
+                  <circle cx="940" cy="650" r="280" fill="black" />
+                </mask>
+                <mask id="venn-exclude-teal" maskUnits="userSpaceOnUse" x="285" y="0" width="970" height="980">
+                  <rect x="285" y="0" width="970" height="980" fill="white" />
+                  <circle cx="940" cy="310" r="275" fill="black" />
+                  <circle cx="940" cy="650" r="280" fill="black" />
+                </mask>
+                <mask id="venn-exclude-peach" maskUnits="userSpaceOnUse" x="285" y="0" width="970" height="980">
+                  <rect x="285" y="0" width="970" height="980" fill="white" />
+                  <circle cx="590" cy="310" r="275" fill="black" />
+                  <circle cx="590" cy="650" r="280" fill="black" />
+                </mask>
+                <mask id="venn-exclude-lavender" maskUnits="userSpaceOnUse" x="285" y="0" width="970" height="980">
+                  <rect x="285" y="0" width="970" height="980" fill="white" />
+                  <circle cx="590" cy="310" r="275" fill="black" />
+                  <circle cx="940" cy="310" r="275" fill="black" />
+                </mask>
+                <mask id="venn-exclude-sage" maskUnits="userSpaceOnUse" x="285" y="0" width="970" height="980">
+                  <rect x="285" y="0" width="970" height="980" fill="white" />
+                  <circle cx="940" cy="650" r="280" fill="black" />
+                </mask>
+                <mask id="venn-exclude-rose" maskUnits="userSpaceOnUse" x="285" y="0" width="970" height="980">
+                  <rect x="285" y="0" width="970" height="980" fill="white" />
+                  <circle cx="590" cy="650" r="280" fill="black" />
+                </mask>
+                <mask id="venn-exclude-sand" maskUnits="userSpaceOnUse" x="285" y="0" width="970" height="980">
+                  <rect x="285" y="0" width="970" height="980" fill="white" />
+                  <circle cx="940" cy="310" r="275" fill="black" />
+                </mask>
+                <mask id="venn-exclude-slate" maskUnits="userSpaceOnUse" x="285" y="0" width="970" height="980">
+                  <rect x="285" y="0" width="970" height="980" fill="white" />
+                  <circle cx="590" cy="310" r="275" fill="black" />
+                </mask>
+              </defs>
+              <!-- Equal blue bases, exact intersection colours, then outlines and labels. -->
+              <g class="credential-circle" data-credential-circle aria-hidden="true"><circle cx="590" cy="310" r="275" /></g>
+              <g class="credential-circle" data-credential-circle aria-hidden="true"><circle cx="940" cy="310" r="275" /></g>
+              <g class="credential-circle" data-credential-circle aria-hidden="true"><circle cx="590" cy="650" r="280" /></g>
+              <g class="credential-circle" data-credential-circle aria-hidden="true"><circle cx="940" cy="650" r="280" /></g>
+              <g class="credential-overlap credential-overlap--gold" data-overlap-circles="0 1" aria-hidden="true">
+                <g clip-path="url(#venn-clip-0)"><g clip-path="url(#venn-clip-1)"><rect x="285" y="0" width="970" height="980" mask="url(#venn-exclude-gold)" /></g></g>
+              </g>
+              <g class="credential-overlap credential-overlap--teal" data-overlap-circles="0 2" aria-hidden="true">
+                <g clip-path="url(#venn-clip-0)"><g clip-path="url(#venn-clip-2)"><rect x="285" y="0" width="970" height="980" mask="url(#venn-exclude-teal)" /></g></g>
+              </g>
+              <g class="credential-overlap credential-overlap--peach" data-overlap-circles="1 3" aria-hidden="true">
+                <g clip-path="url(#venn-clip-1)"><g clip-path="url(#venn-clip-3)"><rect x="285" y="0" width="970" height="980" mask="url(#venn-exclude-peach)" /></g></g>
+              </g>
+              <g class="credential-overlap credential-overlap--lavender" data-overlap-circles="2 3" aria-hidden="true">
+                <g clip-path="url(#venn-clip-2)"><g clip-path="url(#venn-clip-3)"><rect x="285" y="0" width="970" height="980" mask="url(#venn-exclude-lavender)" /></g></g>
+              </g>
+              <g class="credential-overlap credential-overlap--sage" data-overlap-circles="0 1 2" aria-hidden="true">
+                <g clip-path="url(#venn-clip-0)"><g clip-path="url(#venn-clip-1)"><g clip-path="url(#venn-clip-2)"><rect x="285" y="0" width="970" height="980" mask="url(#venn-exclude-sage)" /></g></g></g>
+              </g>
+              <g class="credential-overlap credential-overlap--rose" data-overlap-circles="0 1 3" aria-hidden="true">
+                <g clip-path="url(#venn-clip-0)"><g clip-path="url(#venn-clip-1)"><g clip-path="url(#venn-clip-3)"><rect x="285" y="0" width="970" height="980" mask="url(#venn-exclude-rose)" /></g></g></g>
+              </g>
+              <g class="credential-overlap credential-overlap--sand" data-overlap-circles="0 2 3" aria-hidden="true">
+                <g clip-path="url(#venn-clip-0)"><g clip-path="url(#venn-clip-2)"><g clip-path="url(#venn-clip-3)"><rect x="285" y="0" width="970" height="980" mask="url(#venn-exclude-sand)" /></g></g></g>
+              </g>
+              <g class="credential-overlap credential-overlap--slate" data-overlap-circles="1 2 3" aria-hidden="true">
+                <g clip-path="url(#venn-clip-1)"><g clip-path="url(#venn-clip-2)"><g clip-path="url(#venn-clip-3)"><rect x="285" y="0" width="970" height="980" mask="url(#venn-exclude-slate)" /></g></g></g>
+              </g>
+              <g class="credential-overlap credential-overlap--centre" data-overlap-circles="0 1 2 3" aria-hidden="true">
+                <g clip-path="url(#venn-clip-0)"><g clip-path="url(#venn-clip-1)"><g clip-path="url(#venn-clip-2)"><g clip-path="url(#venn-clip-3)"><rect x="285" y="0" width="970" height="980" /></g></g></g></g>
+              </g>
+              <g class="credential-detail credential-detail--sociology" data-credential-detail aria-hidden="true">
+                <circle cx="590" cy="310" r="275" class="credential-outline" />
+              </g>
+              <g class="credential-detail credential-detail--development" data-credential-detail aria-hidden="true">
+                <circle cx="940" cy="310" r="275" class="credential-outline" />
+              </g>
+              <g class="credential-detail credential-detail--community" data-credential-detail aria-hidden="true">
+                <circle cx="590" cy="650" r="280" class="credential-outline" />
+              </g>
+              <g class="credential-detail credential-detail--service" data-credential-detail aria-hidden="true">
+                <circle cx="940" cy="650" r="280" class="credential-outline" />
+              </g>
+            </svg>
+            <div class="credential-labels">
+              <div class="credential-label credential-label--sociology" data-credential-label>
+                <a class="credential-statement" href="assets/images/credentials/phd-sociology-certificate.jpg" data-certificate-open><span class="credential-prefix">PhD in</span> <strong class="credential-accent">Sociology</strong></a>
+              </div>
+              <div class="credential-label credential-label--development" data-credential-label>
+                <a class="credential-statement" aria-label="Diploma in Software — Full Stack Software Development, view credential" href="https://www.credential.net/profile/samobrienolinger167622/wallet"><span class="credential-prefix">Diploma in</span> <strong class="credential-accent">Software</strong></a>
+              </div>
+              <div class="credential-label credential-label--community" data-credential-label>
+                <a class="credential-statement" aria-label="Experience in Community — over a decade in the community and voluntary sector, explore People" href="#people"><span class="credential-prefix">Experience in</span> <strong class="credential-accent">Community</strong></a>
+              </div>
+              <div class="credential-label credential-label--service" data-credential-label>
+                <a class="credential-statement" aria-label="Co-founder S&CT — Saggart and Citywest Together, visit the community website" href="https://samobrienolinger.github.io/saggart-and-citywest-together/"><span class="credential-prefix">Co-founder</span> <strong class="credential-accent">S&amp;CT</strong></a>
+              </div>
+            </div>
+            </div>
+          </figure><p class="diagram-caption">Four areas of experience, brought together in the work.</p></div></div>
+    </section>
+
+    <section class="section contact-section" id="contact" aria-labelledby="contact-title">
+      <div class="container contact-layout"><div class="contact-copy"><p class="eyebrow">Start a conversation</p><h2 id="contact-title">Let’s talk</h2><p>Have an idea for an interactive experience, a creative development project or a technical collaboration? I would be glad to hear about it.</p>
+        <div class="contact-actions"><a id="contact-email" class="contact-email" href="mailto:samobrienolinger@gmail.com">samobrienolinger@gmail.com</a><button class="button secondary" id="copy-email" type="button" hidden>Copy email address</button></div>
+        <p class="copy-email-status" id="copy-email-status" role="status" aria-live="polite"></p>
+        <div class="contact-profiles"><a class="text-link" href="https://www.linkedin.com/in/sam-o-brien-olinger-b658283a/" aria-label="Find me on LinkedIn">LinkedIn</a><a class="text-link" href="https://github.com/SamOBrienOlinger">GitHub</a></div>
+      </div></div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="container footer-inner"><p>© <span id="year">2026</span> Sam O’Brien-Olinger · Sam Tim Solutions</p><a class="back-to-top" href="#top">Back to top</a></div></footer>
+  <dialog class="certificate-dialog" id="phd-certificate-dialog" aria-labelledby="phd-certificate-title">
+    <header class="certificate-header">
+      <h2 id="phd-certificate-title">PhD in Sociology</h2>
+      <button class="certificate-close" type="button" aria-label="Close certificate" autofocus>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </header>
+    <figure class="certificate-image">
+      <div class="certificate-card">
+        <img src="assets/images/credentials/phd-sociology-certificate.jpg" width="1088" height="1557" loading="lazy" decoding="async" alt="Doctor of Philosophy degree certificate awarded to Sam Tim O’Brien Olinger by the National University of Ireland, Dublin.">
+      </div>
+    </figure>
+      </dialog>
+</body>
+</html>

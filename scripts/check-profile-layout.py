@@ -90,12 +90,19 @@ def main():
     for name in ('work', 'experience', 'research', 'approach', 'contact'):
         assert f'assets/profile/ux/nav-{name}.svg' in profile.assets, f'Missing navigation button: {name}'
         assert (f'#{name}', 0) in profile.links, f'Missing navigation destination: {name}'
-    assert 'I create bespoke digital experiences to empower people and connect communities.' in text
+    opening = text.split('<picture>', 1)[0]
+    assert re.search(r'^I (?:build|create|design|develop)\b.+', opening, re.M), \
+        'Opening needs a concise first-person description of the work'
+    assert '[Live portfolio](' in opening, 'Opening needs a direct portfolio link'
     for path in components:
         root = ET.parse(path).getroot()
         assert root.get('viewBox') and root.find('{http://www.w3.org/2000/svg}title') is not None, path
         assert not any('href' in key for node in root.iter() for key in node.attrib), path
-    assert 'interface; sign-in and account features require' in text, 'Preview limitation lost'
+    preview = text.split('### SpoodleSpace', 1)[1].split('### ', 1)[0].lower()
+    assert all(term in preview for term in ('preview', 'sample', 'account', 'backend')), \
+        'SpoodleSpace preview must explain its sample content and account/backend limits'
+    assert re.search(r'accounts?[^.]+(?:unavailable|require)', preview), \
+        'Account availability in the public preview must be explicit'
     print('PASS: all nine project site/code links visible; navigation resolves; all assets referenced; '
           'all previews visible; 19 valid self-contained SVGs; five navigation buttons; '
           'no page scripts or table layout.')

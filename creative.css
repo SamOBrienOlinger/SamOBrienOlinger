@@ -1,0 +1,75 @@
+/* The creative portfolio layer: original composition, shared colour and motion. */
+:root { --bg:#f5f4ed; --paper:var(--bg); --surface:#fffef8; --soft:#eeeee4; --ink:#142f37; --muted:#506169; --line:#d5dcd4; --accent:#17665e; --control-line:#7c928b; --motion-fast:180ms; --motion-state:320ms; --ease-state:cubic-bezier(.22,1,.36,1); }
+html[data-theme="dark"] { --bg:#101f26; --paper:var(--bg); --surface:#182d35; --soft:#1b3037; --ink:#eff2e9; --muted:#bbccc9; --line:#3d5358; --accent:#a5d8c6; --control-line:#789b98; }
+.portfolio-page .hero-layout { display:grid; grid-template-columns:minmax(0,1fr); gap:2.5rem; align-items:start; }
+.portfolio-page .hero-copy { display:block; }
+.portfolio-page .hero { padding-block:clamp(2rem,4vw,4rem) 1.5rem; }
+.portfolio-page .hero-role { font-size:.8125rem; text-transform:uppercase; letter-spacing:.08em; margin-bottom:2rem; }
+.portfolio-page .hero #hero-title { display:block; max-width:15ch; font-size:clamp(2.8rem,5.1vw,5rem); font-weight:500; line-height:1.04; letter-spacing:-.065em; margin:0 0 1.35rem; }
+.portfolio-page .hero #hero-title em { font-family:Georgia,serif; font-weight:400; color:var(--accent); }
+.portfolio-page .hero .lede { max-width:40ch; font-size:1rem; line-height:1.65; }
+.portfolio-page .hero .actions { display:flex; flex-wrap:wrap; align-items:center; margin-top:1.4rem; gap:.5rem 1.25rem; }
+.portfolio-page .hero .actions .text-link { padding-block:.8rem; font-size:.9375rem; }
+.hero-signature { display:flex; align-items:center; gap:1.25rem; margin-top:2rem; }
+.portfolio-page .hero-signature .hero-image { flex:0 0 28%; width:28%; max-width:9rem; margin:0; }
+.portfolio-page .hero-signature .hero-image img { width:100%; height:auto; border-radius:.2rem; box-shadow:none; }
+.hero-signature p { margin:0; font-size:.875rem; line-height:1.5; }
+.hero-signature p > span { display:inline; font-weight:600; }
+.hero-signature small { display:block; margin-top:.4rem; color:var(--muted); font-size:.75rem; }
+.hero-footnote { display:flex; align-items:center; gap:.65rem; margin:2rem 0 0; padding-top:1rem; border-top:1px solid var(--line); color:var(--muted); font-size:.75rem; }
+.availability-mark { flex:0 0 .4rem; width:.4rem; height:.4rem; border-radius:50%; background:var(--accent); }
+.portfolio-page .featured-projects { display:block; }
+.portfolio-page .featured-project { display:grid; grid-template-columns:minmax(0,1fr); gap:1.75rem; padding-block:0 3.5rem; margin-bottom:3.5rem; border-bottom:1px solid var(--line); }
+.portfolio-page .featured-project:last-child { margin-bottom:0; }
+.portfolio-page .featured-project-image { align-self:start; border-radius:.35rem; }
+.portfolio-page .featured-project-copy > p { font-size:1rem; }
+.frontend-decision { border-top:1px solid var(--line); padding-top:1rem; margin-top:1rem; font-size:.875rem!important; }
+.frontend-decision strong { display:block; font-size:.75rem; letter-spacing:.04em; text-transform:uppercase; color:var(--ink); margin-bottom:.4rem; }
+.demo-jump { margin-block:.5rem; }
+.creative-about { border-top:1px solid var(--line); }
+.about-intro-block { max-width:56rem; margin-bottom:3rem; }
+.about-intro-block h2 { font-size:clamp(2.3rem,4.4vw,4rem); font-weight:500; line-height:1.1; letter-spacing:-.05em; }
+.about-intro-block > p:not(.eyebrow) { max-width:60ch; color:var(--muted); }
+.creative-about .portfolio-section { padding-block:2.5rem; }
+.creative-about .section-heading { margin-bottom:2rem; }
+.creative-about .section-heading h2 { font-size:clamp(1.7rem,3vw,2.3rem); }
+.portfolio-page .background-section { padding-block:3rem; }
+.portfolio-page .credentials-venn { max-width:26rem; }
+.portfolio-page .site-footer { border-top:1px solid var(--line); }
+.portfolio-page :is(button,input,select,textarea):focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
+.portfolio-page :is(input,select,textarea) { font:inherit; max-width:100%; }
+@media(min-width:64rem) {
+ .portfolio-page .hero-layout { grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr); grid-template-rows:repeat(4,min-content) 1fr; grid-template-areas:"intro sample" "title sample" "lede sample" "actions sample" "signature sample"; column-gap:clamp(2rem,4vw,5rem); row-gap:0; }
+ .portfolio-page .hero-introduction { grid-area:intro; }
+ .portfolio-page .hero #hero-title { grid-area:title; }
+ .portfolio-page .hero .encounter-sample { grid-area:sample; }
+ .portfolio-page .hero .lede { grid-area:lede; }
+ .portfolio-page .hero .actions { grid-area:actions; }
+ .portfolio-page .hero-signature { grid-area:signature; align-self:start; }
+ .portfolio-page .featured-project { grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); gap:clamp(2rem,5vw,5rem); align-items:start; }
+ .portfolio-page .featured-project:nth-child(3) .featured-project-image { grid-column:2; grid-row:1; }
+ .portfolio-page .featured-project:nth-child(3) .featured-project-copy { grid-column:1; grid-row:1; }
+}
+@media(min-width:90rem) { .portfolio-page .container { max-width:86rem; } }
+@media(max-width:25rem) { .hero-signature { gap:.75rem; } .hero-signature p { font-size:.8125rem; } }
+/* The working role controls remain part of the first phone screen. */
+@media(max-width:63.99rem) {
+ .portfolio-page .hero-layout { display:flex; flex-direction:column; gap:1.35rem; }
+ .portfolio-page .hero-copy { display:contents; }
+ .portfolio-page .hero-introduction { order:0; }
+ .portfolio-page .hero-role { margin-bottom:0; font-size:.75rem; }
+ .portfolio-page .hero #hero-title { order:1; max-width:23ch; margin-bottom:0; font-size:clamp(2.25rem,5.5vw,3.5rem); }
+ .portfolio-page .hero .encounter-sample { order:2; width:100%; display:flex; flex-direction:column; }
+ .portfolio-page .hero .encounter-sample > .encounter-topline { order:0; }
+ .portfolio-page .hero .encounter-sample > h2 { order:1; font-size:clamp(1.7rem,4.5vw,2.8rem); margin-block:1rem; }
+ .portfolio-page .hero .encounter-role-picker { order:2; margin-bottom:1rem; }
+ .portfolio-page .hero .encounter-scene { order:3; }
+ .portfolio-page .hero .encounter-turn { order:4; }
+ .portfolio-page .hero .encounter-footer { order:5; }
+ .portfolio-page .hero .encounter-sample > .demo-footnote { order:6; }
+ .portfolio-page .hero .encounter-sample > noscript { order:7; }
+ .portfolio-page .hero .lede { order:3; max-width:52ch; }
+ .portfolio-page .hero .actions { order:4; margin-top:0; }
+ .portfolio-page .hero-signature { order:5; margin-top:0; }
+}
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } .portfolio-page *, .portfolio-page *::before, .portfolio-page *::after { animation-duration:.01ms!important; transition-duration:.01ms!important; } }

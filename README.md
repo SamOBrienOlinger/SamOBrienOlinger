@@ -1,13 +1,21 @@
 # <img src="assets/profile/portfolio-logo.png" width="36" alt=""> Sam Tim Solutions
 
-**Sam O’Brien-Olinger · Software & Community Development · Dublin, Ireland**
+**Sam O’Brien-Olinger · Software developer and social researcher · Dublin, Ireland**
+
+I build accessible digital tools for learning and participation, informed by social research, policy analysis and community experience.
+
+[Live portfolio](https://samobrienolinger.github.io/SamOBrienOlinger/#top) · [Project collection](#work) · [Research](#research) · [Contact](#contact)
+
+- **Try a frontend detail:** The `pro-time` portfolio preview includes a small, optional perspective-switch interaction in its featured work section. [Inspect the component](perspective-mini.js).
+- **Interactive learning:** [Stopped: Both Sides](https://samobrienolinger.github.io/stopped-both-sides/) explores rights and decisions through public and Garda perspectives.
+- **Community information and digital inclusion:** [Saggart & Citywest Together](https://samobrienolinger.github.io/saggart-and-citywest-together/) brings together local knowledge, practical guidance and opportunities for participation.
+- **Migration and settlement:** [Journeys to Ireland](https://samobrienolinger.github.io/My-New-Life-in-Ireland/) uses fictional characters, source-linked explanations and practical information for public learning.
+- **Frontend and API development:** [SpoodleSpace’s UI preview](https://samobrienolinger.github.io/spoodle-space-pp5/) demonstrates the interface; the [API source](https://github.com/SamOBrienOlinger/drf-spoodle-space) documents the backend.
 
 <picture>
   <source media="(max-width: 680px)" srcset="assets/profile/ui/hero-mobile.svg">
   <img src="assets/profile/ui/hero.svg" width="100%" alt="Curiosity. Creativity. Purpose. A pod of sperm whales beneath a diver.">
 </picture>
-
-I create bespoke digital experiences to empower and connect communities.
 
 <p>
   <a href="https://samobrienolinger.github.io/SamOBrienOlinger/"><img src="assets/profile/ux/portfolio.svg" width="144" height="48" alt="Visit the Sam Tim Solutions portfolio"></a>
@@ -30,7 +38,7 @@ I create bespoke digital experiences to empower and connect communities.
 <a name="explore-my-work"></a>
 <h2><picture><source media="(max-width: 680px)" srcset="assets/profile/ux/work-mobile.svg"><img src="assets/profile/ux/work.svg" width="100%" alt="Explore my work"></picture></h2>
 
-Community resources, full-stack applications and playful learning. Open a site to try it, or view the code to see how it is built.
+This GitHub profile brings together community information resources, interactive learning and full-stack applications. Open a project to explore the resource or inspect the source code. The portfolio presents seven featured projects together. Each project opens in its own accordion.
 
 ### Saggart & Citywest Together
 
@@ -58,7 +66,7 @@ A dog-community application with profiles, posts, comments, likes and following,
   <a href="https://github.com/SamOBrienOlinger/spoodle-space-pp5"><img src="assets/profile/ux/source.svg" width="144" height="48" alt="View the SpoodleSpace frontend code"></a>
 </p>
 
-The preview shows the interface; sign-in and account features require the configured backend. [View the backend API code](https://github.com/SamOBrienOlinger/drf-spoodle-space).
+The public preview uses sample content and local drafting. Accounts and live API activity are unavailable in that deployment; the full application requires a configured backend. [View the backend API code](https://github.com/SamOBrienOlinger/drf-spoodle-space).
 
 ### Beaver v Otter
 
@@ -75,7 +83,9 @@ Ten data centres. Two animals. One river. A choice-based game exploring the dyna
 
 ### More to explore
 
-#### A New Life in Ireland
+<a name="a-new-life-in-ireland"></a>
+
+#### Journeys to Ireland
 
 <a href="https://samobrienolinger.github.io/My-New-Life-in-Ireland/"><img src="assets/profile/projects/journeys-ireland-hero.webp" width="560" alt="People walking beside a river, with rural fields and a welcoming city in the distance."></a>
 
@@ -83,8 +93,8 @@ Ten data centres. Two animals. One river. A choice-based game exploring the dyna
 Every journey to Ireland is different. Follow one of twelve fictional people through choices, circumstances and life in Ireland.
 
 <p>
-  <a href="https://samobrienolinger.github.io/My-New-Life-in-Ireland/"><img src="assets/profile/ux/live.svg" width="140" height="48" alt="Explore A New Life in Ireland"></a>
-  <a href="https://github.com/SamOBrienOlinger/My-New-Life-in-Ireland"><img src="assets/profile/ux/source.svg" width="144" height="48" alt="View the A New Life in Ireland source code"></a>
+  <a href="https://samobrienolinger.github.io/My-New-Life-in-Ireland/"><img src="assets/profile/ux/live.svg" width="140" height="48" alt="Explore Journeys to Ireland"></a>
+  <a href="https://github.com/SamOBrienOlinger/My-New-Life-in-Ireland"><img src="assets/profile/ux/source.svg" width="144" height="48" alt="View the Journeys to Ireland source code"></a>
 </p>
 
 #### Stopped: Both Sides
@@ -167,12 +177,12 @@ Executive Officer, bringing software development together with a background in p
 <a name="a-foundation-in-evidence"></a>
 <h2><picture><source media="(max-width: 680px)" srcset="assets/profile/ux/research-mobile.svg"><img src="assets/profile/ux/research.svg" width="100%" alt="Research and writing"></picture></h2>
 
-**PhD in Sociology, University College Dublin.** Research shapes how I understand people, test assumptions and design for context.
+**PhD in Sociology, University College Dublin.** My work draws on applied social research and policy analysis to examine context, interpret evidence and communicate complex information for different audiences.
 
 [Police, Race and Culture in the ‘New Ireland’](https://link.springer.com/book/10.1057/9781137490452) · Author, Palgrave Macmillan<br>
-[Routledge International Handbook of Police Ethnography](https://www.routledge.com/Routledge-International-Handbook-of-Police-Ethnography/Fleming-Charman/p/book/9780367539399) · Contributing author<br>
+[Routledge International Handbook of Police Ethnography](https://www.routledge.com/Routledge-International-Handbook-of-Police-Ethnography/Fleming-Charman/p/book/9780367539399) · Author of Chapter 34, “Police Ethnography and Human Agency”<br>
 
-[Research & background](docs/research-and-background.md)
+[Research & background](docs/research-and-background.md) · [Practice, sector language and current sources](docs/practice-and-language.md)
 
 <a name="approach"></a>
 <a name="people-first-then-the-technology"></a>
@@ -180,7 +190,7 @@ Executive Officer, bringing software development together with a background in p
 
 **Understand the people. Simplify the information. Build something useful.**
 
-My background spans sociology, public policy, education and community development. I bring that perspective to frontend and backend work, with attention to accessibility, maintainability and clear user experience.
+My background spans sociology, public policy, adult education and community development. I bring that experience to frontend and backend development, with attention to accessible design, clear communication and the difference between implemented features and evaluated outcomes.
 
 Diploma in Full Stack Software Development · Code Institute, Advanced Front End · [View credential](https://www.credential.net/profile/samobrienolinger167622/wallet)
 
@@ -188,7 +198,7 @@ Diploma in Full Stack Software Development · Code Institute, Advanced Front End
 <a name="good-things-start-with-a-conversation"></a>
 <h2><picture><source media="(max-width: 680px)" srcset="assets/profile/ux/contact-mobile.svg"><img src="assets/profile/ux/contact.svg" width="100%" alt="Let’s talk"></picture></h2>
 
-Have a digital project, a research question or a community idea? I’d be glad to hear about it.
+I welcome conversations with community organisations, charities, researchers, educators and public-interest initiatives about digital resources, learning and collaboration. Potential areas include accessible information resources, scenario-based learning, knowledge translation and community-informed project development. A first conversation can establish the purpose, intended users, partners and realistic scope.
 
 <p>
   <a href="mailto:samobrienolinger@gmail.com"><img src="assets/profile/ui/email.svg" width="188" height="48" alt="Email Sam O’Brien-Olinger"></a>
@@ -200,10 +210,18 @@ Have a digital project, a research question or a community idea? I’d be glad t
 
 [Portfolio](https://samobrienolinger.github.io/SamOBrienOlinger/) · [Back to work](#work)
 
+<a name="portfolio-entity-relationship-diagram"></a>
+
 ## Portfolio entity relationship diagram
 
-The portfolio is authored in HTML. It contains nine software project cards, each with preview artwork and links, and a separate background section with four credentials. The carousel reads the project data from the repository’s front-end source and renders the cards dynamically.
+The website features four projects with dedicated case-study pages: Stopped: Both Sides, Saggart & Citywest Together, SpoodleSpace and Journeys to Ireland. AllyIndex, Beaver v Otter and Know Yellowknife are featured alongside them, with direct links to their live resources and code. This GitHub profile retains the broader nine-project collection above.
+
+Website content is authored in HTML. Native HTML disclosures provide the seven project accordions. JavaScript progressively enhances navigation, themes and credential interactions. The diagram below shows the basic relationship between cards, their images and the credentials.
+
+[Case-study pages and maintenance](docs/repository-guide.md#case-study-maintenance) · [Preview image sources](docs/pro-time-preview-sources.md) · [Local setup and release guidance](docs/repository-guide.md)
 
 [![The portfolio contains project cards and credentials. Every project card has preview artwork.](docs/diagrams/portfolio-projects-and-credentials.svg)](docs/diagrams/portfolio-projects-and-credentials.svg)
 
 <sub>© 2026 Sam O’Brien-Olinger · Sam Tim Solutions · [Setup & credits](docs/repository-guide.md) · [Profile maintenance](docs/profile-layout.md)</sub>
+
+The homepage's **The Work** and **The Approach** sections are independently expandable. The Approach contains separate Research and The People accordions. Section links open the relevant panel and its ancestors without opening supplementary details automatically.

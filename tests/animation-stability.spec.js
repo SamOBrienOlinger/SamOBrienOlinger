@@ -1,7 +1,18 @@
 const { test, expect } = require('@playwright/test');
 
+// Open the native disclosure ancestors without navigating or focusing a label.
+// Animation tests can then control when the diagram first enters the viewport.
+async function openExperience(page) {
+  await page.locator('#approach-panel, #people-section-panel').evaluateAll(panels => {
+    panels.forEach(panel => { panel.open = true; });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  });
+  await expect(page.locator('#approach-panel')).toHaveAttribute('open', '');
+  await expect(page.locator('#people-section-panel')).toHaveAttribute('open', '');
+}
+
 test('the first completed Venn reveal stays fixed when delayed fonts arrive', async ({ page }, testInfo) => {
-  test.skip(!['Android Chrome 360', 'iOS WebKit 375'].includes(testInfo.project.name),
+  test.skip(!['Android Chrome 360', 'iOS WebKit 375', 'Desktop Firefox'].includes(testInfo.project.name),
     'Check animation stability once per browser engine.');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   let releaseFonts;
@@ -13,7 +24,8 @@ test('the first completed Venn reveal stays fixed when delayed fonts arrive', as
     await route.continue();
   });
   await page.exposeFunction('releaseVennTestFonts', releaseFonts);
-  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.goto('./', { waitUntil: 'domcontentloaded' });
+  await openExperience(page);
   // A fix may wait for fonts before revealing; the fallback lets it proceed.
   const fallback = setTimeout(releaseFonts, 6000);
   try {
@@ -85,7 +97,7 @@ test('the first completed Venn reveal stays fixed when delayed fonts arrive', as
 });
 
 test('stalled fonts cannot hide the diagram or shift it when they eventually arrive', async ({ page }, testInfo) => {
-  test.skip(!['Android Chrome 360', 'iOS WebKit 375'].includes(testInfo.project.name),
+  test.skip(!['Android Chrome 360', 'iOS WebKit 375', 'Desktop Firefox'].includes(testInfo.project.name),
     'Check the stalled-font fallback once per browser engine.');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   let releaseFonts;
@@ -95,13 +107,43 @@ test('stalled fonts cannot hide the diagram or shift it when they eventually arr
     await route.continue();
   });
   try {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('./', { waitUntil: 'domcontentloaded' });
+    const essentialSelectors = [
+      ['.hero-name', 1], ['.hero-role', 1], ['#hero-title > span', 3], ['.hero .lede', 1],
+      ['#work-panel > summary #software-title', 1], ['#approach-panel > summary #approach-title', 1],
+      ['#approach-panel > summary .approach-summary-copy > p', 1],
+      ['#working-together-panel > summary #working-together-title', 1],
+      ['#contact .contact-actions a', 2]
+    ];
+    for (const [selector, count] of essentialSelectors) await expect(page.locator(selector)).toHaveCount(count);
+    const essentialContent = await page.locator(essentialSelectors.map(([selector]) => selector).join(', '))
+      .evaluateAll(elements => elements.map(element => {
+        let readable = element.getBoundingClientRect().width > 0 && element.getBoundingClientRect().height > 0;
+        for (let ancestor = element; ancestor; ancestor = ancestor.parentElement) {
+          const style = getComputedStyle(ancestor);
+          readable &&= style.display !== 'none' && style.visibility === 'visible' && Number(style.opacity) === 1;
+        }
+        return { text: element.textContent.trim(), readable };
+      }));
+    expect(essentialContent).toHaveLength(12);
+    expect(essentialContent.filter(element => !element.readable),
+      'Identity, project choices and contact details must be readable before fonts or entrance effects finish').toEqual([]);
+    await expect(page.locator('.credential-list')).toBeHidden();
+    await openExperience(page);
+    await expect(page.locator('.credential-list')).toBeVisible();
     const figure = page.locator('[data-credentials-venn]');
     await figure.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
     await expect.poll(() => figure.evaluate(element =>
       Array.from(element.querySelectorAll('[data-credential-label], [data-credential-circle]')).every(node =>
         Number(getComputedStyle(node).opacity) === 1)
     ), { timeout: 16000, message: 'The diagram must become readable even while the font requests are stalled' }).toBe(true);
+    // Keep requests stalled until the deliberate fallback actually settles;
+    // the original label entrance must then finish with its assigned circle.
+    await page.evaluate(() => window.portfolioFontReady);
+    await expect(page.locator('html')).toHaveClass(/font-fallback/);
+    await figure.evaluate(async element => {
+      await Promise.all(element.getAnimations({ subtree: true }).map(animation => animation.finished));
+    });
     const measure = () => figure.evaluate(element => Array.from(element.querySelectorAll('[data-credential-label]')).map(label => {
       const rect = label.getBoundingClientRect();
       return [rect.left + scrollX, rect.top + scrollY, rect.width, rect.height];
@@ -120,10 +162,11 @@ test('stalled fonts cannot hide the diagram or shift it when they eventually arr
 });
 
 test('completed Venn circles stay settled through height changes while an edge remains visible', async ({ page }, testInfo) => {
-  test.skip(!['Android Chrome 360', 'iOS WebKit 375'].includes(testInfo.project.name),
+  test.skip(!['Android Chrome 360', 'iOS WebKit 375', 'Desktop Firefox'].includes(testInfo.project.name),
     'Exercise viewport changes once per browser engine.');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.goto('./', { waitUntil: 'domcontentloaded' });
+  await openExperience(page);
   await page.evaluate(() => window.portfolioFontReady);
   const figure = page.locator('[data-credentials-venn]');
   await figure.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
@@ -183,11 +226,12 @@ test('completed Venn circles stay settled through height changes while an edge r
 });
 
 test('the settled Venn never replays on return, restored history or motion changes', async ({ page }, testInfo) => {
-  test.skip(!['Android Chrome 360', 'iOS WebKit 375'].includes(testInfo.project.name),
+  test.skip(!['Android Chrome 360', 'iOS WebKit 375', 'Desktop Firefox'].includes(testInfo.project.name),
     'Check one-time reveal behaviour once per browser engine.');
   test.setTimeout(45000);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.goto('./', { waitUntil: 'domcontentloaded' });
+  await openExperience(page);
   await page.evaluate(() => window.portfolioFontReady);
   const figure = page.locator('[data-credentials-venn]');
   await figure.evaluate(element => {

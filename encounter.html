@@ -1,0 +1,22 @@
+<article class="encounter-sample" id="sample-encounter" aria-labelledby="encounter-title" data-encounter-stage="choose">
+  <header class="encounter-topline"><span class="demo-label">Stopped: Both Sides · Sample interactive encounter</span><span class="demo-counter" id="encounter-step">01 / Choose</span></header>
+  <h2 id="encounter-title">One moment.<br><em>Two perspectives.</em></h2>
+  <p class="encounter-scene">Alex is walking home after a late shift. A Garda stops beside Alex and asks where Alex is going. No suspected offence or requirement to remain has been explained.</p>
+  <div class="encounter-role-picker" role="group" aria-label="Choose a perspective">
+    <button type="button" data-encounter-role="public" aria-pressed="false" disabled><img src="assets/images/demos/public-perspective.webp" alt="" width="42" height="42"><span>Member of the public</span></button>
+    <button type="button" data-encounter-role="garda" aria-pressed="false" disabled><img src="assets/images/demos/garda-perspective.webp" alt="" width="42" height="42"><span>Garda</span></button>
+  </div>
+  <div class="encounter-turn" id="encounter-turn" hidden>
+    <p class="demo-label" id="encounter-perspective"></p>
+    <h3 id="encounter-question" tabindex="-1"></h3>
+    <div class="encounter-choices" id="encounter-choices" role="group" aria-labelledby="encounter-question"></div>
+    <div class="encounter-feedback" id="encounter-feedback" hidden><span class="demo-label">Your decision</span><p id="encounter-feedback-text"></p><button class="demo-button" type="button" id="encounter-explain">Open the explanation <span aria-hidden="true">↗</span></button></div>
+    <section class="encounter-explanation" id="encounter-explanation" aria-labelledby="encounter-explanation-title" hidden><h3 id="encounter-explanation-title" tabindex="-1">Why this matters</h3><p id="encounter-lesson"></p><p class="demo-footnote">Read alongside <a href="https://www.citizensinformation.ie/en/justice/arrests/questioning-and-surveillance/" target="_blank" rel="noopener noreferrer">Citizens Information: Garda questioning <span class="sr-only">(opens in a new tab)</span></a> and the <a href="https://www.garda.ie/en/about-us/publications/policy-documents/code-of-ethics-2020.pdf" target="_blank" rel="noopener noreferrer">Garda Code of Ethics (PDF) <span class="sr-only">(opens in a new tab)</span></a>.</p></section>
+    <div class="encounter-compare-actions"><button class="demo-button" type="button" id="encounter-compare" hidden>Compare the other perspective <span aria-hidden="true">⇄</span></button><button class="demo-button" type="button" id="encounter-return" hidden>Return to your first perspective <span aria-hidden="true">↶</span></button></div>
+    <p class="encounter-memory" id="encounter-memory" hidden></p>
+  </div>
+  <footer class="encounter-footer"><button type="button" class="demo-reset" id="encounter-reset" disabled>Start again</button><a href="https://samobrienolinger.github.io/stopped-both-sides/" target="_blank" rel="noopener noreferrer">Explore the full application <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a></footer>
+  <p class="demo-footnote">A source-derived learning sample, not legal advice. <a href="https://github.com/SamOBrienOlinger/stopped-both-sides/blob/ddb0b31d0340841190449f648267b9fcb960cab5/encounters/counterparts.mjs" target="_blank" rel="noopener noreferrer">Original encounter source <span class="sr-only">(opens in a new tab)</span></a> · <a href="https://github.com/SamOBrienOlinger/SamOBrienOlinger/blob/pro-time/showcase-demos.js" target="_blank" rel="noopener noreferrer">Demo code <span class="sr-only">(opens in a new tab)</span></a></p>
+  <p class="sr-only" id="encounter-announcement" role="status" aria-live="polite" aria-atomic="true"></p>
+  <noscript><p class="demo-fallback">Choose a perspective in the full application to try this encounter. This local sample needs JavaScript; the scene and project links remain available.</p></noscript>
+</article>
