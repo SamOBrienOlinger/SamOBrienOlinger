@@ -8,7 +8,10 @@ html[data-theme="dark"] {
   --control-line: #7fa8c9;
   --image-shadow: 0 10px 32px rgb(0 0 0 / .16);
 }
-.portfolio-page { font-size: 1.0625rem; }
+.portfolio-page {
+  --collaboration-hover: color-mix(in srgb, var(--accent) 88%, var(--ink));
+  font-size: 1.0625rem;
+}
 .portfolio-page .site-header:not(.nav-ready) { position: static; }
 .portfolio-page .header-inner { grid-template-columns: minmax(0, 1fr) auto; padding-block: .5rem; min-height: 4.75rem; }
 .portfolio-page .brand { grid-column: 1; justify-self: start; font-size: 1rem; letter-spacing: -.035em; }
@@ -16,7 +19,11 @@ html[data-theme="dark"] {
 .portfolio-page .header-controls { grid-column: 2; }
 .portfolio-page .site-nav { gap: .5rem; }
 .portfolio-page .site-nav a[href="#approach"] { --nav-background: var(--section-research); --nav-hover: var(--section-research-hover); --nav-color: white; }
-.portfolio-page .site-nav a[href="#working-together"] { --nav-background: var(--section-people); --nav-hover: var(--section-people-hover); --nav-color: #152b46; }
+.portfolio-page .site-nav a[href="#working-together"] {
+  --nav-background: var(--accent);
+  --nav-hover: var(--collaboration-hover);
+  --nav-color: var(--surface);
+}
 .portfolio-page .theme-toggle { width: 2.75rem; justify-self: start; }
 
 /* The photograph stays complete; its natural proportions set the frame. */
@@ -361,6 +368,12 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
 .portfolio-page #about .hierarchy-panel.approach-people,
 .portfolio-page #about .hierarchy-panel.approach-play { --focus-color: white; }
 .portfolio-page #about .hierarchy-panel.approach-simplify { --focus-color: #152b46; }
+#working-together-panel {
+  --focus-background: var(--accent);
+  --focus-hover: var(--collaboration-hover);
+  --focus-color: var(--surface);
+  --focus-outline: var(--surface);
+}
 .portfolio-page #about .hierarchy-panel[open] { border-radius: 2rem; }
 .portfolio-page #about .hierarchy-panel > summary {
   flex-direction: column;
