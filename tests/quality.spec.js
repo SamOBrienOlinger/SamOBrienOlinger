@@ -48,7 +48,8 @@ test('section choices, identity and contact are available before expanding proje
   await expect(page.locator('.background-section')).toBeHidden();
   await expect(page.locator('#contact .contact-button')).toHaveText('Send me an email');
   await expect(page.locator('#contact .contact-button')).toHaveAttribute('href', 'mailto:samobrienolinger@gmail.com');
-  await expect(page.locator('#contact .social a')).toHaveText('Find me on LinkedIn');
+  await expect(page.locator('#contact .social a')).toHaveText('Find me on');
+  await expect(page.locator('#contact .social a')).toHaveAccessibleName('Find me on LinkedIn');
   await expect(page.locator('.diagram-caption')).toHaveCount(0);
   await expect(page.locator('.hero .actions')).toHaveCount(0);
   const menu = page.locator('.menu-toggle');
@@ -200,7 +201,7 @@ test('the restored contact links have their original labels, destinations and ke
   await expect(linkedIn).toBeVisible();
   await expect(linkedIn).toHaveAttribute('href', 'https://www.linkedin.com/in/sam-o-brien-olinger-b658283a/');
   await expect(email.locator('svg')).toHaveAttribute('aria-hidden', 'true');
-  await expect(linkedIn.locator('svg')).toHaveAttribute('aria-hidden', 'true');
+  await expect(linkedIn.locator('img.social-icon--linkedin')).toHaveAttribute('aria-hidden', 'true');
   await expect(page.locator('#contact #copy-email, #contact #copy-email-status, #contact .contact-profiles')).toHaveCount(0);
   await expect(page.locator('#contact a[href*="github.com"]')).toHaveCount(0);
   await email.focus();
@@ -292,3 +293,46 @@ test('essential projects, credentials and email survive disabled JavaScript', as
     await context.close();
   }
 });
+
+
+test('supplied LinkedIn wordmarks load and both profile links fit at ordinary and enlarged text sizes', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const width of [320, 390, 1366]) {
+    for (const textScale of [1, 2]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('./#people');
+      await page.evaluate(() => document.fonts.ready);
+      if (textScale === 2) await page.addStyleTag({ content: 'html { font-size: 200%; }' });
+      const links = [
+        page.getByRole('link', { name: 'Learn more on LinkedIn', exact: true }),
+        page.getByRole('link', { name: 'Find me on LinkedIn', exact: true })
+      ];
+      for (const link of links) {
+        await expect(link).toHaveAttribute('href', 'https://www.linkedin.com/in/sam-o-brien-olinger-b658283a/');
+        await link.scrollIntoViewIfNeeded();
+        await expect(link).toBeVisible();
+        const logo = link.locator('img.social-icon--linkedin');
+        await expect(logo).toHaveAttribute('src', 'assets/profile/ui/linkedin-user-logo.svg');
+        await expect(logo).toHaveAttribute('alt', '');
+        await expect(logo).toHaveAttribute('aria-hidden', 'true');
+        await expect.poll(() => logo.evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true);
+        const geometry = await link.evaluate(element => {
+          const box = element.getBoundingClientRect();
+          const image = element.querySelector('img');
+          const logo = image.getBoundingClientRect();
+          const viewport = document.documentElement.clientWidth;
+          return {
+            linkInside: box.width > 0 && box.left >= -1 && box.right <= viewport + 1,
+            logoInside: logo.width > 0 && logo.left >= box.left - 1 && logo.right <= box.right + 1,
+            noPageOverflow: document.documentElement.scrollWidth <= viewport + 1
+          };
+        });
+        expect(geometry, `LinkedIn link at ${width}px / ${textScale * 100}% text`).toEqual({
+          linkInside: true, logoInside: true, noPageOverflow: true
+        });
+      }
+    }
+  }
+});
+

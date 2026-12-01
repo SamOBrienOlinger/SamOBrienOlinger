@@ -137,6 +137,10 @@ html[data-theme="dark"] {
 html[data-theme="dark"] .portfolio-page #people-panel > a { color: #152b46; }
 html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outline-color: var(--warm-accent); }
 
+/* Keep the supplied wordmark contained when labels or text size wrap. */
+.portfolio-page .social-icon--linkedin { box-sizing: border-box; flex: 0 1 auto; width: 8rem; height: auto; max-width: 100%; padding: .3rem .5rem; border-radius: .45rem; background: #fff; object-fit: contain; }
+.portfolio-page #people-panel > a, .portfolio-page #contact .social a { flex-wrap: wrap; row-gap: .45rem; }
+
 .background-section { background: var(--soft); border-block: 1px solid var(--line); }
 .background-layout { display: grid; gap: 2.5rem; align-items: center; }
 .background-intro { max-width: 42rem; margin-top: 1.25rem; color: var(--muted); }
@@ -592,3 +596,4 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
 @media (forced-colors: active) {
   .portfolio-page #contact .contact-actions { border-color: ButtonText; }
 }
+
