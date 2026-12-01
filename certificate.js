@@ -1,34 +1,40 @@
 (() => {
   'use strict';
 
-  const trigger = document.querySelector('[data-certificate-open]');
+  const triggers = Array.from(document.querySelectorAll('[data-certificate-open]'));
   const dialog = document.getElementById('phd-certificate-dialog');
   const closeButton = dialog?.querySelector('.certificate-close');
   const card = dialog?.querySelector('.certificate-card');
-  if (!trigger || !closeButton || typeof dialog.showModal !== 'function') return;
+  if (!triggers.length || !closeButton || typeof dialog.showModal !== 'function') return;
 
   const root = document.documentElement;
+  let activeTrigger;
   let returnPosition;
   let pressedBackdrop = false;
   let dismissedByPointer = false;
   const pointerFocusClass = 'certificate-pointer-dismissed';
   // Restore the standard focus indicator as soon as the visitor uses the keyboard.
-  document.addEventListener('keydown', () => trigger.classList.remove(pointerFocusClass), true);
-  trigger.addEventListener('pointerdown', () => trigger.classList.remove(pointerFocusClass));
+  const clearPointerFocus = () => triggers.forEach(trigger => trigger.classList.remove(pointerFocusClass));
+  document.addEventListener('keydown', clearPointerFocus, true);
 
-  trigger.setAttribute('aria-haspopup', 'dialog');
-  trigger.setAttribute('aria-controls', dialog.id);
-  trigger.addEventListener('click', event => {
-    // Keep open-in-new-tab, downloads and the no-script image link available.
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button > 0) return;
-    if (dialog.open) { event.preventDefault(); return; }
-    dismissedByPointer = false;
-    returnPosition = { left: window.scrollX, top: window.scrollY };
-    dialog.querySelector('img').loading = 'eager';
-    dialog.showModal();
-    event.preventDefault();
-    root.classList.add('certificate-open');
-    closeButton.focus({ preventScroll: true });
+  triggers.forEach(trigger => {
+    trigger.addEventListener('pointerdown', clearPointerFocus);
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.setAttribute('aria-controls', dialog.id);
+    trigger.addEventListener('click', event => {
+      // Keep open-in-new-tab, downloads and the no-script image link available.
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button > 0) return;
+      if (dialog.open) { event.preventDefault(); return; }
+      clearPointerFocus();
+      activeTrigger = trigger;
+      dismissedByPointer = false;
+      returnPosition = { left: window.scrollX, top: window.scrollY };
+      dialog.querySelector('img').loading = 'eager';
+      dialog.showModal();
+      event.preventDefault();
+      root.classList.add('certificate-open');
+      closeButton.focus({ preventScroll: true });
+    });
   });
 
   card?.addEventListener('mouseenter', () => card.classList.add('is-lifted'));
@@ -88,8 +94,9 @@
     card?.classList.remove('is-lifted');
     // Native focus restoration keeps screen-reader and keyboard navigation in place.
     // On touch Safari, a pointer dismissal can incorrectly keep :focus-visible active.
-    trigger.classList.toggle(pointerFocusClass, dismissedByPointer);
-    trigger.focus({ preventScroll: true });
+    activeTrigger?.classList.toggle(pointerFocusClass, dismissedByPointer);
+    activeTrigger?.focus({ preventScroll: true });
+    activeTrigger = undefined;
     dismissedByPointer = false;
   });
 })();
