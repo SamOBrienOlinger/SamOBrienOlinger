@@ -32,8 +32,8 @@ html[data-theme="dark"] {
 .portfolio-page .hero-copy { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; text-align: left; align-items: start; }
 .portfolio-page .hero-introduction { grid-area: auto; }
 .hero-name { margin-bottom: .1rem; color: var(--ink); font-size: 1.0625rem; font-weight: 700; }
-.portfolio-page .hero-role { margin-bottom: .75rem; max-width: none; color: var(--muted); font-size: .9375rem; font-weight: 400; }
-.portfolio-page .hero #hero-title { display: block; grid-area: auto; margin: 0 0 .75rem; font-size: clamp(2.5rem, 8vw, 4rem); line-height: 1.01; letter-spacing: -.065em; text-align: left; }
+.portfolio-page .hero-role { margin-bottom: .5rem; max-width: none; color: var(--muted); font-size: .9375rem; font-weight: 400; }
+.portfolio-page .hero #hero-title { display: block; grid-area: auto; margin: 0 0 .5rem; font-size: clamp(2.5rem, 8vw, 4rem); line-height: 1.01; letter-spacing: -.065em; text-align: left; }
 .portfolio-page .hero #hero-title > span { padding-bottom: .045em; }
 .portfolio-page .hero .lede { grid-area: auto; max-width: 39ch; margin: 0; font-size: 1rem; line-height: 1.5; }
 .portfolio-page .hero-image { grid-area: auto; width: 100%; max-width: 32rem; margin: 1.25rem 0 0; align-self: center; justify-self: center; animation: none; }
@@ -197,7 +197,7 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   .portfolio-page .header-controls { display: none; }
   .portfolio-page .site-nav, .portfolio-page .nav-ready .site-nav:not(.is-open) { gap: .5rem; justify-content: flex-end; }
   .portfolio-page .site-nav .theme-toggle { margin-left: .1rem; }
-  .portfolio-page .hero { padding-block: .75rem; }
+  .portfolio-page .hero { padding-block: .5rem; }
   .portfolio-page .hero-copy { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-rows: auto auto auto; column-gap: clamp(1.5rem, 3vw, 2.5rem); }
   .portfolio-page .hero-introduction { grid-area: 1 / 1; }
   .portfolio-page .hero #hero-title { grid-area: 2 / 1; font-size: clamp(2.25rem, 5svh, 2.875rem); }
