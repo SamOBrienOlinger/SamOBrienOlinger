@@ -128,9 +128,9 @@ test('stalled fonts cannot hide the diagram or shift it when they eventually arr
     expect(essentialContent).toHaveLength(12);
     expect(essentialContent.filter(element => !element.readable),
       'Identity, project choices and contact details must be readable before fonts or entrance effects finish').toEqual([]);
-    await expect(page.locator('.credential-list')).toBeHidden();
+    await expect(page.locator('[data-credentials-venn]')).toBeHidden();
     await openExperience(page);
-    await expect(page.locator('.credential-list')).toBeVisible();
+    await expect(page.locator('[data-credentials-venn]')).toBeVisible();
     const figure = page.locator('[data-credentials-venn]');
     await figure.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
     await expect.poll(() => figure.evaluate(element =>

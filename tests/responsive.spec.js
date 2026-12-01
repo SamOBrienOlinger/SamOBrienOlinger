@@ -177,7 +177,8 @@ test('navigation remains available without JavaScript', async ({ browser }) => {
   await expect(page.locator('#people-panel > a')).toBeVisible();
   await expect(page.locator('#people-title')).toHaveText('Experience');
   await expect(page.locator('#people-section-panel .background-section')).toBeVisible();
-  await expect(page.locator('#people-section-panel .credential-list > li')).toHaveCount(4);
+  await expect(page.locator('#people-section-panel .credential-list')).toHaveCount(0);
+  await expect(page.locator('#people-section-panel [data-credentials-venn]')).toBeVisible();
   await expect(page.locator('#working-together .collaboration-options')).toBeHidden();
   await page.locator('#working-together-panel > summary').click();
   await expect(page.locator('#working-together .collaboration-options')).toBeVisible();

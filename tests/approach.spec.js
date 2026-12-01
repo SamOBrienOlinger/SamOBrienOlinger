@@ -31,10 +31,8 @@ test('Projects, Background and Working together are collapsed primary panels wit
   await expect(page.locator('#people-section-panel > .hierarchy-content > #people-panel + .background-section')).toHaveCount(1);
   await expect(background).toBeHidden();
   await expect(background.locator('h4#background-title')).toHaveText('Background');
-  await expect(background.locator('.credential-list > li > h5')).toHaveText([
-    'PhD in Sociology', 'Diploma in Full Stack Software Development',
-    'Community and voluntary sector', 'Community co-founder'
-  ]);
+  await expect(background.locator('.credential-list')).toHaveCount(0);
+  await expect(background.locator('[data-credentials-venn]')).toHaveCount(1);
   await approach.locator(':scope > summary').click();
   await expect(page.locator('#research-section-panel > summary #research-title')).toBeVisible();
   await expect(page.locator('#people-section-panel > summary #people-title')).toBeVisible();
