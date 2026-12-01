@@ -11,9 +11,17 @@ test('seven featured projects start collapsed', async ({ page }) => {
   await expect(page.locator('#software-panel, .catalogue-disclosure')).toHaveCount(0);
   await expect(page.locator('.featured-projects > article #featured-journeys-to-ireland-panel > summary')).toBeVisible();
   await expect(page.locator('#work .project-spotlight')).toHaveCount(0);
-  for (const panel of await featured.all()) {
-    await expect(panel.locator(':scope > summary')).toBeVisible();
+  for (const id of projects) {
+    const panel = page.locator('#featured-' + id + '-panel');
+    const summary = panel.locator(':scope > summary');
+    const thumbnail = summary.locator('img.work-thumbnail');
+    await expect(summary).toBeVisible();
     await expect(panel.locator(':scope > .work-disclosure-body')).toBeHidden();
+    await expect(thumbnail).toBeVisible();
+    await expect(thumbnail).toHaveAttribute('src', `assets/images/project-thumbnails/${id}.webp`);
+    await expect(thumbnail).toHaveAttribute('alt', '');
+    await thumbnail.scrollIntoViewIfNeeded();
+    await expect.poll(() => thumbnail.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
   }
   await expect(page.locator('#work [data-carousel], #work .carousel-toolbar, #work [data-carousel-clone]')).toHaveCount(0);
   await featured.first().locator(':scope > summary').click();
@@ -36,8 +44,8 @@ test('each featured project opens on request and keeps its image and links', asy
     await expect(body).toBeHidden();
     await trigger.click();
     await expect(body).toBeVisible();
-    await expect(panel.locator('img')).toHaveCount(1);
-    const image = panel.locator('img');
+    const image = body.locator('.featured-project-image img');
+    await expect(image).toHaveCount(1);
     await image.scrollIntoViewIfNeeded();
     await expect.poll(() => image.evaluate(node => node.complete && node.naturalWidth > 0)).toBe(true);
     await expect(panel.locator('.project-links a.text-link')).toBeVisible();

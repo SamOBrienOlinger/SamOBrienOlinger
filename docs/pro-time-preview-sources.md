@@ -53,3 +53,7 @@ SHA-256 checksums of the exact browser-returned JPEGs:
 | `spoodlespace-20261128.jpg` | `b7121931e7159850893e514d12a2cd629c0591e2f24db270bbddbe91f38c44fa` |
 
 The underlying artwork, photographs, fonts and interfaces retain their existing project credits and rights. Screenshot conversion adds no new rights to the source material.
+
+## Project list thumbnails
+
+On 1 December 2026, the seven project thumbnails were captured from the top of the public landing pages linked in the Projects section. Each capture used a 1280 × 800 desktop viewport and was resized to a 384 × 240 WebP. The filenames in [the thumbnail directory](../assets/images/project-thumbnails/) match the project disclosure IDs after the `featured-` prefix and before the `-panel` suffix.

@@ -109,8 +109,8 @@ test('every project keeps one main image and a live link without mobile overflow
     const card = page.locator(`[aria-labelledby="featured-${project}"]`);
     await card.locator('.featured-disclosure > summary').click();
     await expect(card.locator('.work-disclosure-body')).toBeVisible();
-    await expect(card.locator('img')).toHaveCount(1);
     const mainImage = card.locator('.featured-project-image img');
+    await expect(mainImage).toHaveCount(1);
     await mainImage.scrollIntoViewIfNeeded();
     await expect.poll(() => mainImage.evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true);
     const response = await page.request.get(await mainImage.getAttribute('src'));

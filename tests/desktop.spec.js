@@ -84,8 +84,9 @@ test('desktop navigation, focus links and project accordions work without script
   await last.press('Space');
   await expect(page.locator('#featured-allyindex-panel > .work-disclosure-body')).toBeVisible();
   await expect(page.locator('#featured-saggart-citywest-panel > .work-disclosure-body')).toBeVisible();
-  await expect(page.locator('#featured-saggart-citywest-panel img')).toHaveCount(1);
-  await expect.poll(() => page.locator('#featured-saggart-citywest-panel .featured-project-image img').evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+  const mainImage = page.locator('#featured-saggart-citywest-panel .featured-project-image img');
+  await expect(mainImage).toHaveCount(1);
+  await expect.poll(() => mainImage.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
   await expect(page.locator('.featured-projects')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(errors).toEqual([]);

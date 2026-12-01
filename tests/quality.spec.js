@@ -97,7 +97,7 @@ test('featured project accordions stay readable and uncropped at narrow and wide
           return { left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: box.width, height: box.height };
         };
         return elements.map(article => {
-          const image = article.querySelector('img');
+          const image = article.querySelector('.featured-project-image img');
           const box = rect(article);
           const link = article.querySelector('.case-study-link, .project-links .text-link');
           return { box, image: rect(image), naturalRatio: image.naturalWidth / image.naturalHeight,

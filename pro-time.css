@@ -274,6 +274,7 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
 
 /* The Work: native, independently expandable project panels. */
 .portfolio-page #work .work-disclosure-list {
+  container: project-list / inline-size;
   grid-template-columns: minmax(0, 1fr);
   gap: 0;
   margin-bottom: 0;
@@ -304,10 +305,11 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
 }
 .portfolio-page #work .work-disclosure > summary:focus-visible { outline-color: var(--accent); outline-offset: 4px; }
 .portfolio-page #work .work-summary-heading {
-  display: flex;
+  display: grid;
+  grid-template-columns: clamp(72px, 12vw, 128px) minmax(0, 1fr) auto;
+  grid-template-areas: "thumbnail label toggle";
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+  gap: clamp(.625rem, 2vw, 1.25rem);
   width: 100%;
   min-width: 0;
   max-width: none;
@@ -317,7 +319,22 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   line-height: 1.4;
   letter-spacing: -.025em;
 }
-.portfolio-page #work .work-summary-label { display: block; min-width: 0; overflow-wrap: anywhere; }
+.portfolio-page #work .work-thumbnail {
+  grid-area: thumbnail;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: .375rem;
+}
+.portfolio-page #work .work-summary-label { grid-area: label; display: block; min-width: 0; overflow-wrap: anywhere; }
+.portfolio-page #work .work-summary-heading > .accordion-icon { grid-area: toggle; justify-self: end; }
+@container project-list (max-width: 16rem) {
+  .portfolio-page #work .work-summary-heading {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "thumbnail toggle" "label label";
+  }
+  .portfolio-page #work .work-thumbnail { max-width: 88px; }
+}
 .portfolio-page #work .work-summary-title { display: block; }
 .portfolio-page #work .work-summary-label .project-category {
   display: block;
