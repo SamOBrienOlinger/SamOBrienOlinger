@@ -225,6 +225,17 @@ test('the homepage and its expanded controls pass automated accessibility checks
     await expect(menu).toHaveAttribute('aria-expanded', 'false');
   }
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  const projectLinks = page.locator('#featured-journeys-to-ireland-panel .project-links');
+  await projectLinks.locator('.text-link').focus();
+  await page.keyboard.press('Tab');
+  const source = projectLinks.getByRole('link', { name: 'View code', exact: true });
+  await expect(source).toBeFocused();
+  expect(await source.evaluate(link => link.getBoundingClientRect().top
+    >= document.querySelector('.site-header').getBoundingClientRect().bottom)).toBe(true);
+  await source.click({ trial: true });
+  // Audit the expanded page from its top, independent of Playwright's autoscroll when opening disclosures.
+  await page.locator('.site-header .brand').click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   await expectAxeClear(page, 'Dark homepage with all panels expanded');
   if (await menu.isVisible()) {
     await menu.click();

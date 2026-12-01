@@ -104,8 +104,7 @@ test('professional language is specific about evidence, audiences and intended o
   const profileLink = page.locator('#people-panel > a');
   await expect(profileLink).toBeVisible();
   await expect(profileLink).toHaveText('Learn more on LinkedIn');
-  await expect(profileLink).toHaveAccessibleName('Find me on LinkedIn');
-  await expect(profileLink).toHaveAttribute('aria-label', 'Find me on LinkedIn');
+  await expect(profileLink).toHaveAccessibleName('Learn more on LinkedIn');
   await expect(profileLink).toHaveAttribute('href', 'https://www.linkedin.com/in/sam-o-brien-olinger-b658283a/');
   await expect(profileLink.locator('svg.social-icon')).toHaveCount(1);
   await expect(profileLink.locator('svg.social-icon')).toHaveAttribute('aria-hidden', 'true');
