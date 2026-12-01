@@ -69,6 +69,7 @@ html[data-theme="dark"] {
 .featured-project-image { display: block; overflow: hidden; border: 1px solid var(--line); border-radius: .65rem; background: var(--surface); box-shadow: var(--image-shadow); }
 .featured-project-image:focus-visible { outline-offset: 5px; }
 .featured-project-image img { width: 100%; height: auto; aspect-ratio: 1200 / 824; object-fit: contain; }
+.featured-project-image .project-preview-sct { aspect-ratio: 839 / 910; }
 .featured-project-image .project-preview-journeys { aspect-ratio: 1400 / 788; }
 .featured-project-image .project-preview-additional { aspect-ratio: auto; }
 .featured-project-copy { display: flex; flex: 1; flex-direction: column; align-items: flex-start; min-width: 0; }

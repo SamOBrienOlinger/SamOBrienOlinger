@@ -167,6 +167,10 @@ test('each selected case study loads its image and returns to selected work', as
       await expect(image).toHaveAttribute('src', '../assets/images/projects/hero-new-life-20261104.webp');
       await expect(image).toHaveAttribute('width', '1400');
       await expect(image).toHaveAttribute('height', '788');
+    } else if (path === 'saggart-citywest.html') {
+      await expect(image).toHaveAttribute('srcset', '../assets/images/case-studies/saggart-citywest-640.webp 640w, ../assets/images/case-studies/saggart-citywest.webp 839w');
+      await expect(image).toHaveAttribute('width', '839');
+      await expect(image).toHaveAttribute('height', '910');
     } else {
       await expect(image).toHaveAttribute('srcset', /640w.+960w.+1200w/);
     }
