@@ -95,7 +95,7 @@ test('professional language is specific about evidence, audiences and intended o
   await expect(page.locator('.hero .lede')).toHaveText('I build online resources informed by social research to deliver digital experiences that empower people and strengthen communities.');
   await expect(page.locator('#research-section-panel > summary p')).toHaveText('My background in advocacy, applied social research and public policy analysis informs how I frame questions, communicate evidence and design digital resources. Knowledge translation means making that evidence understandable and useful. The publications below illustrate the experience I bring to this work.');
   await expect(page.locator('#people-section-panel > summary')).toContainText('community development, social inclusion and advocacy');
-  await expect(page.locator('#working-together .collaboration-options > p')).toContainText('community organisations, charities, researchers, educators');
+  await expect(page.locator('#contact .contact-copy > p')).toContainText('community organisations, charities, researchers, educators');
   await expect(page.locator('#approach-panel > summary .approach-summary-copy > p')).toHaveText('Learn more about how my background in advocacy, applied social research and public policy analysis informs the way I understand briefs, frame questions, communicate evidence and design digital resources.');
   await expect(page.locator('#approach-panel > summary .approach-summary-copy > p')).toBeVisible();
   await expect(page.locator('#people .approach-summary-copy')).toHaveCount(0);
