@@ -44,7 +44,7 @@ test('section choices, identity and contact are available before expanding proje
     await expect(article.locator('.project-links a')).toBeVisible();
     await article.locator('.featured-disclosure > summary').click();
   }
-  await expect(page.locator('.credential-list > li')).toHaveCount(4);
+  await expect(page.locator('.credential-list')).toHaveCount(0);
   await expect(page.locator('.background-section')).toBeHidden();
   await expect(page.locator('#contact .contact-button')).toHaveText('Send me an email');
   await expect(page.locator('#contact .contact-button')).toHaveAttribute('href', 'mailto:samobrienolinger@gmail.com');
@@ -60,7 +60,7 @@ test('section choices, identity and contact are available before expanding proje
   await expect(page.locator('#software-panel')).toHaveCount(0);
   await page.locator('#approach-panel > summary').click();
   await page.locator('#people-section-panel > summary').click();
-  await expect(page.locator('#people-section-panel .credential-list')).toBeVisible();
+  await expect(page.locator('#people-section-panel [data-credentials-venn]')).toBeVisible();
   const headings = await page.locator('h1, h2, h3, h4, h5, h6').evaluateAll(elements =>
     elements.filter(element => element.getClientRects().length)
       .map(element => ({ level: Number(element.tagName[1]), text: element.textContent.trim() })));
@@ -248,7 +248,7 @@ test('the homepage and its expanded controls pass automated accessibility checks
     await page.keyboard.press('Escape');
     await expect(menu).toHaveAttribute('aria-expanded', 'false');
   }
-  await page.getByRole('link', { name: 'View degree certificate', exact: true }).press('Enter');
+  await page.getByRole('link', { name: 'PhD in Sociology', exact: true }).press('Enter');
   await expect(page.getByRole('dialog', { name: 'PhD in Sociology', exact: true })).toBeVisible();
   await expectAxeClear(page, 'Open certificate dialog');
 });
@@ -274,12 +274,12 @@ test('essential projects, credentials and email survive disabled JavaScript', as
       await article.locator('.featured-disclosure > summary').click();
       await expect(article.locator('.case-study-link')).toBeVisible();
     }
-    await expect(page.locator('.credential-list')).toBeHidden();
+    await expect(page.locator('[data-credentials-venn]')).toBeHidden();
     await page.locator('#approach-panel > summary').click();
     await expect(page.locator('#people-title')).toHaveText('Experience');
-    await expect(page.locator('.credential-list')).toBeHidden();
+    await expect(page.locator('[data-credentials-venn]')).toBeHidden();
     await page.locator('#people-section-panel > summary').click();
-    await expect(page.locator('#people-section-panel .credential-list')).toBeVisible();
+    await expect(page.locator('#people-section-panel [data-credentials-venn]')).toBeVisible();
     await expect(page.locator('#working-together .collaboration-options')).toBeHidden();
     await page.locator('#working-together-panel > summary').click();
     await expect(page.locator('#working-together .collaboration-options')).toBeVisible();
@@ -333,6 +333,119 @@ test('supplied LinkedIn wordmarks load and both profile links fit at ordinary an
         });
       }
     }
+  }
+});
+
+test('the closed desktop overview fits one screen while open panels and enlarged text can grow', async ({ browser }, testInfo) => {
+  test.skip(!['Android Chrome 360', 'iOS WebKit 375', 'Desktop Firefox'].includes(testInfo.project.name),
+    'Check the desktop fit and reflow once per browser engine.');
+  test.setTimeout(90000);
+  const context = await browser.newContext({
+    baseURL, viewport: { width: 1280, height: 720 },
+    isMobile: false, hasTouch: false, reducedMotion: 'reduce'
+  });
+  const primary = '[data-focus-reveal] > section.portfolio-section > .hierarchy-panel';
+  const essential = '.site-header, .hero-name, .hero-role, #hero-title, .hero .lede, .hero-image, '
+    + primary + ' > summary, #contact .contact-actions a, .site-footer';
+  try {
+    const page = await context.newPage();
+    const expectClosedFit = async phase => {
+      await page.evaluate(() => {
+        scrollTo({ top: 0, behavior: 'instant' });
+        return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      });
+      await expect(page.locator(primary + '[open]')).toHaveCount(0);
+      const layout = await page.evaluate(({ primary, essential }) => {
+        const boxes = Array.from(document.querySelectorAll(primary), card => card.getBoundingClientRect());
+        const content = Array.from(document.querySelectorAll(essential), element => {
+          const box = element.getBoundingClientRect(), style = getComputedStyle(element);
+          return {
+            label: element.textContent.trim().slice(0, 60) || element.tagName,
+            readable: box.width > 0 && box.height > 0 && style.visibility === 'visible' && Number(style.opacity) === 1,
+            inside: box.left >= -1 && box.right <= innerWidth + 1 && box.top >= -1 && box.bottom <= innerHeight + 1,
+            unclipped: (!['hidden', 'clip'].includes(style.overflowX) || element.scrollWidth <= element.clientWidth + 1)
+              && (!['hidden', 'clip'].includes(style.overflowY) || element.scrollHeight <= element.clientHeight + 1)
+          };
+        });
+        return {
+          height: document.documentElement.scrollHeight, viewportHeight: innerHeight,
+          noOverflow: document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1,
+          row: boxes.length === 3 && boxes.every(box => Math.abs(box.top - boxes[0].top) <= 1)
+            && boxes.slice(1).every((box, index) => box.left > boxes[index].right),
+          content
+        };
+      }, { primary, essential });
+      expect(layout.height, phase + ': the complete closed page must fit one viewport').toBeLessThanOrEqual(layout.viewportHeight + 1);
+      expect(layout.noOverflow, phase + ': no horizontal overflow').toBe(true);
+      expect(layout.row, phase + ': three separate closed primary cards').toBe(true);
+      expect(layout.content, phase + ': all identity, choices, artwork and contact elements remain').toHaveLength(12);
+      for (const item of layout.content) {
+        expect(item, phase + ': ' + JSON.stringify(item)).toMatchObject({ readable: true, inside: true, unclipped: true });
+      }
+    };
+    for (const viewport of [{ width: 1280, height: 720 }, { width: 1366, height: 900 }]) {
+      await page.setViewportSize(viewport);
+      await page.goto('./');
+      await page.evaluate(async () => { await (window.portfolioFontReady || document.fonts.ready); });
+      await expect.poll(() => page.locator('.hero-image img').evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true);
+      const phase = viewport.width + 'x' + viewport.height;
+      await expectClosedFit(phase);
+      const normalBodySize = await page.evaluate(() => parseFloat(getComputedStyle(document.body).fontSize));
+      for (const id of ['work-panel', 'approach-panel', 'working-together-panel']) {
+        const panel = page.locator('#' + id), summary = panel.locator(':scope > summary');
+        const closedHeight = await panel.evaluate(element => element.getBoundingClientRect().height);
+        await summary.click();
+        await expect(panel).toHaveAttribute('open', '');
+        await expect(panel.locator(':scope > .hierarchy-content')).toBeVisible();
+        if (id === 'approach-panel') {
+          // A nested open disclosure must not prevent the primary overview returning after its parent closes.
+          await page.locator('#people-section-panel > summary').click();
+          await expect(page.locator('[data-credentials-venn]')).toBeVisible();
+        }
+        const expanded = await page.locator('[data-focus-reveal]').evaluate((stack, primary) => {
+          const bounds = stack.getBoundingClientRect();
+          const boxes = Array.from(stack.querySelectorAll(primary), card => card.getBoundingClientRect());
+          return {
+            fullWidth: boxes.every(box => Math.abs(box.left - bounds.left) <= 1 && Math.abs(box.right - bounds.right) <= 1),
+            separated: boxes.slice(1).every((box, index) => box.top > boxes[index].bottom),
+            noOverflow: document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1
+          };
+        }, primary);
+        expect(expanded, phase + ': opening ' + id + ' restores a full-width stack')
+          .toEqual({ fullWidth: true, separated: true, noOverflow: true });
+        expect(await panel.evaluate(element => element.getBoundingClientRect().height), phase + ': opened content grows naturally')
+          .toBeGreaterThan(closedHeight + 1);
+        await page.locator('.back-to-top').scrollIntoViewIfNeeded();
+        await expect(page.locator('.back-to-top')).toBeInViewport({ ratio: 1 });
+        await summary.press('Enter');
+        await expect(panel).not.toHaveAttribute('open', '');
+        await expectClosedFit(phase + ': closed ' + id);
+      }
+      await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+      const enlarged = await page.evaluate(() => ({
+        bodySize: parseFloat(getComputedStyle(document.body).fontSize),
+        noOverflow: document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1,
+        scrollAllowed: [document.documentElement, document.body].every(element =>
+          !['hidden', 'clip'].includes(getComputedStyle(element).overflowY))
+      }));
+      expect(enlarged.bodySize, phase + ': body text enlarges rather than shrinking to fit').toBeGreaterThanOrEqual(normalBodySize * 1.95);
+      expect(enlarged.noOverflow, phase + ': enlarged text reflows without horizontal overflow').toBe(true);
+      expect(enlarged.scrollAllowed, phase + ': enlarged content may scroll vertically').toBe(true);
+      // Enlarged text may exceed the viewport; it must stay readable and all controls must remain reachable.
+      for (const control of await page.locator(primary + ' > summary, #contact .contact-actions a, .back-to-top').all()) {
+        await control.scrollIntoViewIfNeeded();
+        await expect(control).toBeVisible();
+        await expect(control).toBeInViewport();
+        const fits = await control.evaluate(element => {
+          const box = element.getBoundingClientRect();
+          return box.width >= 44 && box.height >= 44
+            && element.scrollWidth <= element.clientWidth + 1 && element.scrollHeight <= element.clientHeight + 1;
+        });
+        expect(fits, phase + ': an enlarged control is clipped or too small').toBe(true);
+      }
+    }
+  } finally {
+    await context.close();
   }
 });
 

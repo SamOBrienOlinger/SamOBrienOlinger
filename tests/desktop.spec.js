@@ -50,13 +50,8 @@ test('desktop navigation, focus links and project accordions work without script
   await expect(page.locator('#approach-panel > summary .approach-summary-copy > p')).toHaveCount(1);
   await page.keyboard.press('Tab');
   await expect(page.locator('#people-panel a[href*="linkedin.com"]')).toBeFocused();
-  // The relocated credential list follows the profile link within Experience.
-  const credentialLinks = page.locator('#people-section-panel .credential-list a');
-  await expect(credentialLinks).toHaveCount(3);
-  for (const link of await credentialLinks.all()) {
-    await page.keyboard.press('Tab');
-    await expect(link).toBeFocused();
-  }
+  // The original diagram follows the profile link after removing the duplicate list.
+  await expect(page.locator('#people-section-panel .credential-list')).toHaveCount(0);
   await page.keyboard.press('Tab');
   for (const name of [
     'PhD in Sociology',

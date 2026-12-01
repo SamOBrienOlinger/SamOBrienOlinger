@@ -115,7 +115,7 @@ test('the certificate fits small and desktop screens, restores focus, and keeps 
   }
 });
 
-test('both certificate links use the viewer with animations enabled and restore their own focus', async ({ page }) => {
+test('the certificate diagram link uses the viewer with animations enabled and restores focus on repeated activation', async ({ page }) => {
   test.setTimeout(60000);
   const pageErrors = [];
   const transitionErrors = [];
@@ -132,8 +132,8 @@ test('both certificate links use the viewer with animations enabled and restore 
   const dialog = page.getByRole('dialog', { name: 'PhD in Sociology', exact: true });
   for (const viewport of [{ width: 320, height: 568 }, { width: 1440, height: 900 }]) {
     await page.setViewportSize(viewport);
-    for (const name of ['View degree certificate', 'PhD in Sociology', 'View degree certificate']) {
-      const opener = page.getByRole('link', { name, exact: true });
+    for (let opening = 0; opening < 3; opening++) {
+      const opener = page.getByRole('link', { name: 'PhD in Sociology', exact: true });
       await expect(opener).toHaveAttribute('href', certificatePath);
       await expect(opener).toHaveAttribute('aria-haspopup', 'dialog');
       await expect(opener).toHaveAttribute('aria-controls', 'phd-certificate-dialog');
@@ -240,33 +240,31 @@ test('pointer dismissal keeps focus without a lingering outline, while Escape re
   await expect(opener).not.toHaveClass(/certificate-pointer-dismissed/);
 });
 
-test('without JavaScript both certificate links open the original JPEG directly', async ({ browser }) => {
+test('without JavaScript the certificate diagram link opens the original JPEG directly', async ({ browser }) => {
   test.setTimeout(45000);
   const context = await browser.newContext({
     baseURL: baseURL, viewport: { width: 320, height: 568 }, javaScriptEnabled: false
   });
   try {
     const page = await context.newPage();
-    for (const name of ['View degree certificate', 'PhD in Sociology']) {
-      await page.goto('./#career-background');
-      // With no site scripts, open the native disclosure ancestors explicitly.
-      for (const id of ['approach-panel', 'people-section-panel']) {
-        const panel = page.locator('#' + id);
-        if (!await panel.evaluate(element => element.open)) await panel.locator(':scope > summary').click();
-      }
-      const opener = page.getByRole('link', { name, exact: true });
-      await expect(opener).toHaveAttribute('href', certificatePath);
-      const [response] = await Promise.all([
-        page.waitForResponse(response => response.url().endsWith(certificatePath) && response.request().isNavigationRequest()),
-        opener.click()
-      ]);
-      expect(response.ok()).toBe(true);
-      expect(response.headers()['content-type']).toMatch(/^image\/jpeg/);
-      await expect(page).toHaveURL(/\/assets\/images\/credentials\/phd-sociology-certificate\.jpg$/);
-      await expect.poll(() => page.locator('img').evaluateAll(images => images.some(image =>
-        image.complete && image.naturalWidth > 0 && image.naturalHeight > image.naturalWidth
-      ))).toBe(true);
+    await page.goto('./#career-background');
+    // With no site scripts, open the native disclosure ancestors explicitly.
+    for (const id of ['approach-panel', 'people-section-panel']) {
+      const panel = page.locator('#' + id);
+      if (!await panel.evaluate(element => element.open)) await panel.locator(':scope > summary').click();
     }
+    const opener = page.getByRole('link', { name: 'PhD in Sociology', exact: true });
+    await expect(opener).toHaveAttribute('href', certificatePath);
+    const [response] = await Promise.all([
+      page.waitForResponse(response => response.url().endsWith(certificatePath) && response.request().isNavigationRequest()),
+      opener.click()
+    ]);
+    expect(response.ok()).toBe(true);
+    expect(response.headers()['content-type']).toMatch(/^image\/jpeg/);
+    await expect(page).toHaveURL(/\/assets\/images\/credentials\/phd-sociology-certificate\.jpg$/);
+    await expect.poll(() => page.locator('img').evaluateAll(images => images.some(image =>
+      image.complete && image.naturalWidth > 0 && image.naturalHeight > image.naturalWidth
+    ))).toBe(true);
   } finally {
     await context.close();
   }

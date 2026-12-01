@@ -27,16 +27,16 @@ html[data-theme="dark"] {
 .portfolio-page .theme-toggle { width: 2.75rem; justify-self: start; }
 
 /* The photograph stays complete; its natural proportions set the frame. */
-.portfolio-page .hero { padding-block: clamp(2rem, 4vw, 3.5rem) clamp(3rem, 5.5vw, 5rem); }
+.portfolio-page .hero { padding-block: 1.5rem; }
 .portfolio-page .hero-layout { max-width: none; }
 .portfolio-page .hero-copy { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; text-align: left; align-items: start; }
 .portfolio-page .hero-introduction { grid-area: auto; }
 .hero-name { margin-bottom: .1rem; color: var(--ink); font-size: 1.0625rem; font-weight: 700; }
-.portfolio-page .hero-role { margin-bottom: 1.6rem; max-width: none; color: var(--muted); font-size: .9375rem; font-weight: 400; }
-.portfolio-page .hero #hero-title { display: block; grid-area: auto; margin: 0 0 1.4rem; font-size: clamp(3rem, 8.5vw, 5.5rem); line-height: 1.01; letter-spacing: -.065em; text-align: left; }
+.portfolio-page .hero-role { margin-bottom: .5rem; max-width: none; color: var(--muted); font-size: .9375rem; font-weight: 400; }
+.portfolio-page .hero #hero-title { display: block; grid-area: auto; margin: 0 0 .5rem; font-size: clamp(2.5rem, 8vw, 4rem); line-height: 1.01; letter-spacing: -.065em; text-align: left; }
 .portfolio-page .hero #hero-title > span { padding-bottom: .045em; }
-.portfolio-page .hero .lede { grid-area: auto; max-width: 39ch; margin: 0; font-size: 1.0625rem; line-height: 1.65; }
-.portfolio-page .hero-image { grid-area: auto; width: 100%; max-width: none; margin: 2rem 0 0; align-self: center; animation: none; }
+.portfolio-page .hero .lede { grid-area: auto; max-width: 39ch; margin: 0; font-size: 1rem; line-height: 1.5; }
+.portfolio-page .hero-image { grid-area: auto; width: 100%; max-width: 32rem; margin: 1.25rem 0 0; align-self: center; justify-self: center; animation: none; }
 .portfolio-page .hero-image img { border-radius: .65rem; box-shadow: var(--image-shadow); }
 .portfolio-page .hero #hero-title.is-revealing > span { animation: pro-time-enter .28s var(--ease-out) both; }
 .portfolio-page .hero #hero-title.is-revealing > span:nth-child(2) { animation-delay: .04s; }
@@ -156,7 +156,7 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
 .portfolio-page .credential-label--service { width: 37%; }
 .diagram-caption { max-width: 32rem; margin: 1rem auto 0; color: var(--muted); text-align: center; font-size: .875rem; }
 
-.portfolio-page .contact-section { padding-block: clamp(3.5rem, 7vw, 6rem); }
+.portfolio-page .contact-section { padding-block: .75rem; }
 .portfolio-page .contact-layout { display: block; }
 .portfolio-page .contact-copy { max-width: 48rem; margin-inline: auto; padding: 0; text-align: center; border: 0; background: transparent; }
 .portfolio-page .contact-copy .eyebrow { justify-content: center; }
@@ -197,11 +197,12 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   .portfolio-page .header-controls { display: none; }
   .portfolio-page .site-nav, .portfolio-page .nav-ready .site-nav:not(.is-open) { gap: .5rem; justify-content: flex-end; }
   .portfolio-page .site-nav .theme-toggle { margin-left: .1rem; }
-  .portfolio-page .hero-copy { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto auto; column-gap: clamp(2rem, 4vw, 3.5rem); }
+  .portfolio-page .hero { padding-block: .5rem; }
+  .portfolio-page .hero-copy { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-rows: auto auto auto; column-gap: clamp(1.5rem, 3vw, 2.5rem); }
   .portfolio-page .hero-introduction { grid-area: 1 / 1; }
-  .portfolio-page .hero #hero-title { grid-area: 2 / 1; font-size: clamp(4.5rem, 5.9vw, 5.5rem); }
-  .portfolio-page .hero .lede { grid-area: 3 / 1; font-size: 1.0625rem; line-height: 1.65; }
-  .portfolio-page .hero-image { grid-area: 1 / 2 / 4 / 3; width: 100%; margin: 0; }
+  .portfolio-page .hero #hero-title { grid-area: 2 / 1; font-size: clamp(2.25rem, 5svh, 2.875rem); }
+  .portfolio-page .hero .lede { grid-area: 3 / 1; max-width: none; }
+  .portfolio-page .hero-image { grid-area: 1 / 2 / 4 / 3; width: min(100%, 26rem, 42svh); margin: 0; }
   .portfolio-page .section-heading { grid-template-columns: 1fr 1fr; align-items: end; }
   .portfolio-page .section-heading > p { justify-self: start; }
   .featured-project--lead { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; gap: clamp(2rem, 4vw, 3.5rem); }
@@ -551,12 +552,12 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
   justify-content: center;
   align-items: stretch;
-  gap: .75rem;
+  gap: .5rem;
   width: 100%;
-  max-width: 36rem;
+  max-width: 32rem;
   min-width: 0;
   margin-inline: auto;
-  padding: clamp(.5rem, 3vw, 1.25rem);
+  padding: .5rem;
   border: 1px solid #49617a;
   border-radius: 1.25rem;
   background: #1b334e;
@@ -566,11 +567,11 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 3.25rem;
+  min-height: 2.75rem;
   min-width: 0;
   width: 100%;
-  gap: .7rem;
-  padding: .85rem 1.15rem;
+  gap: .5rem;
+  padding: .5rem .75rem;
   border: 1px solid #b8d5d0;
   border-radius: .6rem;
   background: #e6f5f2;
@@ -583,8 +584,12 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   width: 100%;
   min-width: 0;
   height: 100%;
-  min-height: 3.25rem;
+  min-height: 2.75rem;
+  gap: .5rem;
+  padding: .5rem .75rem;
 }
+.portfolio-page #contact .contact-button-icon { flex-basis: 1.25rem; width: 1.25rem; height: 1.25rem; }
+.portfolio-page #contact .social-icon--linkedin { width: 6.5rem; padding: .2rem .35rem; }
 .portfolio-page #contact .contact-actions .social a > span {
   min-width: 0;
   overflow-wrap: anywhere;
@@ -595,5 +600,71 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
 }
 @media (forced-colors: active) {
   .portfolio-page #contact .contact-actions { border-color: ButtonText; }
+}
+
+/* The closed desktop overview fits together; opened sections regain the full width. */
+@media screen and (min-width: 64rem) {
+  .portfolio-page .contact-section { padding-block: .5rem; }
+  .portfolio-page .footer-inner { padding-block: .5rem; }
+  .portfolio-page #about .approach:not(:has(> section > .hierarchy-panel[open])) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .75rem;
+    align-items: stretch;
+  }
+  .portfolio-page #about .approach:not(:has(> section > .hierarchy-panel[open])) > section > .hierarchy-panel { height: 100%; }
+  .portfolio-page #about .approach:not(:has(> section > .hierarchy-panel[open])) > section > .hierarchy-panel > summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 2rem;
+    min-height: 100%;
+    padding: .875rem 1rem;
+    gap: .5rem;
+    align-content: start;
+    text-align: left;
+  }
+  .portfolio-page #about .approach:not(:has(> section > .hierarchy-panel[open])) > section > .hierarchy-panel > summary .focus-label { display: contents; }
+  .portfolio-page #about .approach:not(:has(> section > .hierarchy-panel[open])) > section > .hierarchy-panel > summary h2,
+  .portfolio-page #about .approach:not(:has(> section > .hierarchy-panel[open])) #approach-panel > summary #approach-title {
+    grid-column: 1;
+    grid-row: 1;
+    margin-bottom: 0;
+    text-align: left;
+  }
+  .portfolio-page #about .approach:not(:has(> section > .hierarchy-panel[open])) > section > .hierarchy-panel > summary .focus-label > p,
+  .portfolio-page #about .approach:not(:has(> section > .hierarchy-panel[open])) #approach-panel > summary .approach-summary-copy {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .portfolio-page #about .approach:not(:has(> section > .hierarchy-panel[open])) > section > .hierarchy-panel > summary > .accordion-icon {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    align-self: center;
+  }
+  /* Keep Background centred independently of its toggle, including enlarged text. */
+  .portfolio-page #about .approach:not(:has(> section > .hierarchy-panel[open])) #approach-panel > summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .portfolio-page #about .approach:not(:has(> section > .hierarchy-panel[open])) #approach-panel > summary #approach-title {
+    min-width: 0;
+    max-width: 100%;
+    justify-self: center;
+    text-align: center;
+  }
+  .portfolio-page #about .approach:not(:has(> section > .hierarchy-panel[open])) #approach-panel > summary > .accordion-icon {
+    grid-column: 1;
+    grid-row: 3;
+    justify-self: center;
+  }
+  @container background-summary (min-width: 18rem) {
+    .portfolio-page #about .approach:not(:has(> section > .hierarchy-panel[open])) #approach-panel > summary {
+      grid-template-columns: minmax(2rem, 1fr) minmax(0, auto) minmax(2rem, 1fr);
+    }
+    .portfolio-page #about .approach:not(:has(> section > .hierarchy-panel[open])) #approach-panel > summary #approach-title { grid-column: 2; }
+    .portfolio-page #about .approach:not(:has(> section > .hierarchy-panel[open])) #approach-panel > summary > .accordion-icon {
+      grid-column: 3;
+      grid-row: 1;
+      justify-self: end;
+    }
+  }
 }
 

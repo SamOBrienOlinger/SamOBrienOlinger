@@ -16,7 +16,8 @@ async function expectClearCards(page, phase) {
     const boxes = cards.map(card => card.getBoundingClientRect());
     return {
       count: cards.length,
-      gaps: boxes.slice(1).map((box, index) => box.top - boxes[index].bottom),
+      gaps: boxes.flatMap((box, index) => boxes.slice(index + 1).map(next =>
+        Math.max(next.left - box.right, box.left - next.right, next.top - box.bottom, box.top - next.bottom))),
       readable: cards.every(card => getComputedStyle(card).opacity === '1'
         && getComputedStyle(card).visibility === 'visible'),
       animations: cards.reduce((count, card) => count + card.getAnimations().length, 0),
@@ -118,7 +119,8 @@ for (const width of [320, 768, 1440]) {
         let stopped = false, frameId;
         const sample = () => {
           const boxes = cards.map(card => card.getBoundingClientRect());
-          result.minGap = Math.min(result.minGap, ...boxes.slice(1).map((box, index) => box.top - boxes[index].bottom));
+          result.minGap = Math.min(result.minGap, ...boxes.flatMap((box, index) => boxes.slice(index + 1).map(next =>
+            Math.max(next.left - box.right, box.left - next.right, next.top - box.bottom, box.top - next.bottom))));
           result.minOpacity = Math.min(result.minOpacity, ...cards.map(card => Number(getComputedStyle(card).opacity)));
           result.layoutDrift = Math.max(result.layoutDrift, ...layout().map((value, index) => Math.abs(value - originalLayout[index])));
           cards.forEach((card, index) => { if (card.getAnimations().length) animated.add(index); });
