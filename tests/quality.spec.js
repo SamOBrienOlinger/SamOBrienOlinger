@@ -41,7 +41,7 @@ test('section choices, identity and contact are available before expanding proje
     await article.locator('.featured-disclosure > summary').click();
     await expect(article.locator('.case-study-link')).toBeVisible();
     await expect(article.locator('.case-study-link')).toHaveAttribute('href', `case-studies/${path}`);
-    await expect(article.getByRole('link', { name: 'View code', exact: true })).toHaveAttribute('href', /^https:\/\/github\.com\//);
+    await expect(article.locator('.project-links a')).toBeVisible();
     await article.locator('.featured-disclosure > summary').click();
   }
   await expect(page.locator('.credential-list > li')).toHaveCount(4);
@@ -225,14 +225,14 @@ test('the homepage and its expanded controls pass automated accessibility checks
     await expect(menu).toHaveAttribute('aria-expanded', 'false');
   }
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  const projectLinks = page.locator('#featured-journeys-to-ireland-panel .project-links');
-  await projectLinks.locator('.text-link').focus();
+  const journeys = page.locator('#featured-journeys-to-ireland-panel');
+  await journeys.getByRole('link', { name: 'Read the case study', exact: true }).focus();
   await page.keyboard.press('Tab');
-  const source = projectLinks.getByRole('link', { name: 'View code', exact: true });
-  await expect(source).toBeFocused();
-  expect(await source.evaluate(link => link.getBoundingClientRect().top
+  const liveLink = journeys.getByRole('link', { name: 'Explore the learning resource', exact: true });
+  await expect(liveLink).toBeFocused();
+  expect(await liveLink.evaluate(link => link.getBoundingClientRect().top
     >= document.querySelector('.site-header').getBoundingClientRect().bottom)).toBe(true);
-  await source.click({ trial: true });
+  await liveLink.click({ trial: true });
   // Audit the expanded page from its top, independent of Playwright's autoscroll when opening disclosures.
   await page.locator('.site-header .brand').click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);

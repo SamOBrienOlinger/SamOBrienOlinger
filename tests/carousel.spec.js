@@ -41,7 +41,6 @@ test('each featured project opens on request and keeps its image and links', asy
     await image.scrollIntoViewIfNeeded();
     await expect.poll(() => image.evaluate(node => node.complete && node.naturalWidth > 0)).toBe(true);
     await expect(panel.locator('.project-links a.text-link')).toBeVisible();
-    await expect(panel.locator('.project-links a.source-link')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
     await trigger.click();
     await expect(body).toBeHidden();

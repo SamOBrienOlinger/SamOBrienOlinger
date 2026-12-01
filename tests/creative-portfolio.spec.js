@@ -86,6 +86,7 @@ test('core navigation and project evidence remain usable with scripting disabled
   try {
     const page = await context.newPage();
     await page.goto('./creative-preview.html');
+    await expect(page.locator('#work .project-links a[href*="github.com/"]')).toHaveText(['View team code']);
     await expect(page.getByRole('navigation', { name: 'Primary', exact: true }).locator('a'))
       .toHaveText(['Work', 'Experiments', 'About', 'Contact']);
     for (const id of ['sample-encounter', 'experiments', 'community-demo', 'draft-demo']) {

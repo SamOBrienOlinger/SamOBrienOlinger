@@ -38,7 +38,7 @@ I build accessible digital tools for learning and participation, informed by soc
 <a name="explore-my-work"></a>
 <h2><picture><source media="(max-width: 680px)" srcset="assets/profile/ux/work-mobile.svg"><img src="assets/profile/ux/work.svg" width="100%" alt="Explore my work"></picture></h2>
 
-This GitHub profile brings together community information resources, interactive learning and full-stack applications. Open a project to explore the resource or inspect the source code. The portfolio presents seven featured projects together. Each project opens in its own accordion.
+This GitHub profile brings together community information resources, interactive learning and full-stack applications. Open a project to explore the resource. The portfolio presents seven featured projects together. Each project opens in its own accordion.
 
 ### Saggart & Citywest Together
 
@@ -50,7 +50,6 @@ Local supports, facts, history and ways to connect. Includes a source directory,
 
 <p>
   <a href="https://samobrienolinger.github.io/saggart-and-citywest-together/"><img src="assets/profile/ux/live.svg" width="140" height="48" alt="Open the Saggart & Citywest Together website"></a>
-  <a href="https://github.com/SamOBrienOlinger/saggart-and-citywest-together"><img src="assets/profile/ux/source.svg" width="144" height="48" alt="View the Saggart & Citywest Together source code"></a>
 </p>
 
 ### SpoodleSpace
@@ -63,7 +62,6 @@ A dog-community application with profiles, posts, comments, likes and following,
 
 <p>
   <a href="https://samobrienolinger.github.io/spoodle-space-pp5/"><img src="assets/profile/ux/preview.svg" width="148" height="48" alt="Open the SpoodleSpace interface-only preview"></a>
-  <a href="https://github.com/SamOBrienOlinger/spoodle-space-pp5"><img src="assets/profile/ux/source.svg" width="144" height="48" alt="View the SpoodleSpace frontend code"></a>
 </p>
 
 The public preview uses sample content and local drafting. Accounts and live API activity are unavailable in that deployment; the full application requires a configured backend. [View the backend API code](https://github.com/SamOBrienOlinger/drf-spoodle-space).
@@ -78,7 +76,6 @@ Ten data centres. Two animals. One river. A choice-based game exploring the dyna
 
 <p>
   <a href="https://samobrienolinger.github.io/beaver-v-otter/"><img src="assets/profile/ux/live.svg" width="140" height="48" alt="Play Beaver v Otter"></a>
-  <a href="https://github.com/SamOBrienOlinger/beaver-v-otter"><img src="assets/profile/ux/source.svg" width="144" height="48" alt="View the Beaver v Otter source code"></a>
 </p>
 
 ### More to explore
@@ -94,7 +91,6 @@ Every journey to Ireland is different. Follow one of twelve fictional people thr
 
 <p>
   <a href="https://samobrienolinger.github.io/My-New-Life-in-Ireland/"><img src="assets/profile/ux/live.svg" width="140" height="48" alt="Explore Journeys to Ireland"></a>
-  <a href="https://github.com/SamOBrienOlinger/My-New-Life-in-Ireland"><img src="assets/profile/ux/source.svg" width="144" height="48" alt="View the Journeys to Ireland source code"></a>
 </p>
 
 #### Stopped: Both Sides
@@ -109,7 +105,6 @@ Explore rights, responsibilities and fair decision-making in Ireland through pub
 
 <p>
   <a href="https://samobrienolinger.github.io/stopped-both-sides/"><img src="assets/profile/ux/live.svg" width="140" height="48" alt="Explore Stopped: Both Sides"></a>
-  <a href="https://github.com/SamOBrienOlinger/stopped-both-sides"><img src="assets/profile/ux/source.svg" width="144" height="48" alt="View the Stopped: Both Sides source code"></a>
 </p>
 
 #### Beetlejuice
@@ -121,7 +116,6 @@ A browser experience inspired by the world of Beetlejuice.
 
 <p>
   <a href="https://samobrienolinger.github.io/Beetlejuice-Beetlejuice-Beetlejuice/"><img src="assets/profile/ux/live.svg" width="140" height="48" alt="Explore the Beetlejuice website"></a>
-  <a href="https://github.com/SamOBrienOlinger/Beetlejuice-Beetlejuice-Beetlejuice"><img src="assets/profile/ux/source.svg" width="144" height="48" alt="View the Beetlejuice source code"></a>
 </p>
 
 #### Know Yellowknife
@@ -133,7 +127,6 @@ Explore Yellowknife through local information and a replayable knowledge quiz.
 
 <p>
   <a href="https://samobrienolinger.github.io/know-yellowknife/"><img src="assets/profile/ux/live.svg" width="140" height="48" alt="Explore Know Yellowknife"></a>
-  <a href="https://github.com/SamOBrienOlinger/know-yellowknife"><img src="assets/profile/ux/source.svg" width="144" height="48" alt="View the Know Yellowknife source code"></a>
 </p>
 
 #### AllyIndex
@@ -145,7 +138,6 @@ Learning resources and a quiz introducing LGBTQIA+ history, terminology and ally
 
 <p>
   <a href="https://declan444.github.io/24-7-hackathon-team9/"><img src="assets/profile/ux/live.svg" width="140" height="48" alt="Explore the AllyIndex team project"></a>
-  <a href="https://github.com/declan444/24-7-hackathon-team9"><img src="assets/profile/ux/source.svg" width="144" height="48" alt="View the original AllyIndex team repository"></a>
 </p>
 
 [My fork](https://github.com/SamOBrienOlinger/24-7-hackathon-team9)
@@ -159,7 +151,6 @@ Choose Moby Dick or Ahab in a coordinate-hunt game with two playable perspective
 
 <p>
   <a href="https://samobrienolinger.github.io/the-white-whale-vs-old-thunder/"><img src="assets/profile/ux/live.svg" width="140" height="48" alt="Play The White Whale vs Old Thunder"></a>
-  <a href="https://github.com/SamOBrienOlinger/the-white-whale-vs-old-thunder"><img src="assets/profile/ux/source.svg" width="144" height="48" alt="View The White Whale vs Old Thunder source code"></a>
 </p>
 
 [Browse the full interactive portfolio](https://samobrienolinger.github.io/SamOBrienOlinger/#work) · [Portfolio data model](#portfolio-entity-relationship-diagram)

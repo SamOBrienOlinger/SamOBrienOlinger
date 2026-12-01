@@ -83,10 +83,8 @@ def main():
     for slug in PROJECTS:
         assert any(slug in url and 'github.io/' in url and depth == 0 for url, depth in profile.links), \
             f'Website link hidden or missing: {slug}'
-        assert any(slug in url and url.startswith('https://github.com/') and depth == 0
-                   for url, depth in profile.links), f'Code link hidden or missing: {slug}'
     components = sorted((ROOT / 'assets/profile/ux').glob('*.svg'))
-    assert len(components) == 19, 'Expected 19 generated components'
+    assert len(components) == 18, 'Expected 18 generated components'
     for name in ('work', 'experience', 'research', 'approach', 'contact'):
         assert f'assets/profile/ux/nav-{name}.svg' in profile.assets, f'Missing navigation button: {name}'
         assert (f'#{name}', 0) in profile.links, f'Missing navigation destination: {name}'
@@ -103,8 +101,8 @@ def main():
         'SpoodleSpace preview must explain its sample content and account/backend limits'
     assert re.search(r'accounts?[^.]+(?:unavailable|require)', preview), \
         'Account availability in the public preview must be explicit'
-    print('PASS: all nine project site/code links visible; navigation resolves; all assets referenced; '
-          'all previews visible; 19 valid self-contained SVGs; five navigation buttons; '
+    print('PASS: all nine project site links visible; navigation resolves; all assets referenced; '
+          'all previews visible; 18 valid self-contained SVGs; five navigation buttons; '
           'no page scripts or table layout.')
 
 

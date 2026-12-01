@@ -118,7 +118,6 @@ test('every project keeps one main image and a live link without mobile overflow
     expect(response.headers()['content-type']).toMatch(/^image\//);
     const liveLink = card.locator('.project-links a.text-link');
     await expect(liveLink).toHaveCount(1);
-    await expect(card.locator('.project-links a.source-link')).toHaveAttribute('href', /^https:\/\/github\.com\//);
     await expect(liveLink).toHaveAttribute('href', /^https:\/\//);
     const box = await liveLink.boundingBox();
     expect(box.width).toBeGreaterThanOrEqual(44);
@@ -129,7 +128,9 @@ test('every project keeps one main image and a live link without mobile overflow
     await card.locator('.featured-disclosure > summary').click();
   }
   await expect(page.locator('#featured-allyindex-panel .project-links a.text-link')).toHaveAttribute('href', 'https://declan444.github.io/24-7-hackathon-team9/index.html');
-  await expect(page.locator('.featured-project .project-links a.source-link[href*="github.com/"]')).toHaveCount(7);
+  const repositoryLinks = page.locator('.featured-project .project-links a[href*="github.com/"]');
+  await expect(repositoryLinks).toHaveText(['View team code']);
+  await expect(repositoryLinks).toHaveAttribute('href', 'https://github.com/declan444/24-7-hackathon-team9');
 });
 
 test('theme and menu work when preference storage is blocked', async ({ page }) => {
@@ -163,7 +164,6 @@ test('navigation remains available without JavaScript', async ({ browser }) => {
   await expect(page.locator('.featured-projects .featured-disclosure')).toHaveCount(7);
   await page.locator('#featured-saggart-citywest-panel > summary').click();
   await expect(page.locator('#featured-saggart-citywest-panel .project-links a.text-link')).toBeVisible();
-  await expect(page.locator('#featured-saggart-citywest-panel .project-links a.source-link')).toBeVisible();
   await expect(page.locator('.publication-cover')).toHaveCount(7);
   await expect(page.locator('#approach-panel > .hierarchy-content')).toBeHidden();
   await expect(page.locator('.background-section')).toBeHidden();
