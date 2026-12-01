@@ -404,6 +404,18 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
 .portfolio-page #about #approach-panel > .hierarchy-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 .portfolio-page #about #approach-panel:not([open]) > .hierarchy-content { display: none; }
 .portfolio-page #about .hierarchy-section .selected-publications { margin-top: .5rem; }
+#research-section-panel > .hierarchy-content { container: research-content / inline-size; }
+@container research-content (max-width: 14rem) {
+  .portfolio-page #research .publication {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .75rem;
+  }
+  .portfolio-page #research .publication-cover { max-width: 4.5rem; }
+  .portfolio-page #research .research-overview > summary {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
 .portfolio-page #about .hierarchy-section .contribution-grid { grid-column: auto; grid-row: auto; }
 .portfolio-page #working-together .collaboration-options { max-width: 48rem; margin: 0 auto; }
 /* Background follows the existing Experience content inside its disclosure. */
