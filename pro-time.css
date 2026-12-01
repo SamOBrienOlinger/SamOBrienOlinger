@@ -640,5 +640,31 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
     justify-self: end;
     align-self: center;
   }
+  /* Keep Background centred independently of its toggle, including enlarged text. */
+  .portfolio-page #about .approach:not(:has(> section > .hierarchy-panel[open])) #approach-panel > summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .portfolio-page #about .approach:not(:has(> section > .hierarchy-panel[open])) #approach-panel > summary #approach-title {
+    min-width: 0;
+    max-width: 100%;
+    justify-self: center;
+    text-align: center;
+  }
+  .portfolio-page #about .approach:not(:has(> section > .hierarchy-panel[open])) #approach-panel > summary > .accordion-icon {
+    grid-column: 1;
+    grid-row: 3;
+    justify-self: center;
+  }
+  @container background-summary (min-width: 18rem) {
+    .portfolio-page #about .approach:not(:has(> section > .hierarchy-panel[open])) #approach-panel > summary {
+      grid-template-columns: minmax(2rem, 1fr) minmax(0, auto) minmax(2rem, 1fr);
+    }
+    .portfolio-page #about .approach:not(:has(> section > .hierarchy-panel[open])) #approach-panel > summary #approach-title { grid-column: 2; }
+    .portfolio-page #about .approach:not(:has(> section > .hierarchy-panel[open])) #approach-panel > summary > .accordion-icon {
+      grid-column: 3;
+      grid-row: 1;
+      justify-self: end;
+    }
+  }
 }
 
