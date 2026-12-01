@@ -103,12 +103,12 @@ test('professional language is specific about evidence, audiences and intended o
   await page.locator('#people-section-panel > summary').click();
   const profileLink = page.locator('#people-panel > a');
   await expect(profileLink).toBeVisible();
-  await expect(profileLink).toHaveText('Learn more on LinkedIn');
+  await expect(profileLink).toHaveText('Learn more on');
   await expect(profileLink).toHaveAccessibleName('Learn more on LinkedIn');
   await expect(profileLink).toHaveAttribute('href', 'https://www.linkedin.com/in/sam-o-brien-olinger-b658283a/');
-  await expect(profileLink.locator('svg.social-icon')).toHaveCount(1);
-  await expect(profileLink.locator('svg.social-icon')).toHaveAttribute('aria-hidden', 'true');
-  await expect(profileLink.locator('svg.social-icon')).toHaveAttribute('focusable', 'false');
+  await expect(profileLink.locator('img.social-icon--linkedin')).toHaveCount(1);
+  await expect(profileLink.locator('img.social-icon--linkedin')).toHaveAttribute('aria-hidden', 'true');
+  await expect(profileLink.locator('img.social-icon--linkedin')).toHaveAttribute('alt', '');
 });
 
 
@@ -157,3 +157,4 @@ test('Working together retains collaboration options with native disclosure cont
   await page.getByRole('link', { name: 'Back to selected work', exact: true }).click();
   await expect(page).toHaveURL(/\/index\.html#work$/);
 });
+
