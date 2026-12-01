@@ -115,6 +115,44 @@ test('the certificate fits small and desktop screens, restores focus, and keeps 
   }
 });
 
+test('both certificate links use the viewer with animations enabled and restore their own focus', async ({ page }) => {
+  test.setTimeout(60000);
+  const pageErrors = [];
+  const transitionErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  page.on('console', message => {
+    if (message.type() === 'error' && /view.?transition/i.test(message.text())) {
+      transitionErrors.push(message.text());
+    }
+  });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('./#people');
+  await page.evaluate(async () => { await (window.portfolioFontReady || document.fonts.ready); });
+  const url = page.url();
+  const dialog = page.getByRole('dialog', { name: 'PhD in Sociology', exact: true });
+  for (const viewport of [{ width: 320, height: 568 }, { width: 1440, height: 900 }]) {
+    await page.setViewportSize(viewport);
+    for (const name of ['View degree certificate', 'PhD in Sociology', 'View degree certificate']) {
+      const opener = page.getByRole('link', { name, exact: true });
+      await expect(opener).toHaveAttribute('href', certificatePath);
+      await expect(opener).toHaveAttribute('aria-haspopup', 'dialog');
+      await expect(opener).toHaveAttribute('aria-controls', 'phd-certificate-dialog');
+      if (viewport.width === 320) await opener.click();
+      else await opener.press('Enter');
+      await expect(dialog).toBeVisible();
+      await expect(page).toHaveURL(url);
+      await expectCompleteCertificate(dialog);
+      if (viewport.width === 320) await page.keyboard.press('Escape');
+      else await dialog.getByRole('button', { name: 'Close certificate', exact: true }).click();
+      await expect(dialog).toBeHidden();
+      await expect(opener).toBeFocused();
+      await expect(page).toHaveURL(url);
+    }
+  }
+  expect(pageErrors).toEqual([]);
+  expect(transitionErrors).toEqual([]);
+});
+
 test('desktop wheel input cannot scroll the page behind the certificate', async ({ browser }) => {
   const context = await browser.newContext({
     baseURL: baseURL, viewport: { width: 1440, height: 900 },
@@ -202,31 +240,33 @@ test('pointer dismissal keeps focus without a lingering outline, while Escape re
   await expect(opener).not.toHaveClass(/certificate-pointer-dismissed/);
 });
 
-test('without JavaScript the PhD link opens the original JPEG directly', async ({ browser }) => {
+test('without JavaScript both certificate links open the original JPEG directly', async ({ browser }) => {
   test.setTimeout(45000);
   const context = await browser.newContext({
     baseURL: baseURL, viewport: { width: 320, height: 568 }, javaScriptEnabled: false
   });
   try {
     const page = await context.newPage();
-    await page.goto('./#career-background');
-    // With no site scripts, open the native disclosure ancestors explicitly.
-    for (const id of ['approach-panel', 'people-section-panel']) {
-      const panel = page.locator('#' + id);
-      if (!await panel.evaluate(element => element.open)) await panel.locator(':scope > summary').click();
+    for (const name of ['View degree certificate', 'PhD in Sociology']) {
+      await page.goto('./#career-background');
+      // With no site scripts, open the native disclosure ancestors explicitly.
+      for (const id of ['approach-panel', 'people-section-panel']) {
+        const panel = page.locator('#' + id);
+        if (!await panel.evaluate(element => element.open)) await panel.locator(':scope > summary').click();
+      }
+      const opener = page.getByRole('link', { name, exact: true });
+      await expect(opener).toHaveAttribute('href', certificatePath);
+      const [response] = await Promise.all([
+        page.waitForResponse(response => response.url().endsWith(certificatePath) && response.request().isNavigationRequest()),
+        opener.click()
+      ]);
+      expect(response.ok()).toBe(true);
+      expect(response.headers()['content-type']).toMatch(/^image\/jpeg/);
+      await expect(page).toHaveURL(/\/assets\/images\/credentials\/phd-sociology-certificate\.jpg$/);
+      await expect.poll(() => page.locator('img').evaluateAll(images => images.some(image =>
+        image.complete && image.naturalWidth > 0 && image.naturalHeight > image.naturalWidth
+      ))).toBe(true);
     }
-    const opener = page.getByRole('link', { name: 'PhD in Sociology', exact: true });
-    await expect(opener).toHaveAttribute('href', certificatePath);
-    const [response] = await Promise.all([
-      page.waitForResponse(response => response.url().endsWith(certificatePath) && response.request().isNavigationRequest()),
-      opener.click()
-    ]);
-    expect(response.ok()).toBe(true);
-    expect(response.headers()['content-type']).toMatch(/^image\/jpeg/);
-    await expect(page).toHaveURL(/\/assets\/images\/credentials\/phd-sociology-certificate\.jpg$/);
-    await expect.poll(() => page.locator('img').evaluateAll(images => images.some(image =>
-      image.complete && image.naturalWidth > 0 && image.naturalHeight > image.naturalWidth
-    ))).toBe(true);
   } finally {
     await context.close();
   }
