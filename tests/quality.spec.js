@@ -248,7 +248,7 @@ test('the homepage and its expanded controls pass automated accessibility checks
     await page.keyboard.press('Escape');
     await expect(menu).toHaveAttribute('aria-expanded', 'false');
   }
-  await page.locator('[data-certificate-open]').press('Enter');
+  await page.getByRole('link', { name: 'View degree certificate', exact: true }).press('Enter');
   await expect(page.getByRole('dialog', { name: 'PhD in Sociology', exact: true })).toBeVisible();
   await expectAxeClear(page, 'Open certificate dialog');
 });
