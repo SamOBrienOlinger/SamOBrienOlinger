@@ -172,13 +172,13 @@ test('navigation remains available without JavaScript', async ({ browser }) => {
   await expect(page.locator('#research-publications')).toBeHidden();
   await page.locator('#research-panel > summary').click();
   await expect(page.locator('#research-publications')).toBeVisible();
-  await expect(page.locator('.background-section')).toBeHidden();
+  await expect(page.locator('.background-section')).toBeVisible();
   await page.locator('#people-section-panel > summary').click();
   await expect(page.locator('#people-panel > a')).toBeVisible();
   await expect(page.locator('#people-title')).toHaveText('Experience');
-  await expect(page.locator('#people-section-panel .background-section')).toBeVisible();
-  await expect(page.locator('#people-section-panel .credential-list')).toHaveCount(0);
-  await expect(page.locator('#people-section-panel [data-credentials-venn]')).toBeVisible();
+  await expect(page.locator('#approach-panel > .hierarchy-content > .background-section')).toBeVisible();
+  await expect(page.locator('#approach-panel > .hierarchy-content > .background-section .credential-list')).toHaveCount(0);
+  await expect(page.locator('#approach-panel > .hierarchy-content > .background-section [data-credentials-venn]')).toBeVisible();
   await expect(page.locator('#working-together .collaboration-options')).toBeHidden();
   await page.locator('#working-together-panel > summary').click();
   await expect(page.locator('#working-together .collaboration-options')).toBeVisible();
