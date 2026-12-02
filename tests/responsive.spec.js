@@ -250,3 +250,72 @@ test('the hero retains its identity and three readable colour steps in both them
     // backgrounds, without freezing this design to a previous RGB palette.
   }
 });
+
+
+test('closed overview cards reflow cleanly across phone, tablet, laptop and wide monitors', async ({ page }, testInfo) => {
+  test.skip(!['Android Chrome 360', 'iOS WebKit 375', 'Desktop Firefox'].includes(testInfo.project.name),
+    'Check the enhanced overview grid once per browser engine.');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./');
+  for (const width of [320, 360, 375, 430, 600, 768, 832, 900, 1024, 1248, 1440, 1920, 2560]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expectNoOverflow(page);
+    const layout = await page.evaluate(() => {
+      const cards = [...document.querySelectorAll('#about .approach > section')].map(element => {
+        const rect = element.getBoundingClientRect();
+        const summary = element.querySelector(':scope > details > summary');
+        return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right,
+          scrollsSideways: summary.scrollWidth > summary.clientWidth + 1 };
+      });
+      const photo = document.querySelector('.hero-image img').getBoundingClientRect();
+      const heading = document.querySelector('#hero-title').getBoundingClientRect();
+      return { cards, heading: { right: heading.right, top: heading.top, bottom: heading.bottom },
+        photo: { left: photo.left, top: photo.top, width: photo.width, height: photo.height },
+        minHeight: document.body.getBoundingClientRect().height };
+    });
+    expect(layout.cards.every(card => !card.scrollsSideways), width + ': overview text fits its card').toBe(true);
+    expect(layout.cards.length).toBe(3);
+    if (width >= 1248) {
+      expect(Math.abs(layout.cards[0].top - layout.cards[2].top), width + ': balanced three-card row').toBeLessThan(3);
+    } else if (width >= 832) {
+      expect(Math.abs(layout.cards[0].top - layout.cards[1].top), width + ': first two cards share a row').toBeLessThan(3);
+      expect(layout.cards[2].top, width + ': third card begins on next row').toBeGreaterThanOrEqual(layout.cards[0].bottom - 2);
+    } else {
+      expect(layout.cards[1].top, width + ': first cards stack').toBeGreaterThanOrEqual(layout.cards[0].bottom - 2);
+      expect(layout.cards[2].top, width + ': last cards stack').toBeGreaterThanOrEqual(layout.cards[1].bottom - 2);
+    }
+    if (width >= 896) {
+      expect(layout.heading.right, width + ': text remains beside image').toBeLessThan(layout.photo.left);
+    } else {
+      expect(layout.photo.top, width + ': image comes below introduction').toBeGreaterThanOrEqual(layout.heading.bottom);
+    }
+    expect(layout.minHeight, width + ': page fills tall viewports').toBeGreaterThanOrEqual(898);
+  }
+});
+
+test('historic hero-word and whale-photo entrances respect motion preferences', async ({ page }, testInfo) => {
+  test.skip(!['Android Chrome 360', 'iOS WebKit 375', 'Desktop Firefox'].includes(testInfo.project.name),
+    'Check the original hero sequence once per browser engine.');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('./');
+  await expect.poll(() => page.locator('html').evaluate(element => element.classList.contains('hero-motion-ready'))).toBe(true);
+  await expect(page.locator('#hero-title')).toHaveClass(/is-revealing/);
+  const motion = await page.evaluate(() => ({
+    words: [...document.querySelectorAll('#hero-title > span')].map(element => {
+      const style = getComputedStyle(element);
+      return { animation: style.animationName, duration: style.animationDuration, delay: style.animationDelay };
+    }),
+    image: getComputedStyle(document.querySelector('.hero-image')).animationName
+  }));
+  expect(motion.words.map(word => word.animation)).toEqual(['hero-word-reveal', 'hero-word-reveal', 'hero-word-reveal']);
+  expect(motion.words.map(word => word.duration)).toEqual(['1s', '1s', '1s']);
+  expect(motion.words.map(word => word.delay)).toEqual(['0s', '0.1s', '0.2s']);
+  expect(motion.image).toBe('hero-image-reveal');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const reduced = await page.evaluate(() => ({
+    words: [...document.querySelectorAll('#hero-title > span')].map(element => getComputedStyle(element).animationName),
+    image: getComputedStyle(document.querySelector('.hero-image')).animationName
+  }));
+  expect(reduced.words).toEqual(['none', 'none', 'none']);
+  expect(reduced.image).toBe('none');
+});
