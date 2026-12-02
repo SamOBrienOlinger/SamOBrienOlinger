@@ -885,8 +885,33 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
 /* Single-viewport desktop overview: reserve room for the contact actions
    without clipping the hero, hiding content or imposing a height on small screens.
    The full layout continues to scroll naturally when panels expand or text grows. */
+/* Balance the full-width contact band with the surrounding overview cards.
+   The framed actions stay compact rather than growing with wide monitors. */
 .portfolio-page.portfolio-home #contact.contact-section {
-  padding-block: clamp(.625rem, 1.5vw, 1.25rem);
+  flex: 0 0 auto;
+  padding-block: clamp(.5rem, 1.2vw, .875rem);
+}
+.portfolio-page.portfolio-home #contact .contact-copy { max-width: 29rem; }
+.portfolio-page.portfolio-home #contact .contact-actions {
+  width: 100%;
+  max-width: 28rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .375rem;
+  padding: .375rem;
+  border-radius: .875rem;
+}
+.portfolio-page.portfolio-home #contact .contact-actions :is(.contact-button, .social a) {
+  min-height: 2.75rem;
+  padding: .45rem .625rem;
+}
+.portfolio-page.portfolio-home #contact .social-icon--linkedin {
+  width: 5.75rem;
+  max-width: 100%;
+}
+@media screen and (min-width: 33rem) {
+  .portfolio-page.portfolio-home #contact .contact-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 @media screen and (min-width: 78rem) and (min-height: 44rem) and (max-height: 68rem) {
   .portfolio-page.portfolio-home > main {
@@ -913,7 +938,6 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
     min-height: clamp(11.5rem, 24svh, 13rem);
     padding: .875rem 1.125rem;
   }
-  .portfolio-page.portfolio-home #contact.contact-section { padding-block: clamp(.35rem, 1svh, .65rem); }
-  .portfolio-page.portfolio-home #contact .contact-actions { padding: .375rem; gap: .5rem; }
+  .portfolio-page.portfolio-home #contact.contact-section { padding-block: clamp(.25rem, .7svh, .5rem); }
   .portfolio-page.portfolio-home .footer-inner { padding-block: .5rem; }
 }
