@@ -164,7 +164,9 @@ test('Working together retains collaboration options with native disclosure cont
   await expect(options).toBeHidden();
   await summary.click();
   await expect(options).toBeVisible();
-  await expect(options).toHaveAccessibleName('Ways we could work together');
+  await expect(options).toHaveAccessibleName('Collaboration options');
+  await expect(options.locator('#collaboration-title')).toHaveCount(0);
+  await expect(options.getByRole('heading', { name: 'Ways we could work together' })).toHaveCount(0);
   await expect(options.locator('li')).toHaveCount(4);
   await expect(options.locator('li > strong')).toHaveText([
     'Accessible digital resources', 'Learning and communication',
