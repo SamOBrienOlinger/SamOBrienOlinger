@@ -879,3 +879,39 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   .portfolio-page .hero { padding-block: 1rem; }
   .portfolio-page .hero-image { animation: none !important; }
 }
+
+/* Single-viewport desktop overview: reserve room for the contact actions
+   without clipping the hero, hiding content or imposing a height on small screens.
+   The full layout continues to scroll naturally when panels expand or text grows. */
+.portfolio-page #contact.contact-section {
+  padding-block: clamp(.625rem, 1.5vw, 1.25rem);
+}
+@media screen and (min-width: 78rem) and (min-height: 44rem) and (max-height: 68rem) {
+  .portfolio-page > main {
+    display: flex;
+    flex-direction: column;
+  }
+  .portfolio-page .hero {
+    display: flex;
+    flex: 1 0 auto;
+    align-items: center;
+    padding-block: clamp(.625rem, 1.6svh, 1.125rem);
+  }
+  .portfolio-page .hero-layout { width: 100%; }
+  .portfolio-page .hero-image { width: min(100%, 28rem, 45svh); }
+  .portfolio-page .hero #hero-title {
+    margin-bottom: .625rem;
+    font-size: clamp(2.875rem, 4vw, 3.75rem);
+  }
+  .portfolio-page .hero-role { margin-bottom: .5rem; }
+  .portfolio-page .hero .lede { font-size: 1.0625rem; line-height: 1.55; }
+  .portfolio-page .about-section { padding-bottom: clamp(.375rem, 1svh, .75rem); }
+  .portfolio-page #about .approach:not(:has(> section > .hierarchy-panel[open]))
+    > section > .hierarchy-panel > summary {
+    min-height: clamp(11.5rem, 24svh, 13rem);
+    padding: .875rem 1.125rem;
+  }
+  .portfolio-page #contact.contact-section { padding-block: clamp(.35rem, 1svh, .65rem); }
+  .portfolio-page #contact .contact-actions { padding: .375rem; gap: .5rem; }
+  .portfolio-page .footer-inner { padding-block: .5rem; }
+}
