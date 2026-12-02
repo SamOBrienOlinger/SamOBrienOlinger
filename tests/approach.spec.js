@@ -1,5 +1,45 @@
 const { test, expect } = require('@playwright/test');
 
+test('Background toggle immediately reveals the Venn overview without opening Experience', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./');
+  const panel = page.locator('#approach-panel');
+  const icon = panel.locator(':scope > summary > .accordion-icon');
+  const overview = panel.locator(':scope > .hierarchy-content > .background-section');
+  await expect(overview).toBeHidden();
+  await icon.click();
+  await expect(panel).toHaveAttribute('open', '');
+  await expect(overview).toBeVisible();
+  await expect(overview.locator('[data-credentials-venn]')).toBeVisible();
+  await expect(page.locator('#research-section-panel')).not.toHaveAttribute('open', '');
+  await expect(page.locator('#people-section-panel')).not.toHaveAttribute('open', '');
+  await icon.click();
+  await expect(overview).toBeHidden();
+  await panel.locator(':scope > summary').press('Enter');
+  await expect(overview).toBeVisible();
+  await panel.locator(':scope > summary').press('Space');
+  await expect(overview).toBeHidden();
+  await page.goto('./#career-background');
+  await expect(panel).toHaveAttribute('open', '');
+  await expect(overview).toBeVisible();
+  await expect(page.locator('#people-section-panel')).not.toHaveAttribute('open', '');
+});
+
+test('Background icon reveals the Venn without JavaScript', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 375, height: 812 } });
+  try {
+    const page = await context.newPage();
+    await page.goto('./');
+    const icon = page.locator('#approach-panel > summary > .accordion-icon');
+    const diagram = page.locator('#approach-panel > .hierarchy-content > .background-section [data-credentials-venn]');
+    await expect(diagram).toBeHidden();
+    await icon.click();
+    await expect(diagram).toBeVisible();
+    await expect(page.locator('#people-section-panel')).not.toHaveAttribute('open', '');
+  } finally { await context.close(); }
+});
+
+
 test('Projects, Background and Working together are collapsed primary panels with Research and Experience nested', async ({ page }) => {
   await page.goto('./');
   const nav = page.locator('#site-nav');
@@ -22,21 +62,22 @@ test('Projects, Background and Working together are collapsed primary panels wit
   await expect(page.locator('#working-together-panel > .hierarchy-content')).toBeHidden();
   const approach = page.locator('#approach-panel');
   const sections = approach.locator(':scope > .hierarchy-content > section');
-  await expect(sections).toHaveCount(2);
-  await expect(sections.first()).toHaveAttribute('id', 'research');
+  await expect(sections).toHaveCount(3);
+  await expect(sections.first()).toHaveClass(/background-section/);
+  await expect(sections.nth(1)).toHaveAttribute('id', 'research');
   await expect(sections.last()).toHaveAttribute('id', 'people');
   await expect(page.locator('#people-title')).toHaveText('Experience');
   const background = page.locator('.background-section');
   await expect(background).toHaveCount(1);
-  await expect(page.locator('#people-section-panel > .hierarchy-content > #people-panel + .background-section')).toHaveCount(1);
+  await expect(page.locator('#approach-panel > .hierarchy-content > .background-section')).toHaveCount(1);
   await expect(background).toBeHidden();
-  await expect(background.locator('h4#background-title')).toHaveText('Background');
+  await expect(background.locator('h3#background-title')).toHaveText('Background');
   await expect(background.locator('.credential-list')).toHaveCount(0);
   await expect(background.locator('[data-credentials-venn]')).toHaveCount(1);
   await approach.locator(':scope > summary').click();
   await expect(page.locator('#research-section-panel > summary #research-title')).toBeVisible();
   await expect(page.locator('#people-section-panel > summary #people-title')).toBeVisible();
-  await expect(background).toBeHidden();
+  await expect(background).toBeVisible();
   for (const id of ['research-section-panel', 'people-section-panel']) {
     await expect(page.locator('#' + id)).not.toHaveAttribute('open', '');
     await expect(page.locator('#' + id + ' > .hierarchy-content')).toBeHidden();
@@ -45,7 +86,7 @@ test('Projects, Background and Working together are collapsed primary panels wit
   }
   await expect(background).toBeVisible();
   await page.locator('#people-section-panel > summary').click();
-  await expect(background).toBeHidden();
+  await expect(background).toBeVisible();
   await page.locator('#people-section-panel > summary').click();
   await expect(background).toBeVisible();
   await approach.locator(':scope > summary').click();
@@ -70,6 +111,7 @@ test('Navigation opens section panels and deep links reveal their ancestors', as
   await expect(page.locator('#site-nav a[href="#approach"]')).toHaveAttribute('aria-current', 'location');
   await expect(page.locator('#research-section-panel')).not.toHaveAttribute('open', '');
   await expect(page.locator('#people-section-panel')).not.toHaveAttribute('open', '');
+  await expect(page.locator('#approach-panel > .hierarchy-content > .background-section')).toBeVisible();
   for (const [id, panel] of [['research','research-section-panel'],['people','people-section-panel']]) {
     await page.goto('./#' + id);
     await expect(page.locator('#approach-panel')).toHaveAttribute('open', '');

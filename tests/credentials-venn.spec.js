@@ -20,15 +20,15 @@ test.beforeEach(({}, testInfo) => {
     'Exercise the complete width matrix once per browser engine.');
 });
 
-// Open the native disclosure ancestors without navigating or focusing a label.
-// Animation tests can then control when the diagram first enters the viewport.
+// The diagram is a direct child of Background; Experience stays independently
+// collapsed while its graphic is revealed.
 async function openExperience(page) {
-  await page.locator('#approach-panel, #people-section-panel').evaluateAll(panels => {
-    panels.forEach(panel => { panel.open = true; });
+  await page.locator('#approach-panel').evaluate(panel => {
+    panel.open = true;
     window.scrollTo({ top: 0, behavior: 'instant' });
   });
   await expect(page.locator('#approach-panel')).toHaveAttribute('open', '');
-  await expect(page.locator('#people-section-panel')).toHaveAttribute('open', '');
+  await expect(page.locator('#people-section-panel')).not.toHaveAttribute('open', '');
 }
 
 async function expectReadableLabels(page, { minimumFontSize = 14, allowDiagramScroll = true } = {}) {
@@ -255,10 +255,9 @@ test('Venn statements remain readable without JavaScript on narrow and wide scre
     const page = await context.newPage();
     await page.goto('./#career-background');
     // Native details remain available when the site's scripts are disabled.
-    for (const id of ['approach-panel', 'people-section-panel']) {
-      const panel = page.locator('#' + id);
-      if (!await panel.evaluate(element => element.open)) await panel.locator(':scope > summary').click();
-    }
+    const panel = page.locator('#approach-panel');
+    if (!await panel.evaluate(element => element.open)) await panel.locator(':scope > summary').click();
+    await expect(page.locator('#people-section-panel')).not.toHaveAttribute('open', '');
     const figure = page.locator('[data-credentials-venn]');
     await expect(figure).not.toHaveClass(/reveal-ready|is-revealing/);
     await expect(figure.locator('[style*="--reveal-delay"], [style*="--overlap-delay"]')).toHaveCount(0);
@@ -295,12 +294,15 @@ test('the community Venn link reaches Experience and deep links reopen its discl
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const activation of ['pointer', 'keyboard']) {
     await page.goto('./#career-background');
+    // Fragment navigation retains previously opened native disclosures.
+    // Reload for an independent first-visit assertion for each activation.
+    await page.reload();
     const panel = page.locator('#people-section-panel');
     const approach = page.locator('#approach-panel');
     const community = page.locator('[data-credentials-venn]').getByRole('link', { name: accessibleNames[2], exact: true });
-    // The diagram is now inside Experience, so both ancestors must already be open.
+    // The Venn is inside Background, with Experience still collapsed.
     await expect(approach).toHaveAttribute('open', '');
-    await expect(panel).toHaveAttribute('open', '');
+    await expect(panel).not.toHaveAttribute('open', '');
     await community.scrollIntoViewIfNeeded();
     if (activation === 'pointer') await community.click();
     else await community.press('Enter');
@@ -317,7 +319,7 @@ test('the community Venn link reaches Experience and deep links reopen its discl
     await expect(panel.locator(':scope > .hierarchy-content')).toBeHidden();
     await approach.locator(':scope > summary').press('Enter');
     await expect(approach).not.toHaveAttribute('open', '');
-    // A later deep link from elsewhere reopens both ancestors, not a hidden link.
+    // A later deep link to Experience opens both disclosures, not a hidden link.
     await page.evaluate(() => { location.hash = '#top'; });
     await expect(page).toHaveURL(/#top$/);
     await page.evaluate(() => { location.hash = '#people'; });
@@ -364,7 +366,12 @@ test('original labels follow their circles using script-assigned entrance delays
 test('keyboard focus completes the original Venn entrance and keeps every link readable', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('./');
-  await openExperience(page);
+  // Expand Projects above Background so its overview starts wholly outside
+  // the viewport. Native disclosures stay open; no animation is pre-triggered.
+  await page.locator('#work-panel, #approach-panel').evaluateAll(panels => {
+    panels.forEach(panel => { panel.open = true; });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  });
   await page.evaluate(async () => { await (window.portfolioFontReady || document.fonts.ready); });
   const figure = page.locator('[data-credentials-venn]');
   await expect(figure).not.toBeInViewport();

@@ -451,22 +451,24 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
 }
 .portfolio-page #about .hierarchy-section .contribution-grid { grid-column: auto; grid-row: auto; }
 .portfolio-page #working-together .collaboration-options { max-width: 48rem; margin: 0 auto; }
-/* Background follows the existing Experience content inside its disclosure. */
-.portfolio-page #people .background-section {
+/* Display the Venn overview as soon as Background opens; Research and
+   Experience remain independent native disclosures (including without JS). */
+.portfolio-page #approach-panel > .hierarchy-content > .background-section {
   min-width: 0;
-  margin-top: 2rem;
-  padding-block: 2rem 0;
-  border-bottom: 0;
+  margin: 0;
+  padding-block: clamp(1.25rem, 3vw, 2rem);
+  border: 0;
+  border-bottom: 1px solid var(--line);
   background: transparent;
 }
-.portfolio-page #people .background-layout {
+.portfolio-page #approach-panel > .hierarchy-content > .background-section .background-layout {
   width: 100%;
   min-width: 0;
   padding-inline: 0;
-  gap: 2rem;
+  gap: clamp(1.25rem, 3vw, 2rem);
 }
-.portfolio-page #people .background-layout > * { min-width: 0; }
-.portfolio-page #people #background-title {
+.portfolio-page #approach-panel > .hierarchy-content > .background-section .background-layout > * { min-width: 0; }
+.portfolio-page #approach-panel > .hierarchy-content > .background-section #background-title {
   margin: 0;
   font-size: clamp(1.375rem, 2.4vw, 2rem);
   line-height: 1.25;

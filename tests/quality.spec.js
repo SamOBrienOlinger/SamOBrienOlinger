@@ -60,7 +60,7 @@ test('section choices, identity and contact are available before expanding proje
   await expect(page.locator('#software-panel')).toHaveCount(0);
   await page.locator('#approach-panel > summary').click();
   await page.locator('#people-section-panel > summary').click();
-  await expect(page.locator('#people-section-panel [data-credentials-venn]')).toBeVisible();
+  await expect(page.locator('#approach-panel > .hierarchy-content > .background-section [data-credentials-venn]')).toBeVisible();
   const headings = await page.locator('h1, h2, h3, h4, h5, h6').evaluateAll(elements =>
     elements.filter(element => element.getClientRects().length)
       .map(element => ({ level: Number(element.tagName[1]), text: element.textContent.trim() })));
@@ -277,9 +277,9 @@ test('essential projects, credentials and email survive disabled JavaScript', as
     await expect(page.locator('[data-credentials-venn]')).toBeHidden();
     await page.locator('#approach-panel > summary').click();
     await expect(page.locator('#people-title')).toHaveText('Experience');
-    await expect(page.locator('[data-credentials-venn]')).toBeHidden();
+    await expect(page.locator('[data-credentials-venn]')).toBeVisible();
     await page.locator('#people-section-panel > summary').click();
-    await expect(page.locator('#people-section-panel [data-credentials-venn]')).toBeVisible();
+    await expect(page.locator('#approach-panel > .hierarchy-content > .background-section [data-credentials-venn]')).toBeVisible();
     await expect(page.locator('#working-together .collaboration-options')).toBeHidden();
     await page.locator('#working-together-panel > summary').click();
     await expect(page.locator('#working-together .collaboration-options')).toBeVisible();

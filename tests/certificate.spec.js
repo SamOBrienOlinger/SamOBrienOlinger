@@ -248,11 +248,10 @@ test('without JavaScript the certificate diagram link opens the original JPEG di
   try {
     const page = await context.newPage();
     await page.goto('./#career-background');
-    // With no site scripts, open the native disclosure ancestors explicitly.
-    for (const id of ['approach-panel', 'people-section-panel']) {
-      const panel = page.locator('#' + id);
-      if (!await panel.evaluate(element => element.open)) await panel.locator(':scope > summary').click();
-    }
+    // Only the Background disclosure needs to open, including without JavaScript.
+    const panel = page.locator('#approach-panel');
+    if (!await panel.evaluate(element => element.open)) await panel.locator(':scope > summary').click();
+    await expect(page.locator('#people-section-panel')).not.toHaveAttribute('open', '');
     const opener = page.getByRole('link', { name: 'PhD in Sociology', exact: true });
     await expect(opener).toHaveAttribute('href', certificatePath);
     const [response] = await Promise.all([
