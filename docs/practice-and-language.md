@@ -2,11 +2,11 @@
 
 [Back to research and background](research-and-background.md) · [Portfolio](../README.md)
 
-Reviewed 30 November 2026. This is a working editorial and practice reference for Sam Tim Solutions. It is not a claim that Sam Tim Solutions is an evaluation consultancy, a signatory of any charter, or endorsed by the organisations below.
+Reviewed 30 November 2026. This is a working editorial and practice reference for Social Fabric Software. It is not a claim that Social Fabric Software is an evaluation consultancy, a signatory of any charter, or endorsed by the organisations below.
 
 ## Professional positioning
 
-Sam Tim Solutions brings together social research, policy analysis, community experience and software development. Its independent digital resources are intended to support public learning, access to information and participation. Past employment, published research, collective community activity, independent prototypes and potential collaborations should remain distinct.
+Social Fabric Software brings together social research, policy analysis, community experience and software development. Its independent digital resources are intended to support public learning, access to information and participation. Past employment, published research, collective community activity, independent prototypes and potential collaborations should remain distinct.
 
 ## Contemporary sector language
 

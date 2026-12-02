@@ -4,7 +4,7 @@
 
 ## What the profile changes
 
-The README is the branded introduction inside GitHub, not a replacement for GitHub's native app or web interface. It reuses Sam Tim Solutions' dark palette: navy `#111e2d`, surface `#172638`, light text `#edf4ff` and blue `#b7d5ed`.
+The README is the branded introduction inside GitHub, not a replacement for GitHub's native app or web interface. It reuses Social Fabric Software's dark palette: navy `#111e2d`, surface `#172638`, light text `#edf4ff` and blue `#b7d5ed`.
 
 The reading order is Work, Experience, Research, Approach, Contact. All nine projects have immediately visible artwork, a description and a link to the site or preview. The portfolio's project order is preserved.
 
@@ -32,7 +32,7 @@ A live GitHub-rendered visual check and testing in GitHub's native iOS app remai
 
 ## GitHub-managed controls
 
-The app's header, navigation, background theme and repository overview layout are controlled by GitHub, not README code. Avatar, short bio, social profile fields and pinned repositories are account-level controls and are not changed by these files. The full interactive Sam Tim Solutions design remains on the portfolio website.
+The app's header, navigation, background theme and repository overview layout are controlled by GitHub, not README code. Avatar, short bio, social profile fields and pinned repositories are account-level controls and are not changed by these files. The full interactive Social Fabric Software design remains on the portfolio website.
 
 Relevant GitHub documentation:
 

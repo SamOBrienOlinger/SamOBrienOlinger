@@ -5,7 +5,7 @@ Checked on 28 November 2026. This record supports the three case-study pages add
 ## Scope and attribution
 
 - `case-studies/stopped-both-sides.html`: independent project by Sam O’Brien-Olinger, with educational sources and OpenAI-generated illustration credits distinguished from original code and content.
-- `case-studies/saggart-citywest.html`: website development credited to Sam O’Brien-Olinger / Sam Tim Solutions. The community group’s collective work and collaborators are not presented as individual software achievements.
+- `case-studies/saggart-citywest.html`: website development credited to Sam O’Brien-Olinger / Social Fabric Software. The community group’s collective work and collaborators are not presented as individual software achievements.
 - `case-studies/spoodlespace.html`: frontend and API development credited to Sam O’Brien-Olinger, explicitly building on Code Institute’s Moments learning project and acknowledging the repositories’ mentoring and debugging credits.
 
 The portfolio’s existing `README.md`, `index.html` and `docs/research-and-background.md` supplied the personal brand and research context. The case studies do not assert research participation, measured usage, improved outcomes, endorsements, awards or full accessibility conformance.
