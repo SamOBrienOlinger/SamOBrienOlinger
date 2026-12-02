@@ -366,14 +366,12 @@ test('original labels follow their circles using script-assigned entrance delays
 test('keyboard focus completes the original Venn entrance and keeps every link readable', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('./');
-  // Open the panel while remaining at the bottom of the document. The
-  // overview is now earlier in Background and can already intersect the top
-  // viewport, so a first-visit focus test must explicitly keep it offscreen.
-  await page.locator('#approach-panel').evaluate(panel => {
-    panel.open = true;
-    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+  // Expand Projects above Background so its overview starts wholly outside
+  // the viewport. Native disclosures stay open; no animation is pre-triggered.
+  await page.locator('#work-panel, #approach-panel').evaluateAll(panels => {
+    panels.forEach(panel => { panel.open = true; });
+    window.scrollTo({ top: 0, behavior: 'instant' });
   });
-  await page.locator('.site-footer').scrollIntoViewIfNeeded();
   await page.evaluate(async () => { await (window.portfolioFontReady || document.fonts.ready); });
   const figure = page.locator('[data-credentials-venn]');
   await expect(figure).not.toBeInViewport();
