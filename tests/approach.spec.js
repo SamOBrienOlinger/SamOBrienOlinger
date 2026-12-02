@@ -1,3 +1,5 @@
+const { test, expect } = require('@playwright/test');
+
 test('Background toggle immediately reveals the Venn overview without opening Experience', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');
@@ -37,7 +39,6 @@ test('Background icon reveals the Venn without JavaScript', async ({ browser }) 
   } finally { await context.close(); }
 });
 
-const { test, expect } = require('@playwright/test');
 
 test('Projects, Background and Working together are collapsed primary panels with Research and Experience nested', async ({ page }) => {
   await page.goto('./');
