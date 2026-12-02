@@ -455,3 +455,42 @@ test('the desktop overview stays readable and scrollable while open panels and e
   }
 });
 
+
+test('closed desktop overview fits a screen without clipping Contact; smaller screens remain scrollable', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Firefox', 'Check the desktop compact treatment in one browser engine.');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const viewport of [{ width: 1280, height: 720 }, { width: 1758, height: 832 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto('./');
+    await page.evaluate(async () => { await (window.portfolioFontReady || document.fonts.ready); });
+    const details = await page.evaluate(() => {
+      const contact = document.querySelector('main > #contact.contact-section');
+      const buttons = Array.from(contact.querySelectorAll('.contact-actions a'));
+      const footer = document.querySelector('.site-footer');
+      const contactStyle = getComputedStyle(contact);
+      const rect = element => element.getBoundingClientRect();
+      return {
+        scrollHeight: document.documentElement.scrollHeight,
+        innerHeight,
+        overflowX: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+        contactTop: rect(contact).top,
+        contactBottom: rect(contact).bottom,
+        footerBottom: rect(footer).bottom,
+        paddingTop: parseFloat(contactStyle.paddingTop),
+        paddingBottom: parseFloat(contactStyle.paddingBottom),
+        buttons: buttons.map(button => ({ width: rect(button).width, height: rect(button).height }))
+      };
+    });
+    const phase = viewport.width + '×' + viewport.height;
+    expect(details.scrollHeight, phase + ': entire closed landing page fits the viewport').toBeLessThanOrEqual(viewport.height + 2);
+    expect(details.overflowX, phase + ': no horizontal overflow').toBe(false);
+    expect(details.paddingTop + details.paddingBottom, phase + ': contact padding stays compact').toBeLessThanOrEqual(24);
+    expect(details.contactBottom, phase + ': contact remains visible').toBeLessThanOrEqual(viewport.height);
+    expect(details.footerBottom, phase + ': footer remains visible').toBeLessThanOrEqual(viewport.height + 2);
+    expect(details.buttons).toHaveLength(2);
+    for (const button of details.buttons) {
+      expect(button.width, phase + ': contact target width').toBeGreaterThanOrEqual(44);
+      expect(button.height, phase + ': contact target height').toBeGreaterThanOrEqual(44);
+    }
+  }
+});
