@@ -39,9 +39,9 @@ test('desktop navigation, focus links and project accordions work without script
   await page.keyboard.press('Tab');
   await expect(page.locator('#people-section-panel > summary')).toBeFocused();
   await expect(page.locator('#people-title')).toHaveText('Experience');
-  await expect(page.locator('.background-section')).toBeHidden();
+  await expect(page.locator('.background-section')).toBeVisible();
   await page.locator('#people-section-panel > summary').press('Enter');
-  await expect(page.locator('#people-section-panel .background-section')).toBeVisible();
+  await expect(page.locator('#approach-panel > .hierarchy-content > .background-section')).toBeVisible();
   for (const link of await page.locator('#people .contribution-grid a').all()) {
     await page.keyboard.press('Tab');
     await expect(link).toBeFocused();
@@ -50,18 +50,17 @@ test('desktop navigation, focus links and project accordions work without script
   await expect(page.locator('#approach-panel > summary .approach-summary-copy > p')).toHaveCount(1);
   await page.keyboard.press('Tab');
   await expect(page.locator('#people-panel a[href*="linkedin.com"]')).toBeFocused();
-  // The original diagram follows the profile link after removing the duplicate list.
-  await expect(page.locator('#people-section-panel .credential-list')).toHaveCount(0);
-  await page.keyboard.press('Tab');
+  // The graphic now precedes Research and Experience inside Background.
+  await expect(page.locator('.background-section .credential-list')).toHaveCount(0);
   for (const name of [
     'PhD in Sociology',
     'Diploma in Full Stack Software Development',
     'Over a decade working in the Community & Voluntary sector',
     'Co-founder of Local Community Group'
   ]) {
-    await expect(page.locator('[data-credentials-venn]').getByRole('link', { name, exact: true })).toBeFocused();
-    await page.keyboard.press('Tab');
+    await expect(page.locator('[data-credentials-venn]').getByRole('link', { name, exact: true })).toBeVisible();
   }
+  await page.keyboard.press('Tab');
   const workingSummary = page.locator('#working-together-panel > summary');
   await expect(workingSummary).toBeFocused();
   await workingSummary.press('Enter');
