@@ -30,10 +30,11 @@
   const heroTitle = document.getElementById('hero-title');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let heroObserver;
+  let heroMotionReady = false;
   function syncHeroReveal() {
     heroObserver?.disconnect();
     heroTitle?.classList.remove('is-revealing');
-    if (!heroTitle || reducedMotion.matches || !('IntersectionObserver' in window)) return;
+    if (!heroTitle || !heroMotionReady || reducedMotion.matches || !('IntersectionObserver' in window)) return;
 
     heroObserver = new IntersectionObserver(entries => {
       entries.forEach(entry => {
@@ -42,6 +43,14 @@
     }, { rootMargin: '0px 0px -15% 0px', threshold: 0 });
     heroObserver.observe(heroTitle);
   }
+  // Do not fade essential text while webfonts are pending. A timed-out font
+  // fallback also stays readable rather than animating long after page load.
+  Promise.resolve(window.portfolioFontReady).then(() => {
+    if (document.documentElement.classList.contains('font-fallback')) return;
+    heroMotionReady = true;
+    document.documentElement.classList.add('hero-motion-ready');
+    syncHeroReveal();
+  });
   syncHeroReveal();
   if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', syncHeroReveal);
   else reducedMotion.addListener(syncHeroReveal);

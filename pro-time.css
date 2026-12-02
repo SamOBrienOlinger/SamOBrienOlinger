@@ -38,10 +38,7 @@ html[data-theme="dark"] {
 .portfolio-page .hero .lede { grid-area: auto; max-width: 39ch; margin: 0; font-size: 1rem; line-height: 1.5; }
 .portfolio-page .hero-image { grid-area: auto; width: 100%; max-width: 32rem; margin: 1.25rem 0 0; align-self: center; justify-self: center; animation: none; }
 .portfolio-page .hero-image img { border-radius: .65rem; box-shadow: var(--image-shadow); }
-.portfolio-page .hero #hero-title.is-revealing > span { animation: pro-time-enter .28s var(--ease-out) both; }
-.portfolio-page .hero #hero-title.is-revealing > span:nth-child(2) { animation-delay: .04s; }
-.portfolio-page .hero #hero-title.is-revealing > span:nth-child(3) { animation-delay: .08s; }
-@keyframes pro-time-enter { from { opacity: 1; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+/* Hero motion is restored from styles.css when fonts are ready (see below). */
 
 .portfolio-page .about-section { padding-block: 0; }
 .portfolio-page .about-layout { display: block; }
@@ -668,3 +665,217 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   }
 }
 
+
+
+/* Responsive homepage refinement — avoid compressing the entire story above the fold. */
+.portfolio-page {
+  --max: 1320px;
+  --gutter: clamp(1rem, 3vw, 3rem);
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+.portfolio-page > main { flex: 1 0 auto; min-width: 0; }
+.portfolio-page .site-footer { margin-top: auto; }
+
+.portfolio-page .hero {
+  padding-block: clamp(2.25rem, 4vw, 4rem) clamp(2.25rem, 4vw, 3.75rem);
+}
+.portfolio-page .hero #hero-title {
+  margin-bottom: clamp(.85rem, 2vw, 1.4rem);
+  font-size: clamp(2.85rem, 8.5vw, 5rem);
+  line-height: 1.04;
+  letter-spacing: -.055em;
+}
+.portfolio-page .hero-role { margin-bottom: clamp(.65rem, 1.3vw, 1rem); }
+.portfolio-page .hero .lede {
+  max-width: 46ch;
+  font-size: clamp(1.0625rem, 1.35vw, 1.1875rem);
+  line-height: 1.65;
+}
+.portfolio-page .hero-image {
+  max-width: 35rem;
+  margin-top: clamp(1.75rem, 3vw, 2.5rem);
+}
+.portfolio-page .hero-image img {
+  border-radius: 1rem;
+  box-shadow: 0 16px 42px rgb(3 23 43 / .16);
+}
+.portfolio-page .about-section {
+  padding-block: 0 clamp(2.25rem, 4vw, 3.75rem);
+}
+.portfolio-page #about .approach { gap: clamp(1rem, 2vw, 1.5rem); }
+.portfolio-page #about .approach > section > .hierarchy-panel:not([open]) {
+  min-width: 0;
+  border-radius: 1.5rem;
+  border-width: 1px;
+}
+.portfolio-page #about .approach > section > .hierarchy-panel:not([open]) > summary {
+  min-height: 0;
+  padding: clamp(1.375rem, 2.2vw, 1.875rem);
+  border-radius: 1.5rem;
+  gap: .75rem;
+  justify-content: flex-start;
+  text-align: left;
+}
+.portfolio-page #about .approach > section > .hierarchy-panel > summary :is(h2, h3) {
+  font-size: clamp(1.5rem, 2vw, 1.875rem);
+  line-height: 1.18;
+}
+.portfolio-page #about .approach > section > .hierarchy-panel > summary p {
+  max-width: 52ch;
+  line-height: 1.57;
+}
+.portfolio-page #about #approach-panel:not([open]) > summary.approach-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  justify-items: center;
+}
+.portfolio-page #about #approach-panel:not([open]) > summary #approach-title {
+  grid-column: 1;
+  grid-row: 1;
+  max-width: 100%;
+  justify-self: center;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.portfolio-page #about #approach-panel:not([open]) > summary > .accordion-icon {
+  grid-column: 1;
+  grid-row: 3;
+  justify-self: center;
+  align-self: center;
+}
+.portfolio-page #about #approach-panel:not([open]) > summary .approach-summary-copy {
+  display: block;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  min-width: 0;
+  width: 100%;
+}
+.portfolio-page .contact-section {
+  padding-block: clamp(1.25rem, 2.5vw, 2rem);
+}
+.portfolio-page .footer-inner { padding-block: 1rem; }
+
+/* Portrait devices remain single-column; landscape tablets use two generous cards. */
+@media screen and (min-width: 52rem) {
+  .portfolio-page #about .approach:not(:has(> section > .hierarchy-panel[open])) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  .portfolio-page #about .approach:not(:has(> section > .hierarchy-panel[open])) > section:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+  .portfolio-page #about .approach:not(:has(> section > .hierarchy-panel[open])) > section > .hierarchy-panel {
+    height: 100%;
+  }
+  .portfolio-page #about .approach:not(:has(> section > .hierarchy-panel[open])) > section > .hierarchy-panel > summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 2.75rem;
+    grid-template-rows: auto 1fr;
+    min-height: 100%;
+    align-content: start;
+    align-items: start;
+    gap: 1rem .75rem;
+    text-align: left;
+  }
+  .portfolio-page #about .approach:not(:has(> section > .hierarchy-panel[open])) > section > .hierarchy-panel > summary .focus-label:not(.approach-summary-copy) {
+    display: contents;
+  }
+  .portfolio-page #about .approach:not(:has(> section > .hierarchy-panel[open])) > section > .hierarchy-panel > summary h2 {
+    grid-column: 1;
+    grid-row: 1;
+    margin: 0;
+  }
+  .portfolio-page #about .approach:not(:has(> section > .hierarchy-panel[open])) > section > .hierarchy-panel > summary > .accordion-icon {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    align-self: start;
+  }
+  .portfolio-page #about .approach:not(:has(> section > .hierarchy-panel[open])) > section > .hierarchy-panel > summary .focus-label > p,
+  .portfolio-page #about .approach:not(:has(> section > .hierarchy-panel[open])) #approach-panel > summary .approach-summary-copy {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin: 0;
+  }
+  /* Preserve the centred Background heading and independent toggle. */
+  .portfolio-page #about .approach:not(:has(> section > .hierarchy-panel[open])) #approach-panel > summary.approach-summary {
+    grid-template-columns: minmax(2.75rem, 1fr) minmax(0, auto) minmax(2.75rem, 1fr);
+  }
+  .portfolio-page #about .approach:not(:has(> section > .hierarchy-panel[open])) #approach-panel > summary #approach-title {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: center;
+    text-align: center;
+  }
+  .portfolio-page #about .approach:not(:has(> section > .hierarchy-panel[open])) #approach-panel > summary > .accordion-icon {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+  }
+}
+
+/* Two-column hero from landscape tablet upwards, with an uncropped image. */
+@media screen and (min-width: 56rem) {
+  .portfolio-page .hero-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    column-gap: clamp(2rem, 4.25vw, 5rem);
+    row-gap: .35rem;
+    align-items: start;
+  }
+  .portfolio-page .hero-introduction { grid-area: 1 / 1; }
+  .portfolio-page .hero #hero-title {
+    grid-area: 2 / 1;
+    font-size: clamp(3.15rem, 4.6vw, 5rem);
+  }
+  .portfolio-page .hero .lede { grid-area: 3 / 1; }
+  .portfolio-page .hero-image {
+    grid-area: 1 / 2 / 4 / 3;
+    width: min(100%, 35rem);
+    max-width: 100%;
+    margin: 0;
+    justify-self: end;
+    align-self: center;
+  }
+}
+
+@media screen and (min-width: 78rem) {
+  .portfolio-page #about .approach:not(:has(> section > .hierarchy-panel[open])) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .portfolio-page #about .approach:not(:has(> section > .hierarchy-panel[open])) > section:nth-child(3) {
+    grid-column: auto;
+  }
+  .portfolio-page #about .approach:not(:has(> section > .hierarchy-panel[open])) > section > .hierarchy-panel > summary {
+    min-height: 15rem;
+  }
+}
+
+/* Restore the October/November hero sequence, only after fonts have settled.
+   Without JS and when fonts stall, both text and image remain fully readable. */
+@media (prefers-reduced-motion: no-preference) {
+  html.hero-motion-ready .portfolio-page .hero #hero-title.is-revealing > span {
+    animation: hero-word-reveal 1s ease-out both;
+  }
+  html.hero-motion-ready .portfolio-page .hero #hero-title.is-revealing > span:nth-child(2) {
+    animation-delay: .1s;
+  }
+  html.hero-motion-ready .portfolio-page .hero #hero-title.is-revealing > span:nth-child(3) {
+    animation-delay: .2s;
+  }
+  html.hero-motion-ready .portfolio-page .hero-image {
+    animation: hero-image-reveal 1s ease-out both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-page .hero-image { animation: none !important; transform: none !important; }
+  .portfolio-page .hero #hero-title > span { animation: none !important; transform: none !important; opacity: 1 !important; }
+}
+@media print {
+  .portfolio-page .hero { padding-block: 1rem; }
+  .portfolio-page .hero-image { animation: none !important; }
+}

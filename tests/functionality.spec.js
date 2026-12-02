@@ -39,13 +39,19 @@ test('reduced motion keeps the hero readable and project accordions manual', asy
       duration: milliseconds(style.animationDuration), delay: milliseconds(style.animationDelay),
       iterations: style.animationIterationCount };
   }));
+  // The original one-second fade-and-rise is intentional when motion is enabled.
+  // Its three words must finish fully legible and never loop or remain hidden.
   for (const word of motion) {
-    expect(word.opacity, 'Entrance motion must not hide the headline').toBe(1);
-    expect(word.animation).not.toBe('none');
-    expect(word.duration).toBeGreaterThan(0);
-    expect(word.duration + word.delay, 'A headline entrance should finish promptly').toBeLessThanOrEqual(500);
+    expect(word.opacity, 'Word opacity must stay in the valid fade range').toBeGreaterThanOrEqual(0);
+    expect(word.opacity).toBeLessThanOrEqual(1);
+    expect(word.animation).toBe('hero-word-reveal');
+    expect(word.duration).toBe(1000);
+    expect(word.duration + word.delay, 'The historic reveal finishes within 1.2 seconds').toBeLessThanOrEqual(1200);
     expect(word.iterations, 'The headline must not keep animating').toBe('1');
   }
+  await expect.poll(() => words.evaluateAll(elements =>
+    elements.every(element => Number(getComputedStyle(element).opacity) >= .999)
+  ), { message: 'All three words become fully readable after the entrance' }).toBe(true);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(page.locator('#hero-title')).not.toHaveClass(/is-revealing/);
   for (const word of await words.all()) {
