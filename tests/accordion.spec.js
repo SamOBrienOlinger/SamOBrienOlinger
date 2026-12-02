@@ -28,10 +28,10 @@ test('Research and Experience accordions support pointer and keyboard activation
   await expect(publishedWork).toBeHidden();
   const peopleSummary = page.locator('#people-section-panel > summary');
   const peopleContent = page.locator('#people-section-panel > .hierarchy-content');
-  const background = peopleContent.locator('.background-section');
+  const background = page.locator('#approach-panel > .hierarchy-content > .background-section');
   await expect(peopleSummary.locator('#people-title')).toHaveText('Experience');
   await expect(peopleContent).toBeHidden();
-  await expect(background).toBeHidden();
+  await expect(background).toBeVisible();
   await peopleSummary.click();
   await expect(peopleContent).toBeVisible();
   await expect(background).toBeVisible();
@@ -39,7 +39,7 @@ test('Research and Experience accordions support pointer and keyboard activation
   await expect(page.locator('#people-panel > a')).toBeVisible();
   await peopleSummary.press('Enter');
   await expect(peopleContent).toBeHidden();
-  await expect(background).toBeHidden();
+  await expect(background).toBeVisible();
   await peopleSummary.press('Space');
   await expect(peopleContent).toBeVisible();
   await expect(background).toBeVisible();
