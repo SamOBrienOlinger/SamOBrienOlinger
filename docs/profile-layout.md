@@ -4,7 +4,7 @@
 
 ## What the profile changes
 
-The README is the branded introduction inside GitHub, not a replacement for GitHub's native app or web interface. It reuses Social Fabric Software' dark palette: navy `#111e2d`, surface `#172638`, light text `#edf4ff` and blue `#b7d5ed`.
+The README is the branded introduction inside GitHub, not a replacement for GitHub's native app or web interface. It reuses Social Fabric Software's dark palette: navy `#111e2d`, surface `#172638`, light text `#edf4ff` and blue `#b7d5ed`.
 
 The reading order is Work, Experience, Research, Approach, Contact. All nine projects have immediately visible artwork, a description and a link to the site or preview. The portfolio's project order is preserved.
 
