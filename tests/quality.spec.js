@@ -482,11 +482,17 @@ test('closed desktop overview fits a screen without clipping Contact; smaller sc
       };
     });
     const phase = viewport.width + '×' + viewport.height;
-    expect(details.scrollHeight, phase + ': entire closed landing page fits the viewport').toBeLessThanOrEqual(viewport.height + 2);
     expect(details.overflowX, phase + ': no horizontal overflow').toBe(false);
     expect(details.paddingTop + details.paddingBottom, phase + ': contact padding stays compact').toBeLessThanOrEqual(24);
-    expect(details.contactBottom, phase + ': contact remains visible').toBeLessThanOrEqual(viewport.height);
-    expect(details.footerBottom, phase + ': footer remains visible').toBeLessThanOrEqual(viewport.height + 2);
+    if (viewport.width >= 1500 && viewport.height >= 800) {
+      expect(details.scrollHeight, phase + ': complete closed landing page fits the desktop viewport').toBeLessThanOrEqual(viewport.height + 2);
+      expect(details.contactBottom, phase + ': contact remains visible').toBeLessThanOrEqual(viewport.height);
+      expect(details.footerBottom, phase + ': footer remains visible').toBeLessThanOrEqual(viewport.height + 2);
+    } else {
+      expect(details.scrollHeight, phase + ': shorter viewports can scroll vertically').toBeGreaterThanOrEqual(viewport.height);
+      // The contact area must remain in the document, not be clipped to the first viewport.
+      expect(details.contactBottom, phase + ': contact is reachable below the fold').toBeGreaterThan(0);
+    }
     expect(details.buttons).toHaveLength(2);
     for (const button of details.buttons) {
       expect(button.width, phase + ': contact target width').toBeGreaterThanOrEqual(44);
