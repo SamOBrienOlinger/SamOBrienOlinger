@@ -1,4 +1,4 @@
-# <img src="assets/profile/portfolio-logo.png" width="36" alt=""> Sam Tim Solutions
+# <img src="assets/profile/portfolio-logo.png" width="36" alt=""> Social Fabric Software
 
 **Sam O’Brien-Olinger · Software developer and social researcher · Dublin, Ireland**
 
@@ -18,7 +18,7 @@ I build accessible digital tools for learning and participation, informed by soc
 </picture>
 
 <p>
-  <a href="https://samobrienolinger.github.io/SamOBrienOlinger/"><img src="assets/profile/ux/portfolio.svg" width="144" height="48" alt="Visit the Sam Tim Solutions portfolio"></a>
+  <a href="https://samobrienolinger.github.io/SamOBrienOlinger/"><img src="assets/profile/ux/portfolio.svg" width="144" height="48" alt="Visit the Social Fabric Software portfolio"></a>
   <a href="#contact"><img src="assets/profile/ui/lets-talk.svg" width="120" height="48" alt="Jump to contact details"></a>
 </p>
 <p>
@@ -213,6 +213,6 @@ Website content is authored in HTML. Native HTML disclosures provide the seven p
 
 [![The portfolio contains project cards and credentials. Every project card has preview artwork.](docs/diagrams/portfolio-projects-and-credentials.svg)](docs/diagrams/portfolio-projects-and-credentials.svg)
 
-<sub>© 2026 Sam O’Brien-Olinger · Sam Tim Solutions · [Setup & credits](docs/repository-guide.md) · [Profile maintenance](docs/profile-layout.md)</sub>
+<sub>© 2026 Sam O’Brien-Olinger · Social Fabric Software · [Setup & credits](docs/repository-guide.md) · [Profile maintenance](docs/profile-layout.md)</sub>
 
 The homepage's **The Work** and **The Approach** sections are independently expandable. The Approach contains separate Research and The People accordions. Section links open the relevant panel and its ancestors without opening supplementary details automatically.
