@@ -267,7 +267,9 @@ test('the settled Venn never replays on return, restored history or motion chang
   const record = async (stage, duration) => {
     for (const sample of await observe(duration)) samples.push({ stage, ...sample });
   };
-  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  // With the overview now immediately under Background, the top of the page
+  // may include part of the figure. Deliberately leave its viewport instead.
+  await page.locator('.site-footer').scrollIntoViewIfNeeded();
   await expect(figure).not.toBeInViewport();
   await record('fully outside viewport', 150);
   await figure.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
