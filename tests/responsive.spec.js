@@ -319,3 +319,52 @@ test('historic hero-word and whale-photo entrances respect motion preferences', 
   expect(reduced.words).toEqual(['none', 'none', 'none']);
   expect(reduced.image).toBe('none');
 });
+
+test('Contact stays proportional to the landing page on phones, tablets and wide desktops', async ({ page }, testInfo) => {
+  test.skip(!['Android Chrome 360', 'iOS WebKit 375', 'Desktop Firefox'].includes(testInfo.project.name),
+    'Exercise visual sizing once per browser engine.');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./');
+  for (const viewport of [
+    { width: 320, height: 700 }, { width: 375, height: 812 },
+    { width: 768, height: 900 }, { width: 1024, height: 900 },
+    { width: 1280, height: 720 }, { width: 1758, height: 832 },
+    { width: 1920, height: 1080 }, { width: 2560, height: 1440 }
+  ]) {
+    await page.setViewportSize(viewport);
+    const metrics = await page.locator('#contact').evaluate(section => {
+      const strip = section.getBoundingClientRect();
+      const actions = section.querySelector('.contact-actions');
+      const frame = actions.getBoundingClientRect();
+      const buttons = Array.from(actions.querySelectorAll('a'), link => {
+        const rect = link.getBoundingClientRect();
+        return {
+          width: rect.width, height: rect.height,
+          fits: rect.left >= frame.left - 1 && rect.right <= frame.right + 1,
+          contentFits: link.scrollWidth <= link.clientWidth + 1
+        };
+      });
+      return {
+        stripHeight: strip.height, frameWidth: frame.width,
+        columns: getComputedStyle(actions).gridTemplateColumns.split(' ').length,
+        noHorizontalOverflow: document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1,
+        buttons
+      };
+    });
+    const label = `${viewport.width}×${viewport.height}`;
+    expect(metrics.noHorizontalOverflow, label + ': page must not scroll sideways').toBe(true);
+    expect(metrics.frameWidth, label + ': action frame stays proportional').toBeLessThanOrEqual(450);
+    expect(metrics.buttons).toHaveLength(2);
+    expect(metrics.stripHeight, label + ': contact strip should not dominate the viewport')
+      .toBeLessThanOrEqual(viewport.width < 528 ? 170 : 110);
+    expect(metrics.columns, label + ': contact link columns')
+      .toBe(viewport.width < 528 ? 1 : 2);
+    for (const button of metrics.buttons) {
+      expect(button, label + ': links remain large and contained').toMatchObject({
+        fits: true, contentFits: true
+      });
+      expect(button.height, label + ': minimum touch height').toBeGreaterThanOrEqual(44);
+      expect(button.width, label + ': minimum touch width').toBeGreaterThanOrEqual(44);
+    }
+  }
+});
