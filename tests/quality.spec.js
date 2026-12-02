@@ -336,9 +336,9 @@ test('supplied LinkedIn wordmarks load and both profile links fit at ordinary an
   }
 });
 
-test('the closed desktop overview fits one screen while open panels and enlarged text can grow', async ({ browser }, testInfo) => {
+test('the desktop overview stays readable and scrollable while open panels and enlarged text can grow', async ({ browser }, testInfo) => {
   test.skip(!['Android Chrome 360', 'iOS WebKit 375', 'Desktop Firefox'].includes(testInfo.project.name),
-    'Check the desktop fit and reflow once per browser engine.');
+    'Check the desktop readability and reflow once per browser engine.');
   test.setTimeout(90000);
   const context = await browser.newContext({
     baseURL, viewport: { width: 1280, height: 720 },
@@ -362,7 +362,9 @@ test('the closed desktop overview fits one screen while open panels and enlarged
           return {
             label: element.textContent.trim().slice(0, 60) || element.tagName,
             readable: box.width > 0 && box.height > 0 && style.visibility === 'visible' && Number(style.opacity) === 1,
-            inside: box.left >= -1 && box.right <= innerWidth + 1 && box.top >= -1 && box.bottom <= innerHeight + 1,
+            inside: box.left >= -1 && box.right <= innerWidth + 1
+              && box.top + scrollY >= -1
+              && box.bottom + scrollY <= document.documentElement.scrollHeight + 1,
             unclipped: (!['hidden', 'clip'].includes(style.overflowX) || element.scrollWidth <= element.clientWidth + 1)
               && (!['hidden', 'clip'].includes(style.overflowY) || element.scrollHeight <= element.clientHeight + 1)
           };
@@ -372,12 +374,16 @@ test('the closed desktop overview fits one screen while open panels and enlarged
           noOverflow: document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1,
           row: boxes.length === 3 && boxes.every(box => Math.abs(box.top - boxes[0].top) <= 1)
             && boxes.slice(1).every((box, index) => box.left > boxes[index].right),
+          footerFollowsCards: document.querySelector('.site-footer').getBoundingClientRect().top
+            >= Math.max(...boxes.map(box => box.bottom)) - 1,
           content
         };
       }, { primary, essential });
-      expect(layout.height, phase + ': the complete closed page must fit one viewport').toBeLessThanOrEqual(layout.viewportHeight + 1);
+      expect(layout.height, phase + ': a tall page must remain scrollable instead of crushing content into one viewport')
+        .toBeGreaterThanOrEqual(layout.viewportHeight - 1);
       expect(layout.noOverflow, phase + ': no horizontal overflow').toBe(true);
       expect(layout.row, phase + ': three separate closed primary cards').toBe(true);
+      expect(layout.footerFollowsCards, phase + ': footer must follow the overview content').toBe(true);
       expect(layout.content, phase + ': all identity, choices, artwork and contact elements remain').toHaveLength(12);
       for (const item of layout.content) {
         expect(item, phase + ': ' + JSON.stringify(item)).toMatchObject({ readable: true, inside: true, unclipped: true });

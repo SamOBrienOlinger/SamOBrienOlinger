@@ -728,21 +728,23 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
 }
 .portfolio-page #about #approach-panel:not([open]) > summary.approach-summary {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 2.75rem;
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  justify-items: stretch;
+  justify-items: center;
 }
 .portfolio-page #about #approach-panel:not([open]) > summary #approach-title {
   grid-column: 1;
   grid-row: 1;
-  justify-self: start;
-  text-align: left;
+  max-width: 100%;
+  justify-self: center;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 .portfolio-page #about #approach-panel:not([open]) > summary > .accordion-icon {
-  grid-column: 2;
-  grid-row: 1;
-  justify-self: end;
-  align-self: start;
+  grid-column: 1;
+  grid-row: 3;
+  justify-self: center;
+  align-self: center;
 }
 .portfolio-page #about #approach-panel:not([open]) > summary .approach-summary-copy {
   display: block;
