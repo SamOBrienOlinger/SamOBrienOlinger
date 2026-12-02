@@ -294,6 +294,9 @@ test('the community Venn link reaches Experience and deep links reopen its discl
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const activation of ['pointer', 'keyboard']) {
     await page.goto('./#career-background');
+    // Fragment navigation retains previously opened native disclosures.
+    // Reload for an independent first-visit assertion for each activation.
+    await page.reload();
     const panel = page.locator('#people-section-panel');
     const approach = page.locator('#approach-panel');
     const community = page.locator('[data-credentials-venn]').getByRole('link', { name: accessibleNames[2], exact: true });
