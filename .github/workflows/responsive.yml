@@ -36,7 +36,9 @@ jobs:
 
   browsers:
     name: Browser checks (${{ matrix.browser }})
-    runs-on: ubuntu-latest
+    # Playwright's Linux system packages are available on Ubuntu 24.04.
+    # Avoid the Ubuntu 26.04 runner image where --with-deps fails on missing fonts/libavcodec.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     needs: unit
     strategy:
