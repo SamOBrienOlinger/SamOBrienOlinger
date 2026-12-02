@@ -1,14 +1,14 @@
 const { test, expect } = require('@playwright/test');
 
-// Open the native disclosure ancestors without navigating or focusing a label.
-// Animation tests can then control when the diagram first enters the viewport.
+// Open Background without opening Experience; the Venn is now directly inside
+// Background and should animate on its first appearance.
 async function openExperience(page) {
-  await page.locator('#approach-panel, #people-section-panel').evaluateAll(panels => {
-    panels.forEach(panel => { panel.open = true; });
+  await page.locator('#approach-panel').evaluate(panel => {
+    panel.open = true;
     window.scrollTo({ top: 0, behavior: 'instant' });
   });
   await expect(page.locator('#approach-panel')).toHaveAttribute('open', '');
-  await expect(page.locator('#people-section-panel')).toHaveAttribute('open', '');
+  await expect(page.locator('#people-section-panel')).not.toHaveAttribute('open', '');
 }
 
 test('the first completed Venn reveal stays fixed when delayed fonts arrive', async ({ page }, testInfo) => {
