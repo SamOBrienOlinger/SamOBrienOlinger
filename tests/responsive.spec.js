@@ -18,7 +18,7 @@ test('mobile navigation and project layouts remain usable', async ({ page }) => 
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
   await menu.click();
   await expect(menu).toHaveAttribute('aria-expanded', 'true');
-  const boxes = await page.locator('.menu-toggle, .theme-toggle, #site-nav a').evaluateAll(elements => elements
+  const boxes = await page.locator('.menu-toggle, .theme-toggle, #site-nav > a, #contact > summary').evaluateAll(elements => elements
     .filter(element => element.getBoundingClientRect().width > 0)
     .map(element => ({ label: element.textContent.trim() || element.getAttribute('aria-label'), width: element.getBoundingClientRect().width, height: element.getBoundingClientRect().height })));
   for (const box of boxes) {
@@ -26,9 +26,10 @@ test('mobile navigation and project layouts remain usable', async ({ page }) => 
     expect(box.height, box.label + ' height').toBeGreaterThanOrEqual(44);
   }
   const nav = page.getByRole('navigation', { name: 'Primary', exact: true });
-  for (const name of ['Home', 'Projects', 'Background', 'Working together', 'Contact']) {
-    await expect(nav.getByRole('link', { name, exact: name !== 'Contact' })).toBeVisible();
+  for (const name of ['Home', 'Projects', 'Background', 'Working together']) {
+    await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
   }
+  await expect(page.locator('#contact > summary')).toBeVisible();
   await nav.getByRole('link', { name: 'Projects', exact: true }).click();
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('#work')).toBeFocused();
@@ -84,6 +85,10 @@ test('focus cards and contact actions are readable at normal and enlarged text s
       return rect.width >= 44 && rect.height >= 44 && element.scrollWidth <= element.clientWidth + 1 && element.scrollHeight <= element.clientHeight + 1;
     }));
     expect(labelsFit).toBe(true);
+    const menuToggle = page.locator('.menu-toggle');
+    if (await menuToggle.isVisible() && await menuToggle.getAttribute('aria-expanded') !== 'true') await menuToggle.click();
+    if (!await page.locator('#contact').evaluate(element => element.open)) await page.locator('#contact > summary').click();
+    await expect(page.locator('#contact .contact-actions')).toBeVisible();
     await expect(page.locator('#contact .contact-actions a')).toHaveCount(2);
     const contactActions = await page.locator('#contact .contact-actions a').evaluateAll(elements => elements.map(element => {
       const rect = element.getBoundingClientRect();
@@ -320,7 +325,7 @@ test('historic hero-word and whale-photo entrances respect motion preferences', 
   expect(reduced.image).toBe('none');
 });
 
-test('Contact stays proportional to the landing page on phones, tablets and wide desktops', async ({ page }, testInfo) => {
+test('Contact dropdown fits phones, tablets, and wide desktops without a footer strip', async ({ page }, testInfo) => {
   test.skip(!['Android Chrome 360', 'iOS WebKit 375', 'Desktop Firefox'].includes(testInfo.project.name),
     'Exercise visual sizing once per browser engine.');
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -332,8 +337,15 @@ test('Contact stays proportional to the landing page on phones, tablets and wide
     { width: 1920, height: 1080 }, { width: 2560, height: 1440 }
   ]) {
     await page.setViewportSize(viewport);
-    const metrics = await page.locator('#contact').evaluate(section => {
-      const strip = section.getBoundingClientRect();
+    const mobileToggle = page.locator('.menu-toggle');
+    if (await mobileToggle.isVisible() && await mobileToggle.getAttribute('aria-expanded') !== 'true') {
+      await mobileToggle.click();
+    }
+    const contact = page.locator('#contact');
+    if (!await contact.evaluate(element => element.open)) await contact.locator(':scope > summary').click();
+    await expect(contact.locator('.contact-actions')).toBeVisible();
+    const metrics = await contact.evaluate(section => {
+      const strip = section.querySelector('.contact-dropdown').getBoundingClientRect();
       const actions = section.querySelector('.contact-actions');
       const frame = actions.getBoundingClientRect();
       const buttons = Array.from(actions.querySelectorAll('a'), link => {
@@ -345,26 +357,27 @@ test('Contact stays proportional to the landing page on phones, tablets and wide
         };
       });
       return {
-        stripHeight: strip.height, frameWidth: frame.width,
+        popoverHeight: strip.height, frameWidth: frame.width,
         columns: getComputedStyle(actions).gridTemplateColumns.split(' ').length,
+        noBottomContactStrip: !document.querySelector('main > .contact-section'),
         noHorizontalOverflow: document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1,
         buttons
       };
     });
     const label = `${viewport.width}×${viewport.height}`;
+    expect(metrics.noBottomContactStrip, label + ': no redundant page-bottom Contact band').toBe(true);
     expect(metrics.noHorizontalOverflow, label + ': page must not scroll sideways').toBe(true);
-    expect(metrics.frameWidth, label + ': action frame stays proportional').toBeLessThanOrEqual(450);
+    expect(metrics.frameWidth, label + ': dropdown stays proportional').toBeLessThanOrEqual(450);
     expect(metrics.buttons).toHaveLength(2);
-    expect(metrics.stripHeight, label + ': contact strip should not dominate the viewport')
-      .toBeLessThanOrEqual(viewport.width < 528 ? 170 : 110);
-    expect(metrics.columns, label + ': contact link columns')
-      .toBe(viewport.width < 528 ? 1 : 2);
+    expect(metrics.popoverHeight, label + ': dropdown fits without huge empty space').toBeLessThanOrEqual(250);
     for (const button of metrics.buttons) {
-      expect(button, label + ': links remain large and contained').toMatchObject({
+      expect(button, label + ': contact links remain contained').toMatchObject({
         fits: true, contentFits: true
       });
       expect(button.height, label + ': minimum touch height').toBeGreaterThanOrEqual(44);
       expect(button.width, label + ': minimum touch width').toBeGreaterThanOrEqual(44);
     }
+    await contact.locator(':scope > summary').click();
+    await expect(contact).not.toHaveAttribute('open', '');
   }
 });
