@@ -549,3 +549,20 @@ test('desktop hero height follows its content and keeps a controlled gap before 
     }
   }
 });
+
+test('Contact section has no solid background band in either theme', async ({ page }) => {
+  await page.goto('./');
+  const contact = page.locator('main > #contact.contact-section');
+  await expect(contact.locator('.contact-actions a')).toHaveCount(2);
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+    await expect.poll(() => contact.evaluate(element => getComputedStyle(element).backgroundColor))
+      .toBe('rgba(0, 0, 0, 0)');
+    const frame = await contact.locator('.contact-actions').evaluate(element => ({
+      background: getComputedStyle(element).backgroundColor,
+      width: element.getBoundingClientRect().width
+    }));
+    expect(frame.background, theme + ': preserve contrast behind the contact links').not.toBe('rgba(0, 0, 0, 0)');
+    expect(frame.width, theme + ': keep contact actions usable').toBeGreaterThan(200);
+  }
+});
