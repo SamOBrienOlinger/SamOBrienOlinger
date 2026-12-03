@@ -26,7 +26,10 @@
     if (mobileToggle.getAttribute('aria-expanded') === 'false') menu.open = false;
   });
   window.addEventListener('pageshow', event => {
-    if (event.persisted) menu.open = false;
+    // The main navigation resets its mobile state on pageshow, so reopen
+    // a bookmarked Contact dropdown after that reset has completed.
+    if (location.hash === '#contact') openContactDeepLink();
+    else if (event.persisted) menu.open = false;
   });
   function openContactDeepLink() {
     if (location.hash !== '#contact') return;
