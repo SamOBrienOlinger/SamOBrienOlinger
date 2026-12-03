@@ -235,6 +235,7 @@ test('the settled Venn never replays on return, restored history or motion chang
     'Check one-time reveal behaviour once per browser engine.');
   test.setTimeout(45000);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ ...page.viewportSize(), height: 300 });
   await page.goto('./', { waitUntil: 'domcontentloaded' });
   await openExperience(page);
   await page.evaluate(() => window.portfolioFontReady);
@@ -272,9 +273,8 @@ test('the settled Venn never replays on return, restored history or motion chang
   const record = async (stage, duration) => {
     for (const sample of await observe(duration)) samples.push({ stage, ...sample });
   };
-  // The diagram is now near the top of Background. Expand Projects above it,
-  // then scroll away without collapsing Background or resetting the animation.
-  await page.locator('#work-panel').evaluate(panel => { panel.open = true; });
+  // Scroll out of the short viewport while keeping Background open. Selecting
+  // Projects would close it and test a different interaction.
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await expect(figure).not.toBeInViewport();
   await record('fully outside viewport', 150);

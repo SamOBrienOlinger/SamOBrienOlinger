@@ -1113,3 +1113,49 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   }
   .portfolio-page #work .work-thumbnail { max-width: 6rem; }
 }
+
+/* With a main section open, its two siblings become compact heading controls.
+   JavaScript keeps their DOM order above the expanded section as well. */
+.portfolio-page #about .approach:has(> section > [data-section-disclosure][open]) {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.portfolio-page #about .approach:has(> section > [data-section-disclosure][open])
+  > section:has(> [data-section-disclosure][open]) {
+  grid-column: 1 / -1;
+}
+.portfolio-page #about .approach:has(> section > [data-section-disclosure][open])
+  > section > :is(#work-panel, #approach-panel, #working-together-panel):not([open]) > summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  justify-items: start;
+  gap: .75rem;
+  min-height: 44px;
+  padding: .875rem 1.125rem;
+  text-align: left;
+}
+.portfolio-page #about .approach:has(> section > [data-section-disclosure][open])
+  > section > :is(#work-panel, #approach-panel, #working-together-panel):not([open]) > summary :is(h2, #approach-title) {
+  grid-area: 1 / 1;
+  justify-self: start;
+  margin: 0;
+  font-size: 1.25rem;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.portfolio-page #about .approach:has(> section > [data-section-disclosure][open])
+  > section > :is(#work-panel, #approach-panel, #working-together-panel):not([open]) > summary > .accordion-icon {
+  grid-area: 1 / 2;
+  justify-self: end;
+  align-self: center;
+}
+.portfolio-page #about .approach:has(> section > [data-section-disclosure][open])
+  > section > :is(#work-panel, #approach-panel, #working-together-panel):not([open]) > summary :is(.focus-label > p, .approach-summary-copy) {
+  display: none;
+}
+@media screen and (min-width: 40rem) {
+  .portfolio-page #about .approach:has(> section > [data-section-disclosure][open]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

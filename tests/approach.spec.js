@@ -1,5 +1,138 @@
 const { test, expect } = require('@playwright/test');
 
+const primarySections = [
+  { section: 'work', panel: 'work-panel', label: 'Projects' },
+  { section: 'approach', panel: 'approach-panel', label: 'Background' },
+  { section: 'working-together', panel: 'working-together-panel', label: 'Working together' }
+];
+const primaryPanelSelector = '[data-focus-reveal] > section.portfolio-section > .hierarchy-panel';
+
+async function expectPrimaryOrder(page, activeSection) {
+  const expected = primarySections.map(choice => choice.section).filter(id => id !== activeSection);
+  if (activeSection) expected.push(activeSection);
+  await expect.poll(() => page.locator('[data-focus-reveal] > section.portfolio-section')
+    .evaluateAll(sections => sections.map(section => section.id))).toEqual(expected);
+}
+
+test.describe('selected section and compact alternatives', () => {
+  test.beforeEach(({}, testInfo) => {
+    test.skip(!['Android Chrome 360', 'iOS WebKit 375', 'Desktop Firefox'].includes(testInfo.project.name),
+      'Exercise the full selection matrix once per browser engine.');
+  });
+
+  for (const width of [320, 375, 390, 768, 1024, 1440]) {
+    test(`all three selections keep heading-only alternatives above the content at ${width}px and enlarged text`, async ({ page }, testInfo) => {
+      test.setTimeout(90000);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('./');
+      await page.evaluate(async () => { await (window.portfolioFontReady || document.fonts.ready); });
+      for (const textSize of ['100%', '200%']) {
+        await page.evaluate(size => { document.documentElement.style.fontSize = size; }, textSize);
+        for (const [index, choice] of primarySections.entries()) {
+          const phase = `${width}px / ${textSize} / ${choice.label}`;
+          const panel = page.locator('#' + choice.panel);
+          const summary = panel.locator(':scope > summary');
+          await summary.click();
+          await expect(panel, phase).toHaveAttribute('open', '');
+          await expect(page.locator(primaryPanelSelector + '[open]'), phase).toHaveCount(1);
+          await expectPrimaryOrder(page, choice.section);
+          await expect(panel.locator(':scope > .hierarchy-content'), phase).toBeVisible();
+          for (const sibling of primarySections.filter(item => item !== choice)) {
+            const inactive = page.locator('#' + sibling.panel);
+            await expect(inactive, phase).not.toHaveAttribute('open', '');
+            await expect(inactive.locator(':scope > summary h2'), phase).toBeVisible();
+            await expect(inactive.locator(':scope > summary p'), phase).toBeHidden();
+            await expect(inactive.locator(':scope > summary'), phase).toHaveAccessibleName(sibling.label);
+          }
+          await expect.poll(() => page.locator('[data-focus-reveal]').evaluate(stack => {
+            const panels = Array.from(stack.querySelectorAll(':scope > section.portfolio-section > .hierarchy-panel'));
+            const active = panels.find(item => item.open).getBoundingClientRect();
+            const alternatives = panels.filter(item => !item.open).map(item => item.querySelector(':scope > summary'));
+            const boxes = alternatives.map(item => item.getBoundingClientRect());
+            const bounds = stack.getBoundingClientRect();
+            return {
+              above: boxes.every(box => box.bottom <= active.top + 1),
+              fullWidth: Math.abs(active.left - bounds.left) <= 1 && Math.abs(active.right - bounds.right) <= 1,
+              separate: Math.max(boxes[1].left - boxes[0].right, boxes[0].left - boxes[1].right,
+                boxes[1].top - boxes[0].bottom, boxes[0].top - boxes[1].bottom) > 0,
+              usable: alternatives.every((item, index) => boxes[index].width >= 44 && boxes[index].height >= 44
+                && item.scrollWidth <= item.clientWidth + 1 && item.scrollHeight <= item.clientHeight + 1),
+              noOverflow: document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1
+            };
+          }), { message: phase }).toEqual({ above: true, fullWidth: true, separate: true, usable: true, noOverflow: true });
+          if (testInfo.project.name === 'Android Chrome 360' && [320, 1440].includes(width)
+            && textSize === '100%' && choice.section === 'work') {
+            await page.locator('[data-focus-reveal] > section.portfolio-section').first().scrollIntoViewIfNeeded();
+            await page.screenshot({ path: testInfo.outputPath(`compact-sections-${width}.png`) });
+          }
+          // Both native keyboard activations must leave focus on a visible
+          // summary after the section returns to its original position.
+          await panel.locator(':scope > .hierarchy-content > [data-section-close]').press(index % 2 ? 'Space' : 'Enter');
+          await expect(page.locator(primaryPanelSelector + '[open]'), phase).toHaveCount(0);
+          await expectPrimaryOrder(page);
+          await expect(summary, phase).toBeFocused();
+          for (const restored of primarySections) {
+            await expect(page.locator('#' + restored.panel + ' > summary p'), phase).toBeVisible();
+          }
+        }
+      }
+    });
+  }
+
+  test('keyboard switching follows the visible choice order and retains nested disclosure state', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('./');
+    const projects = page.locator('#work-panel');
+    const projectSummary = projects.locator(':scope > summary');
+    await projectSummary.press('Enter');
+    await expectPrimaryOrder(page, 'work');
+    await expect(projectSummary).toBeFocused();
+    const nestedProject = page.locator('#featured-stopped-both-sides-panel');
+    await nestedProject.locator(':scope > summary').press('Enter');
+    await projectSummary.focus();
+    await page.keyboard.press('Shift+Tab');
+    const workingSummary = page.locator('#working-together-panel > summary');
+    await expect(workingSummary).toBeFocused();
+    await workingSummary.press('Space');
+    await expectPrimaryOrder(page, 'working-together');
+    await expect(workingSummary).toBeFocused();
+    await expect(projects).not.toHaveAttribute('open', '');
+    await expect(nestedProject).toHaveAttribute('open', '');
+    await workingSummary.focus();
+    await page.keyboard.press('Shift+Tab');
+    await expect(page.locator('#approach-panel > summary')).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(projectSummary).toBeFocused();
+    await projectSummary.press('Enter');
+    await expectPrimaryOrder(page, 'work');
+    await expect(nestedProject.locator(':scope > .work-disclosure-body')).toBeVisible();
+    await expect(page.locator('#working-together-panel')).not.toHaveAttribute('open', '');
+  });
+
+  test('hash navigation selects the required primary panel and preserves independent nested disclosures', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('./#featured-stopped-both-sides-panel');
+    await expectPrimaryOrder(page, 'work');
+    await expect(page.locator('#featured-stopped-both-sides-panel')).toHaveAttribute('open', '');
+    for (const [hash, section, nested] of [
+      ['career-background', 'approach', null],
+      ['people', 'approach', 'people-section-panel'],
+      ['working-together', 'working-together', null],
+      ['research', 'approach', 'research-section-panel'],
+      ['work', 'work', 'featured-stopped-both-sides-panel']
+    ]) {
+      await page.goto('./#' + hash);
+      await expectPrimaryOrder(page, section);
+      await expect(page.locator(primaryPanelSelector + '[open]')).toHaveCount(1);
+      await expect(page.locator('#' + primarySections.find(choice => choice.section === section).panel))
+        .toHaveAttribute('open', '');
+      if (nested) await expect(page.locator('#' + nested)).toHaveAttribute('open', '');
+      if (hash === 'research') await expect(page.locator('#people-section-panel')).toHaveAttribute('open', '');
+    }
+  });
+});
+
 test('Background toggle immediately reveals the Venn overview without opening Experience', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');

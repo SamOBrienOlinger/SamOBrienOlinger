@@ -229,14 +229,12 @@ test('the restored contact links have their original labels, destinations and ke
 });
 
 test('the homepage and its expanded controls pass automated accessibility checks in both themes', async ({ page }) => {
-  test.setTimeout(60000);
+  test.setTimeout(90000);
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });
   await page.goto('./');
   await page.evaluate(() => document.fonts.ready);
   await expectAxeClear(page, 'Light homepage');
-  for (const id of ['work-panel', 'approach-panel', 'research-section-panel', 'people-section-panel', 'research-panel', 'working-together-panel']) {
-    await page.locator(`#${id} > summary`).click();
-  }
+  await page.locator('#work-panel > summary').click();
   for (const trigger of await page.locator('#work .work-disclosure > summary').all()) await trigger.click();
   // Use the visitor's theme control for this audited UI journey. Live system
   // preference changes have independent coverage in theme-preferences.spec.js.
@@ -259,13 +257,21 @@ test('the homepage and its expanded controls pass automated accessibility checks
   // Audit the expanded page from its top, independent of Playwright's autoscroll when opening disclosures.
   await page.locator('.site-header .brand').click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
-  await expectAxeClear(page, 'Dark homepage with all panels expanded');
+  await expectAxeClear(page, 'Dark homepage with Projects and its nested disclosures expanded');
+  await page.locator('#approach-panel > summary').click();
+  for (const id of ['research-section-panel', 'people-section-panel', 'research-panel']) {
+    await page.locator(`#${id} > summary`).click();
+  }
+  await expectAxeClear(page, 'Dark homepage with Background and its nested disclosures expanded');
+  await page.locator('#working-together-panel > summary').click();
+  await expectAxeClear(page, 'Dark homepage with Working together expanded');
   if (await menu.isVisible()) {
     await menu.click();
     await expectAxeClear(page, 'Open mobile navigation');
     await page.keyboard.press('Escape');
     await expect(menu).toHaveAttribute('aria-expanded', 'false');
   }
+  await page.locator('#approach-panel > summary').click();
   await page.getByRole('link', { name: 'PhD in Sociology', exact: true }).press('Enter');
   await expect(page.getByRole('dialog', { name: 'PhD in Sociology', exact: true })).toBeVisible();
   await expectAxeClear(page, 'Open certificate dialog');
@@ -305,6 +311,7 @@ test('essential projects, credentials and email survive disabled JavaScript', as
     await expect(page.locator('#contact .contact-button')).toBeVisible();
     await expect(page.locator('#contact .social a')).toBeVisible();
     await expect(page.locator('#contact #copy-email')).toHaveCount(0);
+    await page.locator('#work-panel > summary').click();
     await page.getByRole('article', { name: cases[0][0], exact: true }).locator('.case-study-link').click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(cases[0][0]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
@@ -430,15 +437,19 @@ test('the desktop overview stays readable and scrollable while open panels and e
         }
         const expanded = await page.locator('[data-focus-reveal]').evaluate((stack, primary) => {
           const bounds = stack.getBoundingClientRect();
-          const boxes = Array.from(stack.querySelectorAll(primary), card => card.getBoundingClientRect());
+          const cards = Array.from(stack.querySelectorAll(primary));
+          const active = cards.find(card => card.open).getBoundingClientRect();
+          const inactive = cards.filter(card => !card.open).map(card => card.getBoundingClientRect());
           return {
-            fullWidth: boxes.every(box => Math.abs(box.left - bounds.left) <= 1 && Math.abs(box.right - bounds.right) <= 1),
-            separated: boxes.slice(1).every((box, index) => box.top > boxes[index].bottom),
+            fullWidth: Math.abs(active.left - bounds.left) <= 1 && Math.abs(active.right - bounds.right) <= 1,
+            inactiveAbove: inactive.every(box => box.bottom < active.top),
+            separated: Math.max(inactive[1].left - inactive[0].right, inactive[0].left - inactive[1].right,
+              inactive[1].top - inactive[0].bottom, inactive[0].top - inactive[1].bottom) > 0,
             noOverflow: document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1
           };
         }, primary);
-        expect(expanded, phase + ': opening ' + id + ' restores a full-width stack')
-          .toEqual({ fullWidth: true, separated: true, noOverflow: true });
+        expect(expanded, phase + ': opening ' + id + ' places the full-width selection below the compact choices')
+          .toEqual({ fullWidth: true, inactiveAbove: true, separated: true, noOverflow: true });
         expect(await panel.evaluate(element => element.getBoundingClientRect().height), phase + ': opened content grows naturally')
           .toBeGreaterThan(closedHeight + 1);
         await page.locator('.back-to-top').scrollIntoViewIfNeeded();

@@ -63,9 +63,14 @@ test('desktop navigation, focus links and project accordions work without script
   await page.keyboard.press('Tab');
   await expect(page.locator('#approach-panel > .hierarchy-content > [data-section-close]')).toBeFocused();
   await page.keyboard.press('Tab');
+  await expect(page.locator('.back-to-top')).toBeFocused();
+  // The inactive choices precede Background in both DOM and keyboard order.
+  await page.locator('#approach-panel > summary').focus();
+  await page.keyboard.press('Shift+Tab');
   const workingSummary = page.locator('#working-together-panel > summary');
   await expect(workingSummary).toBeFocused();
   await workingSummary.press('Enter');
+  await expect(page.locator('#approach-panel')).not.toHaveAttribute('open', '');
   await expect(page.locator('#working-together .collaboration-options')).toBeVisible();
   await workingSummary.press('Space');
   await expect(page.locator('#working-together .collaboration-options')).toBeHidden();

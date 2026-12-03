@@ -22,12 +22,12 @@
   <link rel="preload" href="assets/fonts/together-sans/TogetherSans-Medium.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/together-sans/TogetherSans-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css?v=20261128-pro-time">
-  <link rel="stylesheet" href="pro-time.css?v=20261203-contact-dropdown">
+  <link rel="stylesheet" href="pro-time.css?v=20261203-section-layout">
   <link rel="stylesheet" href="perspective-mini.css?v=20261129">
   <script src="font-readiness.js?v=20261128" defer></script>
   <script src="script.js?v=20261202-restored-hero-motion" defer></script>
   <script src="contact-dropdown.js?v=20261203" defer></script>
-  <script src="section-close.js?v=20261203" defer></script>
+  <script src="section-close.js?v=20261203-section-layout" defer></script>
   <script src="perspective-mini.js?v=20261129" defer></script>
   <script src="credentials-venn.js?v=20261128" defer></script>
   <script src="certificate.js?v=20261201-certificate-openers" defer></script>
@@ -87,7 +87,7 @@
     <div class="section about-section" id="about">
       <div class="container about-layout"><div class="about-intro"><div class="approach" role="group" aria-label="Areas of focus" data-focus-reveal>
         <section class="approach-software portfolio-section" id="work" aria-labelledby="software-title">
-          <details class="accordion focus-overview hierarchy-panel approach-people" id="work-panel" data-section-disclosure>
+          <details class="accordion focus-overview hierarchy-panel approach-people" id="work-panel" name="portfolio-focus" data-section-disclosure>
             <summary><div class="focus-label"><h2 id="software-title">Projects</h2><p>Explore these sample prototypes that are still under development. They combine interactive learning with local community development; social inclusion; anti-racism; raising awareness about Civil and Human Rights; ...and doggies</p></div><span class="accordion-icon" aria-hidden="true"></span></summary>
             <div class="accordion-content hierarchy-content">
           <div class="featured-projects work-disclosure-list">
@@ -263,7 +263,7 @@
         </section>
 
         <section class="approach-group portfolio-section" id="approach" aria-labelledby="approach-title">
-          <details class="accordion focus-overview hierarchy-panel approach-play" id="approach-panel" data-section-disclosure>
+          <details class="accordion focus-overview hierarchy-panel approach-play" id="approach-panel" name="portfolio-focus" data-section-disclosure>
             <summary class="approach-summary">
               <h2 id="approach-title">Background</h2>
               <span class="accordion-icon" aria-hidden="true"></span>
@@ -446,7 +446,7 @@
         </section><!-- /Background -->
 
         <section class="approach-collaboration portfolio-section" id="working-together" aria-labelledby="working-together-title">
-          <details class="accordion focus-overview hierarchy-panel" id="working-together-panel" data-section-disclosure>
+          <details class="accordion focus-overview hierarchy-panel" id="working-together-panel" name="portfolio-focus" data-section-disclosure>
             <summary><div class="focus-label"><h2 id="working-together-title">Working together</h2><p>I welcome conversations with community organisations, charities, researchers, educators and public-interest initiatives about accessible digital resources, interactive learning and bringing research into practical use.</p></div><span class="accordion-icon" aria-hidden="true"></span></summary>
             <div class="accordion-content hierarchy-content">
               <section class="collaboration-options" aria-label="Collaboration options">

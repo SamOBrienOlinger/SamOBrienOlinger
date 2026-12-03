@@ -51,24 +51,27 @@ async function checkStaticMatrix(page) {
       await page.evaluate(value => { document.documentElement.style.fontSize = value; }, size);
       const phase = `${width}px / ${size} text`;
       await expectClearCards(page, `${phase}, closed`);
-      // Accumulate all three open panels, then close each with the keyboard.
+      // Each selection replaces the active primary panel; nested disclosures
+      // remain independent within Background.
       for (const id of panelIds) {
         await page.locator(`#${id} > summary .accordion-icon`).click();
         await expect(page.locator(`#${id}`)).toHaveAttribute('open', '');
+        await expect(page.locator(panelSelector + '[open]')).toHaveCount(1);
         await expectClearCards(page, `${phase}, opened ${id}`);
-      }
-      for (const id of ['research-section-panel', 'people-section-panel']) {
-        await page.locator('#' + id + ' > summary').click();
-        await expect(page.locator('#' + id + ' > .hierarchy-content')).toBeVisible();
-        await expectClearCards(page, phase + ', nested ' + id);
-      }
-      for (const id of ['people-section-panel', 'research-section-panel']) {
-        await page.locator('#' + id + ' > summary').press('Enter');
-        await expect(page.locator('#' + id + ' > .hierarchy-content')).toBeHidden();
-      }
-      for (const id of [...panelIds].reverse()) {
+        if (id === 'approach-panel') {
+          for (const nested of ['research-section-panel', 'people-section-panel']) {
+            await page.locator('#' + nested + ' > summary').click();
+            await expect(page.locator('#' + nested + ' > .hierarchy-content')).toBeVisible();
+            await expectClearCards(page, phase + ', nested ' + nested);
+          }
+          for (const nested of ['people-section-panel', 'research-section-panel']) {
+            await page.locator('#' + nested + ' > summary').press('Enter');
+            await expect(page.locator('#' + nested + ' > .hierarchy-content')).toBeHidden();
+          }
+        }
         await page.locator(`#${id} > summary`).press('Enter');
         await expect(page.locator(`#${id}`)).not.toHaveAttribute('open', '');
+        await expect(page.locator(panelSelector + '[open]')).toHaveCount(0);
         await expectClearCards(page, `${phase}, closed ${id}`);
       }
     }
@@ -211,7 +214,8 @@ test('completed cards and Venn stay fixed when scrolling away and returning', as
           await new Promise(requestAnimationFrame);
           report.drift = Math.max(report.drift, ...geometry().map((value, index) => Math.abs(value - baseline[index])));
           const boxes = cards.map(card => card.getBoundingClientRect());
-          report.minGap = Math.min(report.minGap, ...boxes.slice(1).map((box, index) => box.top - boxes[index].bottom));
+          report.minGap = Math.min(report.minGap, ...boxes.flatMap((box, index) => boxes.slice(index + 1).map(next =>
+            Math.max(next.left - box.right, box.left - next.right, next.top - box.bottom, box.top - next.bottom))));
           const visibleContent = [...cards, ...diagram.querySelectorAll('[data-credential-circle], [data-credential-label], [data-overlap-circles]')];
           report.faded ||= visibleContent.some(element => Number(getComputedStyle(element).opacity) !== 1);
           report.samples++;
