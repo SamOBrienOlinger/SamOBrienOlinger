@@ -370,11 +370,12 @@ test('original labels follow their circles using script-assigned entrance delays
 
 test('keyboard focus completes the original Venn entrance and keeps every link readable', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ ...page.viewportSize(), height: 300 });
   await page.goto('./');
-  // Expand Projects above Background so its overview starts wholly outside
-  // the viewport. Native disclosures stay open; no animation is pre-triggered.
-  await page.locator('#work-panel, #approach-panel').evaluateAll(panels => {
-    panels.forEach(panel => { panel.open = true; });
+  // Keep the overview outside this short viewport without opening another
+  // primary panel, which would now close Background.
+  await page.locator('#approach-panel').evaluate(panel => {
+    panel.open = true;
     window.scrollTo({ top: 0, behavior: 'instant' });
   });
   await page.evaluate(async () => { await (window.portfolioFontReady || document.fonts.ready); });

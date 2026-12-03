@@ -76,6 +76,15 @@
   });
 
   let pendingFragmentAlignment;
+  function alignPendingFragment() {
+    const request = pendingFragmentAlignment;
+    if (!request) return;
+    requestAnimationFrame(() => {
+      if (pendingFragmentAlignment !== request || window.location.hash !== request.hash || !request.target.isConnected) return;
+      request.target.scrollIntoView({ block: 'start', behavior: 'instant' });
+    });
+  }
+  document.addEventListener('portfolio:section-layout', alignPendingFragment);
   const scrollingKeys = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
   const cancelFragmentAlignment = () => { pendingFragmentAlignment = null; };
   // Font completion must not return a visitor who has already moved on.
@@ -103,17 +112,12 @@
     const opensContent = ancestors.some(disclosure => !disclosure.open);
     for (const disclosure of ancestors.reverse()) disclosure.open = true;
     if (opensContent) {
-      const request = { hash, target };
-      pendingFragmentAlignment = request;
-      const align = () => requestAnimationFrame(() => {
-        if (pendingFragmentAlignment !== request || window.location.hash !== hash || !target.isConnected) return;
-        target.scrollIntoView({ block: 'start', behavior: 'instant' });
-      });
+      pendingFragmentAlignment = { hash, target };
       // Preserve the immediate native jump, then align again once either the
       // chosen fonts or the stable fallback has its final layout metrics.
-      align();
+      alignPendingFragment();
       const fontReadiness = window.portfolioFontReady || document.fonts?.ready;
-      fontReadiness?.then(align, align);
+      fontReadiness?.then(alignPendingFragment, alignPendingFragment);
     }
   }
   document.querySelectorAll('a[href^="#"]').forEach(link => {
@@ -160,11 +164,14 @@
   const menuLabel = menuButton.querySelector('[data-menu-label]');
   const desktop = window.matchMedia('(min-width: 64rem)');
   const navLinks = Array.from(navigation.querySelectorAll('a[href^="#"]'));
-  const sections = navLinks.map(link => document.getElementById(link.hash.slice(1))).filter(Boolean)
+  const sections = navLinks.map(link => document.getElementById(link.hash.slice(1))).filter(Boolean);
+  // The chosen main section moves below the other two headings. Resolve its
+  // current order when reading the page, rather than caching the initial order.
+  const orderedSections = () => sections.slice()
     .sort((a, b) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
   function sectionForHash(hash) {
     const target = document.getElementById(hash.slice(1));
-    return target && sections.slice().reverse().find(section => section.contains(target));
+    return target && orderedSections().reverse().find(section => section.contains(target));
   }
   let navigationTarget = sectionForHash(window.location.hash);
 
@@ -270,7 +277,8 @@
     const anchorClearance = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
     const readingLine = Math.max(Math.min(window.innerHeight * .32, 260), anchorClearance + 1);
     let current = '';
-    for (const section of sections) {
+    const currentSections = orderedSections();
+    for (const section of currentSections) {
       if (section.getBoundingClientRect().top <= readingLine) current = section.id;
     }
     if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 3) {
@@ -278,7 +286,7 @@
       // Honour the visible link target until the reader starts scrolling manually.
       const targetBox = navigationTarget?.getBoundingClientRect();
       current = targetBox && targetBox.bottom > anchorClearance && targetBox.top < window.innerHeight
-        ? navigationTarget.id : sections[sections.length - 1]?.id || current;
+        ? navigationTarget.id : currentSections[currentSections.length - 1]?.id || current;
     }
     markActive(current);
   }
@@ -290,6 +298,7 @@
   }
   window.addEventListener('scroll', scheduleActiveUpdate, { passive: true });
   window.addEventListener('resize', scheduleActiveUpdate, { passive: true });
+  document.addEventListener('portfolio:section-layout', scheduleActiveUpdate);
   window.addEventListener('hashchange', () => {
     navigationTarget = sectionForHash(window.location.hash);
     scheduleActiveUpdate();

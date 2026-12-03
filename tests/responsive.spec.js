@@ -173,6 +173,7 @@ test('navigation remains available without JavaScript', async ({ browser }) => {
   await expect(page.locator('#approach-panel > .hierarchy-content')).toBeHidden();
   await expect(page.locator('.background-section')).toBeHidden();
   await page.locator('#approach-panel > summary').click();
+  await expect(page.locator('#work-panel')).not.toHaveAttribute('open', '');
   await page.locator('#research-section-panel > summary').click();
   await expect(page.locator('#research-publications')).toBeHidden();
   await page.locator('#research-panel > summary').click();
@@ -188,6 +189,11 @@ test('navigation remains available without JavaScript', async ({ browser }) => {
   await page.locator('#working-together-panel > summary').click();
   await expect(page.locator('#working-together .collaboration-options')).toBeVisible();
   await expect(page.locator('#working-together .collaboration-options li')).toHaveCount(4);
+  await expect(page.locator('#approach-panel')).not.toHaveAttribute('open', '');
+  await expect(page.locator('#approach-panel > summary .approach-summary-copy > p')).toBeHidden();
+  // Native exclusivity hides the other panel without losing its nested state.
+  await page.locator('#approach-panel > summary').click();
+  await expect(page.locator('#working-together-panel')).not.toHaveAttribute('open', '');
   await expect(page.locator('#approach-panel > summary .approach-summary-copy > p')).toBeVisible();
   await expect(page.locator('#research-publications .publication').first()).toBeVisible();
   await expect(page.locator('.publication').last()).toBeVisible();
