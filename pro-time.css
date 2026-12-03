@@ -1052,8 +1052,8 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
 @media screen and (max-width: 63.999rem) {
   .portfolio-page.portfolio-home .site-nav .nav-contact-menu { grid-column: 1 / -1; }
   .portfolio-page.portfolio-home .site-nav .nav-contact-menu > .contact-dropdown {
-    position: static; width: 100%; max-width: none;
-    margin-top: .5rem; box-shadow: none;
+    position: static; width: min(28rem, 100%); max-width: 100%;
+    margin: .5rem auto 0; box-shadow: none;
   }
 }
 @media (forced-colors: active) {
