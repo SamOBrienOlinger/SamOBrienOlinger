@@ -1074,7 +1074,7 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   max-width: 100%;
 }
 .portfolio-page :is(.featured-project-image img, .work-disclosure-body img,
-  .credentials-venn img, .certificate-card img) {
+  .credentials-venn img) {
   max-width: 100%;
   height: auto;
 }
