@@ -1030,7 +1030,7 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   position: absolute; z-index: 40; top: calc(100% + .5rem); right: 0;
   box-sizing: border-box;
   width: min(28rem, calc(100vw - 2 * var(--gutter)));
-  max-width: 100%; padding: .375rem;
+  max-width: calc(100vw - 2 * var(--gutter)); padding: .375rem;
   border: 1px solid var(--line); border-radius: 1rem;
   background: var(--paper); box-shadow: 0 16px 36px rgb(3 23 43 / .28);
 }
