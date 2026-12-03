@@ -917,15 +917,21 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   .portfolio-page.portfolio-home > main {
     display: flex;
     flex-direction: column;
+    /* Centre the complete landing-page composition, not the hero in isolation. */
+    justify-content: center;
   }
   .portfolio-page.portfolio-home .hero {
     display: flex;
-    flex: 1 0 auto;
+    flex: 0 0 auto;
     align-items: center;
-    padding-block: clamp(.625rem, 1.6svh, 1.125rem);
+    /* The space between the hero and overview cards is now deliberate. */
+    padding-block: clamp(.75rem, 2svh, 1.25rem);
   }
   .portfolio-page.portfolio-home .hero-layout { width: 100%; }
-  .portfolio-page.portfolio-home .hero-image { width: min(100%, 28rem, 45svh); }
+  .portfolio-page.portfolio-home .hero-image {
+    width: min(100%, 30rem);
+    align-self: end;
+  }
   .portfolio-page.portfolio-home .hero #hero-title {
     margin-bottom: .625rem;
     font-size: clamp(2.875rem, 4vw, 3.75rem);
