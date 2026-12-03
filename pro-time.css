@@ -28,15 +28,16 @@ html[data-theme="dark"] {
 
 /* The photograph stays complete; its natural proportions set the frame. */
 .portfolio-page .hero { padding-block: 1.5rem; }
-.portfolio-page .hero-layout { max-width: none; }
-.portfolio-page .hero-copy { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; text-align: left; align-items: start; }
-.portfolio-page .hero-introduction { grid-area: auto; }
+.portfolio-page .hero-layout { max-width: none; container: paired-hero / inline-size; }
+.portfolio-page .hero-copy { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "message" "image"; gap: 0; text-align: left; align-items: start; }
+.portfolio-page .hero-message { display: grid; grid-area: message; grid-template-columns: minmax(0, 1fr); grid-template-areas: "identity" "title" "lede"; min-width: 0; }
+.portfolio-page .hero-introduction { grid-area: identity; }
 .hero-name { margin-bottom: .1rem; color: var(--ink); font-size: 1.0625rem; font-weight: 700; }
 .portfolio-page .hero-role { margin-bottom: .5rem; max-width: none; color: var(--muted); font-size: .9375rem; font-weight: 400; }
-.portfolio-page .hero #hero-title { display: block; grid-area: auto; margin: 0 0 .5rem; font-size: clamp(2.5rem, 8vw, 4rem); line-height: 1.01; letter-spacing: -.065em; text-align: left; }
+.portfolio-page .hero #hero-title { display: block; grid-area: title; margin: 0 0 .5rem; font-size: clamp(2.5rem, 8vw, 4rem); line-height: 1.01; letter-spacing: -.065em; text-align: left; }
 .portfolio-page .hero #hero-title > span { padding-bottom: .045em; }
-.portfolio-page .hero .lede { grid-area: auto; max-width: 39ch; margin: 0; font-size: 1rem; line-height: 1.5; }
-.portfolio-page .hero-image { grid-area: auto; width: 100%; max-width: 32rem; margin: 1.25rem 0 0; align-self: center; justify-self: center; animation: none; }
+.portfolio-page .hero .lede { grid-area: lede; max-width: 39ch; margin: 0; font-size: 1rem; line-height: 1.5; }
+.portfolio-page .hero-image { grid-area: image; width: 100%; max-width: 32rem; margin: 1.25rem 0 0; align-self: center; justify-self: center; animation: none; }
 .portfolio-page .hero-image img { border-radius: .65rem; box-shadow: var(--image-shadow); }
 /* Hero motion is restored from styles.css when fonts are ready (see below). */
 
@@ -195,11 +196,6 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   .portfolio-page .site-nav, .portfolio-page .nav-ready .site-nav:not(.is-open) { gap: .5rem; justify-content: flex-end; }
   .portfolio-page .site-nav .theme-toggle { margin-left: .1rem; }
   .portfolio-page .hero { padding-block: .5rem; }
-  .portfolio-page .hero-copy { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-rows: auto auto auto; column-gap: clamp(1.5rem, 3vw, 2.5rem); }
-  .portfolio-page .hero-introduction { grid-area: 1 / 1; }
-  .portfolio-page .hero #hero-title { grid-area: 2 / 1; font-size: clamp(2.25rem, 5svh, 2.875rem); }
-  .portfolio-page .hero .lede { grid-area: 3 / 1; max-width: none; }
-  .portfolio-page .hero-image { grid-area: 1 / 2 / 4 / 3; width: min(100%, 26rem, 42svh); margin: 0; }
   .portfolio-page .section-heading { grid-template-columns: 1fr 1fr; align-items: end; }
   .portfolio-page .section-heading > p { justify-self: start; }
   .featured-project--lead { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; gap: clamp(2rem, 4vw, 3.5rem); }
@@ -819,29 +815,52 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   }
 }
 
-/* Two-column hero from landscape tablet upwards, with an uncropped image. */
-@media screen and (min-width: 56rem) {
-  .portfolio-page .hero-copy {
-    display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    grid-template-rows: auto auto auto;
-    column-gap: clamp(2rem, 4.25vw, 5rem);
-    row-gap: .35rem;
+/* Pair the introduction with the stacked headline when the text can breathe.
+   Rem-based container thresholds also reflow naturally with enlarged text. */
+@container paired-hero (min-width: 40rem) {
+  .portfolio-page .hero-copy { row-gap: 1.25rem; }
+  .portfolio-page .hero-message {
+    grid-template-columns: max-content minmax(0, 1fr);
+    grid-template-areas: "identity identity" "title lede";
+    column-gap: clamp(1.5rem, 4cqi, 3rem);
+    row-gap: 1.25rem;
     align-items: start;
   }
-  .portfolio-page .hero-introduction { grid-area: 1 / 1; }
   .portfolio-page .hero #hero-title {
-    grid-area: 2 / 1;
-    font-size: clamp(3.15rem, 4.6vw, 5rem);
+    margin: 0;
+    font-size: clamp(2.875rem, 7cqi, 4.25rem);
   }
-  .portfolio-page .hero .lede { grid-area: 3 / 1; }
+  .portfolio-page .hero .lede {
+    max-width: 36ch;
+    font-size: clamp(1.0625rem, 2.2cqi, 1.1875rem);
+    line-height: 1.55;
+  }
   .portfolio-page .hero-image {
-    grid-area: 1 / 2 / 4 / 3;
     width: min(100%, 35rem);
     max-width: 100%;
     margin: 0;
+    justify-self: center;
+  }
+}
+@container paired-hero (min-width: 56rem) {
+  .portfolio-page .hero-copy {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-areas: "message image";
+    column-gap: clamp(1.5rem, 2.5cqi, 2rem);
+  }
+  .portfolio-page .hero-message {
+    column-gap: clamp(1.5rem, 2.5cqi, 2rem);
+    row-gap: 1rem;
+  }
+  .portfolio-page .hero #hero-title {
+    font-size: clamp(2.875rem, 5.4cqi, 4.25rem);
+  }
+  .portfolio-page .hero .lede { font-size: clamp(1.0625rem, 1.8cqi, 1.1875rem); }
+  .portfolio-page .hero-image {
+    width: 100%;
+    margin-top: 2rem;
     justify-self: end;
-    align-self: center;
+    align-self: start;
   }
 }
 
@@ -928,16 +947,7 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
     padding-block: clamp(.75rem, 2svh, 1.25rem);
   }
   .portfolio-page.portfolio-home .hero-layout { width: 100%; }
-  .portfolio-page.portfolio-home .hero-image {
-    width: min(100%, 30rem);
-    align-self: end;
-  }
-  .portfolio-page.portfolio-home .hero #hero-title {
-    margin-bottom: .625rem;
-    font-size: clamp(2.875rem, 4vw, 3.75rem);
-  }
   .portfolio-page.portfolio-home .hero-role { margin-bottom: .5rem; }
-  .portfolio-page.portfolio-home .hero .lede { font-size: 1.0625rem; line-height: 1.55; }
   .portfolio-page.portfolio-home .about-section { padding-bottom: clamp(.375rem, 1svh, .75rem); }
   .portfolio-page.portfolio-home #about .approach:not(:has(> section > .hierarchy-panel[open]))
     > section > .hierarchy-panel > summary {

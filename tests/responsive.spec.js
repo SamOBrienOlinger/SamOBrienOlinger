@@ -295,7 +295,7 @@ test('closed overview cards reflow cleanly across phone, tablet, laptop and wide
       expect(layout.cards[1].top, width + ': first cards stack').toBeGreaterThanOrEqual(layout.cards[0].bottom - 2);
       expect(layout.cards[2].top, width + ': last cards stack').toBeGreaterThanOrEqual(layout.cards[1].bottom - 2);
     }
-    if (width >= 896) {
+    if (width >= 1024) {
       expect(layout.heading.right, width + ': text remains beside image').toBeLessThan(layout.photo.left);
     } else {
       expect(layout.photo.top, width + ': image comes below introduction').toBeGreaterThanOrEqual(layout.heading.bottom);
