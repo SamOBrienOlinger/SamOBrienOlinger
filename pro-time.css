@@ -1059,3 +1059,57 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
 @media (forced-colors: active) {
   .portfolio-page.portfolio-home .site-nav #contact :is(summary, .contact-dropdown) { border-color: ButtonText; }
 }
+
+
+/* Responsive hardening: intrinsic sizes must not force page-level overflow.
+   Keep intentional horizontal scrollers (such as project tracks) scrollable. */
+.portfolio-page :is(.hero-layout, .hero-copy, .about-layout, .about-intro, .approach,
+  .portfolio-section, .hierarchy-panel, .hierarchy-content, .featured-project,
+  .featured-project-copy, .work-disclosure-body, .background-layout,
+  .research-overview, .publication-copy, .collaboration-options) {
+  min-width: 0;
+}
+.portfolio-page :is(.hero-image, .featured-project-image, .work-disclosure-body,
+  .credentials-venn, .certificate-card, .publication-copy) {
+  max-width: 100%;
+}
+.portfolio-page :is(.featured-project-image img, .work-disclosure-body img,
+  .credentials-venn img) {
+  max-width: 100%;
+  height: auto;
+}
+.portfolio-page :is(.hierarchy-content, .featured-project-copy, .publication-copy,
+  .work-summary-label, .collaboration-options) {
+  overflow-wrap: anywhere;
+}
+
+/* Phone widths and enlarged browser text: preserve usable hit targets without
+   requiring horizontal scrolling to reach the navigation or project controls. */
+@media screen and (max-width: 40rem) {
+  .portfolio-page .header-inner { min-width: 0; }
+  .portfolio-page .brand { min-width: 0; max-width: 100%; }
+  .portfolio-page .brand-name { min-width: 0; overflow-wrap: anywhere; }
+  .portfolio-page .header-controls { min-width: 0; }
+  .portfolio-page .site-nav { min-width: 0; }
+  .portfolio-page .site-nav > :is(a, button, details) { min-width: 0; }
+  .portfolio-page #work .work-summary-heading {
+    grid-template-columns: minmax(3.75rem, 5.5rem) minmax(0, 1fr) 2rem;
+    gap: clamp(.5rem, 2vw, .875rem);
+  }
+  .portfolio-page #work .work-summary-heading > .accordion-icon { max-width: 2rem; }
+  .portfolio-page .hero #hero-title {
+    font-size: clamp(2.15rem, 9.5vw, 3.5rem);
+    overflow-wrap: anywhere;
+  }
+  .portfolio-page .hero .lede { max-width: 100%; }
+  .portfolio-page #about .hierarchy-panel > summary { min-width: 0; }
+}
+@media screen and (max-width: 22rem) {
+  .portfolio-page .site-nav { grid-template-columns: minmax(0, 1fr); }
+  .portfolio-page .site-nav > * { grid-column: 1 / -1; }
+  .portfolio-page #work .work-summary-heading {
+    grid-template-columns: minmax(0, 1fr) 2rem;
+    grid-template-areas: "thumbnail toggle" "label label";
+  }
+  .portfolio-page #work .work-thumbnail { max-width: 6rem; }
+}
