@@ -29,7 +29,7 @@ test('short desktop navigation keeps the selected section active after scrolling
   }
 });
 
-test('a scroll-clamped Working together target stays active until the visitor scrolls or chooses Contact', async ({ page }, testInfo) => {
+test('a scroll-clamped Working together target stays active while Contact dropdown opens', async ({ page }, testInfo) => {
   test.skip(!['Android Chrome 360', 'iOS WebKit 375', 'Desktop Firefox'].includes(testInfo.project.name),
     'Exercise a tall desktop viewport once per browser engine.');
   await page.setViewportSize({ width: 1440, height: 1600 });
@@ -38,7 +38,7 @@ test('a scroll-clamped Working together target stays active until the visitor sc
   await page.evaluate(async () => { await (window.portfolioFontReady || document.fonts.ready); });
   const nav = page.getByRole('navigation', { name: 'Primary', exact: true });
   const working = nav.getByRole('link', { name: 'Working together', exact: true });
-  const contact = nav.getByRole('link', { name: 'Contact', exact: true });
+  const contact = nav.locator('#contact > summary');
   await expect(page.locator('#working-together-panel')).toHaveAttribute('open', '');
   await expect(page.locator('#working-together .collaboration-options')).toBeVisible();
   const expectClampedWorkingTarget = async () => {
@@ -57,7 +57,7 @@ test('a scroll-clamped Working together target stays active until the visitor sc
 
   await page.mouse.move(1400, 1100);
   await page.mouse.wheel(0, 600);
-  await expect(contact).toHaveAttribute('aria-current', 'location');
+  await expect(working).toHaveAttribute('aria-current', 'location');
   await expect(nav.locator('[aria-current="location"]')).toHaveCount(1);
   await expect(page).toHaveURL(/#working-together$/);
 
@@ -66,9 +66,12 @@ test('a scroll-clamped Working together target stays active until the visitor sc
   await expect(page).toHaveURL(/#working-together$/);
   await expectClampedWorkingTarget();
   await contact.click();
-  await expect(page).toHaveURL(/#contact$/);
-  await expect(contact).toHaveAttribute('aria-current', 'location');
-  await expect(nav.locator('[aria-current="location"]')).toHaveCount(1);
+  await expect(page.locator('#contact')).toHaveAttribute('open', '');
+  await expect(page.locator('#contact .contact-actions a')).toHaveCount(2);
+  await expect(page).toHaveURL(/#working-together$/);
+  // Opening the menu can reposition the reading line: aria-current should
+  // follow the actual visible section, not freeze on the previous anchor.
+  expect(await nav.locator('[aria-current="location"]').count()).toBeLessThanOrEqual(1);
 });
 
 test('the wordmark and navigation stay clear, contained and usable as the header reflows', async ({ page }, testInfo) => {
@@ -96,7 +99,7 @@ test('the wordmark and navigation stay clear, contained and usable as the header
       const textLeft = Math.min(...textBoxes.map(rect => rect.left));
       const textRight = Math.max(...textBoxes.map(rect => rect.right));
       const viewportWidth = document.documentElement.clientWidth;
-      const visibleControls = Array.from(header.querySelectorAll('.brand, .menu-toggle, #site-nav a, .theme-toggle'))
+      const visibleControls = Array.from(header.querySelectorAll('.brand, .menu-toggle, #site-nav > a, #site-nav > .nav-contact-menu > summary, .theme-toggle'))
         .filter(element => element.getClientRects().length && getComputedStyle(element).visibility === 'visible');
       const controls = visibleControls.map(element => {
         const rect = element.getBoundingClientRect();

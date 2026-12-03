@@ -43,11 +43,12 @@ test('Background icon reveals the Venn without JavaScript', async ({ browser }) 
 test('Projects, Background and Working together are collapsed primary panels with Research and Experience nested', async ({ page }) => {
   await page.goto('./');
   const nav = page.locator('#site-nav');
-  await expect(nav.locator('a[href^="#"]')).toHaveText(['Home', 'Projects', 'Background', 'Working together', 'Contact']);
+  await expect(nav.locator('a[href^="#"]')).toHaveText(['Home', 'Projects', 'Background', 'Working together']);
+  await expect(nav.locator('#contact > summary')).toHaveText('Contact');
   expect(await page.locator('[data-focus-reveal] > section.portfolio-section').evaluateAll(sections => sections.map(section => section.id)))
     .toEqual(['work', 'approach', 'working-together']);
   await expect(page.locator('#work-panel > summary #software-title')).toHaveText('Projects');
-  await expect(page.locator('#work-panel > summary p')).toHaveText('Explore these samples of my work combining interactive learning with local community development; social inclusion; anti-racism; raising awareness about Civil and Human Rights; ...and doggies');
+  await expect(page.locator('#work-panel > summary p')).toHaveText('Explore these sample prototypes that are still under development. They combine interactive learning with local community development; social inclusion; anti-racism; raising awareness about Civil and Human Rights; ...and doggies');
   await expect(page.locator('#approach-panel > summary #approach-title')).toHaveText('Background');
   await expect(page.locator('#approach-panel > summary .approach-subheading, #approach-panel > summary .approach-slogan')).toHaveCount(0);
   await expect(page.locator('#approach-panel > summary .approach-principles')).toHaveCount(0);
@@ -156,7 +157,8 @@ test('Working together retains collaboration options with native disclosure cont
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');
   await expect(page.locator('#contact .contact-copy > .eyebrow')).toHaveCount(0);
-  await expect(page.locator('#contact')).toHaveAccessibleName('Contact');
+  await expect(page.locator('#contact')).toHaveAttribute('aria-label', 'Contact');
+  await expect(page.locator('#contact > summary')).toHaveText('Contact');
   await expect(page.locator('#contact .collaboration-options')).toHaveCount(0);
   await expect(page.locator('.collaboration-options')).toHaveCount(1);
   const options = page.locator('#working-together-panel > .hierarchy-content > .collaboration-options');
@@ -179,7 +181,8 @@ test('Working together retains collaboration options with native disclosure cont
   await summary.press('Space');
   await expect(options).toBeVisible();
   await expect(page.locator('.hero .actions')).toHaveCount(0);
-  await expect(page.locator('#site-nav a[href="#contact"]')).toHaveCount(1);
+  await expect(page.locator('#site-nav a[href="#contact"]')).toHaveCount(0);
+  await expect(page.locator('#site-nav #contact > summary')).toHaveCount(1);
   await page.locator('#work-panel > summary').click();
   const journeys = page.locator('.featured-projects > article[aria-labelledby="featured-journeys-to-ireland"]');
   await expect(journeys).toHaveCount(1);

@@ -108,12 +108,17 @@ test('stalled fonts cannot hide the diagram or shift it when they eventually arr
   });
   try {
     await page.goto('./', { waitUntil: 'domcontentloaded' });
+    // On small screens the native Contact menu is inside the collapsed
+    // hamburger; the visible menu trigger is the essential control instead.
+    await expect(page.locator('.site-header')).toHaveClass(/nav-ready/);
+    const contactControl = await page.locator('.menu-toggle').isVisible()
+      ? '.menu-toggle' : '#contact > summary';
     const essentialSelectors = [
       ['.hero-name', 1], ['.hero-role', 1], ['#hero-title > span', 3], ['.hero .lede', 1],
       ['#work-panel > summary #software-title', 1], ['#approach-panel > summary #approach-title', 1],
       ['#approach-panel > summary .approach-summary-copy > p', 1],
       ['#working-together-panel > summary #working-together-title', 1],
-      ['#contact .contact-actions a', 2]
+      [contactControl, 1]
     ];
     for (const [selector, count] of essentialSelectors) await expect(page.locator(selector)).toHaveCount(count);
     const essentialContent = await page.locator(essentialSelectors.map(([selector]) => selector).join(', '))
@@ -125,7 +130,7 @@ test('stalled fonts cannot hide the diagram or shift it when they eventually arr
         }
         return { text: element.textContent.trim(), readable };
       }));
-    expect(essentialContent).toHaveLength(12);
+    expect(essentialContent).toHaveLength(11);
     expect(essentialContent.filter(element => !element.readable),
       'Identity, project choices and contact details must be readable before fonts or entrance effects finish').toEqual([]);
     await expect(page.locator('[data-credentials-venn]')).toBeHidden();

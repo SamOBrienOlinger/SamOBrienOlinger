@@ -5,15 +5,23 @@ test('each mobile navigation link closes the menu and reaches its section', asyn
   await page.goto('./');
   const menu = page.locator('.menu-toggle');
   const nav = page.getByRole('navigation', { name: 'Primary', exact: true });
-  for (const [name, id] of [['Projects', 'work'], ['Background', 'approach'], ['Working together', 'working-together'], ['Contact', 'contact'], ['Home', 'top']]) {
+  for (const [name, id] of [['Projects', 'work'], ['Background', 'approach'], ['Working together', 'working-together'], ['Home', 'top']]) {
     await menu.click();
     await nav.getByRole('link', { name, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`#${id}$`));
     await expect(menu).toHaveAttribute('aria-expanded', 'false');
     await expect(page.locator(`#${id}`)).toBeFocused();
   }
-  await expect(page.locator('#contact .contact-button'))
-    .toHaveAttribute('href', 'mailto:samobrienolinger@gmail.com');
+  // Contact is a disclosure in the navbar, not a page-bottom anchor.
+  await menu.click();
+  const contact = page.locator('#site-nav #contact');
+  await contact.locator(':scope > summary').click();
+  await expect(contact).toHaveAttribute('open', '');
+  await expect(contact.locator('.contact-button')).toHaveAttribute('href', 'mailto:samobrienolinger@gmail.com');
+  await expect(contact.locator('.contact-button')).toBeVisible();
+  await contact.locator(':scope > summary').press('Escape');
+  await expect(contact).not.toHaveAttribute('open', '');
+  await menu.click();
   await page.locator('.back-to-top').click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(2);
 });
