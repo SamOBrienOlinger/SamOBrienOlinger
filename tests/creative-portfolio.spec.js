@@ -101,3 +101,14 @@ test('core navigation and project evidence remain usable with scripting disabled
     await context.close();
   }
 });
+
+test('both archived credential wallet links open safely in a new tab', async ({ page }) => {
+  await page.goto('./creative-preview.html');
+  const links = page.locator('a[href="https://www.credential.net/profile/samobrienolinger167622/wallet"]');
+  await expect(links).toHaveCount(2);
+  for (const link of await links.all()) {
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('rel', /\bnoopener\b/);
+    await expect(link).toHaveAttribute('rel', /\bnoreferrer\b/);
+  }
+});
