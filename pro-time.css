@@ -947,3 +947,60 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   .portfolio-page.portfolio-home #contact.contact-section { padding-block: clamp(.25rem, .7svh, .5rem); }
   .portfolio-page.portfolio-home .footer-inner { padding-block: .5rem; }
 }
+
+/* Bottom close actions for the three top-level disclosures.
+   The same accordion icon is reused in its expanded (minus) state. */
+.portfolio-page.portfolio-home #about .section-close[hidden] { display: none !important; }
+.portfolio-page.portfolio-home #about .hierarchy-panel > .hierarchy-content > .section-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(.35rem, 1vw, .75rem);
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  min-width: min(10.5rem, 100%);
+  min-height: 44px;
+  margin: clamp(1.25rem, 3vw, 2rem) auto 0;
+  padding: .5rem .75rem;
+  border: 1px solid var(--control-line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 650;
+  line-height: 1.4;
+  text-align: center;
+  cursor: pointer;
+}
+.portfolio-page.portfolio-home #about .section-close > span:not(.accordion-icon) {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.portfolio-page.portfolio-home #about .section-close .accordion-icon {
+  flex: 0 0 2rem;
+  border-color: currentColor;
+  color: inherit;
+}
+.portfolio-page.portfolio-home #about .section-close .accordion-icon::after {
+  transform: rotate(0);
+}
+.portfolio-page.portfolio-home #about .section-close:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .portfolio-page.portfolio-home #about .section-close:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-page.portfolio-home #about .section-close .accordion-icon::after {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .portfolio-page.portfolio-home #about .section-close { border-color: ButtonText; }
+}
