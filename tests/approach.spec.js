@@ -47,7 +47,7 @@ test('Projects, Background and Working together are collapsed primary panels wit
   expect(await page.locator('[data-focus-reveal] > section.portfolio-section').evaluateAll(sections => sections.map(section => section.id)))
     .toEqual(['work', 'approach', 'working-together']);
   await expect(page.locator('#work-panel > summary #software-title')).toHaveText('Projects');
-  await expect(page.locator('#work-panel > summary p')).toHaveText('Explore these samples of my work combining interactive learning with local community development; social inclusion; anti-racism; raising awareness about Civil and Human Rights; ...and doggies');
+  await expect(page.locator('#work-panel > summary p')).toHaveText('Explore these sample prototypes that are still under development. They combine interactive learning with local community development; social inclusion; anti-racism; raising awareness about Civil and Human Rights; ...and doggies');
   await expect(page.locator('#approach-panel > summary #approach-title')).toHaveText('Background');
   await expect(page.locator('#approach-panel > summary .approach-subheading, #approach-panel > summary .approach-slogan')).toHaveCount(0);
   await expect(page.locator('#approach-panel > summary .approach-principles')).toHaveCount(0);
