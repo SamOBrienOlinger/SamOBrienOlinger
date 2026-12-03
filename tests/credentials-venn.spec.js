@@ -287,6 +287,11 @@ test('original Venn links use their full visible labels and retain the requested
     const link = figure.getByRole('link', { name, exact: true });
     await expect(link).toBeVisible();
     await expect(link).toHaveAttribute('href', href);
+    if (href.includes('credential.net/profile/')) {
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(link).toHaveAttribute('rel', /\bnoopener\b/);
+      await expect(link).toHaveAttribute('rel', /\bnoreferrer\b/);
+    }
   }
 });
 
