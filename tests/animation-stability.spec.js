@@ -108,12 +108,17 @@ test('stalled fonts cannot hide the diagram or shift it when they eventually arr
   });
   try {
     await page.goto('./', { waitUntil: 'domcontentloaded' });
+    // On small screens the native Contact menu is inside the collapsed
+    // hamburger; the visible menu trigger is the essential control instead.
+    await expect(page.locator('.site-header')).toHaveClass(/nav-ready/);
+    const contactControl = await page.locator('.menu-toggle').isVisible()
+      ? '.menu-toggle' : '#contact > summary';
     const essentialSelectors = [
       ['.hero-name', 1], ['.hero-role', 1], ['#hero-title > span', 3], ['.hero .lede', 1],
       ['#work-panel > summary #software-title', 1], ['#approach-panel > summary #approach-title', 1],
       ['#approach-panel > summary .approach-summary-copy > p', 1],
       ['#working-together-panel > summary #working-together-title', 1],
-      ['#contact > summary', 1]
+      [contactControl, 1]
     ];
     for (const [selector, count] of essentialSelectors) await expect(page.locator(selector)).toHaveCount(count);
     const essentialContent = await page.locator(essentialSelectors.map(([selector]) => selector).join(', '))
