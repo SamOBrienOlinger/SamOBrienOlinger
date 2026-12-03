@@ -500,3 +500,52 @@ test('closed desktop overview fits a screen without clipping Contact; smaller sc
     }
   }
 });
+
+test('desktop hero height follows its content and keeps a controlled gap before overview cards', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'Desktop Firefox', 'Check the desktop hero geometry in one browser engine.');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./');
+  await page.evaluate(async () => { await (window.portfolioFontReady || document.fonts.ready); });
+  for (const viewport of [
+    { width: 1280, height: 720 },
+    { width: 1758, height: 832 },
+    { width: 1920, height: 1080 }
+  ]) {
+    await page.setViewportSize(viewport);
+    const metrics = await page.evaluate(() => {
+      const by = selector => document.querySelector(selector);
+      const hero = by('.portfolio-home .hero');
+      const layout = by('.portfolio-home .hero-layout');
+      const image = by('.portfolio-home .hero-image');
+      const overview = by('.portfolio-home .about-section');
+      const cards = [...document.querySelectorAll('.portfolio-home #about .approach > section > .hierarchy-panel')];
+      const rect = element => element.getBoundingClientRect();
+      const style = getComputedStyle(hero);
+      return {
+        heroHeight: rect(hero).height,
+        layoutHeight: rect(layout).height,
+        heroGrow: Number(style.flexGrow),
+        heroPadding: parseFloat(style.paddingTop) + parseFloat(style.paddingBottom),
+        heroToCards: rect(overview).top - rect(layout).bottom,
+        photoToCards: rect(overview).top - rect(image).bottom,
+        imageWidth: rect(image).width,
+        row: cards.length === 3 && cards.every(card => Math.abs(rect(card).top - rect(cards[0]).top) <= 2),
+        noHorizontalOverflow: document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1
+      };
+    });
+    const label = `${viewport.width}×${viewport.height}`;
+    expect(metrics.noHorizontalOverflow, label + ': page must not overflow horizontally').toBe(true);
+    expect(metrics.row, label + ': closed overview cards remain in a row').toBe(true);
+    if (viewport.width >= 1248) {
+      expect(metrics.heroGrow, label + ': hero must not stretch to fill spare height').toBe(0);
+      expect(metrics.heroHeight, label + ': hero height should track its content')
+        .toBeLessThanOrEqual(metrics.layoutHeight + metrics.heroPadding + 2);
+      expect(metrics.heroToCards, label + ': gap between hero and overview cards should be controlled')
+        .toBeLessThanOrEqual(28);
+      expect(metrics.photoToCards, label + ': artwork should finish near the cards').toBeLessThanOrEqual(30);
+    }
+    if (viewport.width === 1758) {
+      expect(metrics.imageWidth, label + ': keep the whale photograph prominent').toBeGreaterThan(440);
+    }
+  }
+});
