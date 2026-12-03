@@ -19,6 +19,19 @@ async function expectAxeClear(page, state) {
   })), null, 2)}`).toEqual([]);
 }
 
+async function openContactMenu(page) {
+  const menuToggle = page.locator('.menu-toggle');
+  if (await menuToggle.isVisible() && await menuToggle.getAttribute('aria-expanded') !== 'true') {
+    await menuToggle.click();
+  }
+  const disclosure = page.locator('#site-nav > #contact.nav-contact-menu');
+  if (!await disclosure.evaluate(element => element.open)) {
+    await disclosure.locator(':scope > summary').click();
+  }
+  await expect(disclosure.locator('.contact-actions')).toBeVisible();
+  return disclosure;
+}
+
 test('section choices, identity and contact are available before expanding projects', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('.hero-name')).toHaveText('Sam O’Brien-Olinger');
@@ -46,14 +59,18 @@ test('section choices, identity and contact are available before expanding proje
   }
   await expect(page.locator('.credential-list')).toHaveCount(0);
   await expect(page.locator('.background-section')).toBeHidden();
+  await openContactMenu(page);
+  await expect(page.locator('#contact .contact-button')).toBeVisible();
   await expect(page.locator('#contact .contact-button')).toHaveText('Send me an email');
   await expect(page.locator('#contact .contact-button')).toHaveAttribute('href', 'mailto:samobrienolinger@gmail.com');
   await expect(page.locator('#contact .social a')).toHaveText('Find me on');
   await expect(page.locator('#contact .social a')).toHaveAccessibleName('Find me on LinkedIn');
+  await page.locator('#contact > summary').click();
+  await expect(page.locator('#contact .contact-actions')).toBeHidden();
   await expect(page.locator('.diagram-caption')).toHaveCount(0);
   await expect(page.locator('.hero .actions')).toHaveCount(0);
   const menu = page.locator('.menu-toggle');
-  if (await menu.isVisible()) await menu.click();
+  if (await menu.isVisible() && await menu.getAttribute('aria-expanded') !== 'true') await menu.click();
   await page.getByRole('navigation', { name: 'Primary', exact: true }).getByRole('link', { name: 'Projects', exact: true }).click();
   await expect(page).toHaveURL(/#work$/);
   await expect(page.locator('#work')).toBeFocused();
@@ -191,7 +208,8 @@ test('each selected case study loads its image and returns to selected work', as
 });
 
 test('the restored contact links have their original labels, destinations and keyboard order', async ({ page }) => {
-  await page.goto('./#contact');
+  await page.goto('./');
+  await openContactMenu(page);
   const controls = page.locator('#contact .contact-actions');
   const email = controls.getByRole('link', { name: 'Send me an email', exact: true });
   const linkedIn = controls.getByRole('link', { name: 'Find me on LinkedIn', exact: true });
@@ -283,6 +301,7 @@ test('essential projects, credentials and email survive disabled JavaScript', as
     await expect(page.locator('#working-together .collaboration-options')).toBeHidden();
     await page.locator('#working-together-panel > summary').click();
     await expect(page.locator('#working-together .collaboration-options')).toBeVisible();
+    await page.locator('#contact > summary').click();
     await expect(page.locator('#contact .contact-button')).toBeVisible();
     await expect(page.locator('#contact .social a')).toBeVisible();
     await expect(page.locator('#contact #copy-email')).toHaveCount(0);
@@ -304,6 +323,7 @@ test('supplied LinkedIn wordmarks load and both profile links fit at ordinary an
       await page.goto('./#people');
       await page.evaluate(() => document.fonts.ready);
       if (textScale === 2) await page.addStyleTag({ content: 'html { font-size: 200%; }' });
+      await openContactMenu(page);
       const links = [
         page.getByRole('link', { name: 'Learn more on LinkedIn', exact: true }),
         page.getByRole('link', { name: 'Find me on LinkedIn', exact: true })
@@ -346,7 +366,7 @@ test('the desktop overview stays readable and scrollable while open panels and e
   });
   const primary = '[data-focus-reveal] > section.portfolio-section > .hierarchy-panel';
   const essential = '.site-header, .hero-name, .hero-role, #hero-title, .hero .lede, .hero-image, '
-    + primary + ' > summary, #contact .contact-actions a, .site-footer';
+    + primary + ' > summary, #contact > summary, .site-footer';
   try {
     const page = await context.newPage();
     const expectClosedFit = async phase => {
@@ -384,7 +404,7 @@ test('the desktop overview stays readable and scrollable while open panels and e
       expect(layout.noOverflow, phase + ': no horizontal overflow').toBe(true);
       expect(layout.row, phase + ': three separate closed primary cards').toBe(true);
       expect(layout.footerFollowsCards, phase + ': footer must follow the overview content').toBe(true);
-      expect(layout.content, phase + ': all identity, choices, artwork and contact elements remain').toHaveLength(12);
+      expect(layout.content, phase + ': identity, choices, artwork and header Contact remain').toHaveLength(11);
       for (const item of layout.content) {
         expect(item, phase + ': ' + JSON.stringify(item)).toMatchObject({ readable: true, inside: true, unclipped: true });
       }
@@ -438,7 +458,7 @@ test('the desktop overview stays readable and scrollable while open panels and e
       expect(enlarged.noOverflow, phase + ': enlarged text reflows without horizontal overflow').toBe(true);
       expect(enlarged.scrollAllowed, phase + ': enlarged content may scroll vertically').toBe(true);
       // Enlarged text may exceed the viewport; it must stay readable and all controls must remain reachable.
-      for (const control of await page.locator(primary + ' > summary, #contact .contact-actions a, .back-to-top').all()) {
+      for (const control of await page.locator(primary + ' > summary, .back-to-top').all()) {
         await control.scrollIntoViewIfNeeded();
         await expect(control).toBeVisible();
         await expect(control).toBeInViewport();
@@ -456,7 +476,7 @@ test('the desktop overview stays readable and scrollable while open panels and e
 });
 
 
-test('closed desktop overview fits a screen without clipping Contact; smaller screens remain scrollable', async ({ page }, testInfo) => {
+test('closed desktop overview keeps Contact in the header without a page-bottom strip', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'Desktop Firefox', 'Check the desktop compact treatment in one browser engine.');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const viewport of [{ width: 1280, height: 720 }, { width: 1758, height: 832 }]) {
@@ -464,39 +484,28 @@ test('closed desktop overview fits a screen without clipping Contact; smaller sc
     await page.goto('./');
     await page.evaluate(async () => { await (window.portfolioFontReady || document.fonts.ready); });
     const details = await page.evaluate(() => {
-      const contact = document.querySelector('main > #contact.contact-section');
-      const buttons = Array.from(contact.querySelectorAll('.contact-actions a'));
+      const contact = document.querySelector('#site-nav > #contact.nav-contact-menu');
       const footer = document.querySelector('.site-footer');
-      const contactStyle = getComputedStyle(contact);
-      const rect = element => element.getBoundingClientRect();
       return {
         scrollHeight: document.documentElement.scrollHeight,
         innerHeight,
         overflowX: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
-        contactTop: rect(contact).top,
-        contactBottom: rect(contact).bottom,
-        footerBottom: rect(footer).bottom,
-        paddingTop: parseFloat(contactStyle.paddingTop),
-        paddingBottom: parseFloat(contactStyle.paddingBottom),
-        buttons: buttons.map(button => ({ width: rect(button).width, height: rect(button).height }))
+        contactInHeader: Boolean(contact && contact.closest('.site-header')),
+        noBottomContactStrip: !document.querySelector('main > .contact-section'),
+        contactActionCount: contact?.querySelectorAll('.contact-actions a').length,
+        footerBottom: footer.getBoundingClientRect().bottom
       };
     });
     const phase = viewport.width + '×' + viewport.height;
     expect(details.overflowX, phase + ': no horizontal overflow').toBe(false);
-    expect(details.paddingTop + details.paddingBottom, phase + ': contact padding stays compact').toBeLessThanOrEqual(24);
+    expect(details.contactInHeader, phase + ': Contact belongs in the navigation').toBe(true);
+    expect(details.noBottomContactStrip, phase + ': the redundant Contact band was removed').toBe(true);
+    expect(details.contactActionCount, phase + ': retain both original links').toBe(2);
     if (viewport.width >= 1500 && viewport.height >= 800) {
-      expect(details.scrollHeight, phase + ': complete closed landing page fits the desktop viewport').toBeLessThanOrEqual(viewport.height + 2);
-      expect(details.contactBottom, phase + ': contact remains visible').toBeLessThanOrEqual(viewport.height);
+      expect(details.scrollHeight, phase + ': entire closed landing page fits the viewport').toBeLessThanOrEqual(viewport.height + 2);
       expect(details.footerBottom, phase + ': footer remains visible').toBeLessThanOrEqual(viewport.height + 2);
     } else {
-      expect(details.scrollHeight, phase + ': shorter viewports can scroll vertically').toBeGreaterThanOrEqual(viewport.height);
-      // The contact area must remain in the document, not be clipped to the first viewport.
-      expect(details.contactBottom, phase + ': contact is reachable below the fold').toBeGreaterThan(0);
-    }
-    expect(details.buttons).toHaveLength(2);
-    for (const button of details.buttons) {
-      expect(button.width, phase + ': contact target width').toBeGreaterThanOrEqual(44);
-      expect(button.height, phase + ': contact target height').toBeGreaterThanOrEqual(44);
+      expect(details.scrollHeight, phase + ': a shorter viewport can scroll').toBeGreaterThanOrEqual(viewport.height);
     }
   }
 });
