@@ -889,6 +889,8 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
    The framed actions stay compact rather than growing with wide monitors. */
 .portfolio-page.portfolio-home #contact.contact-section {
   flex: 0 0 auto;
+  /* Let the page's background show through, rather than a separate navy band. */
+  background: transparent;
   padding-block: clamp(.5rem, 1.2vw, .875rem);
 }
 .portfolio-page.portfolio-home #contact .contact-copy { max-width: 29rem; }
