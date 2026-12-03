@@ -955,13 +955,14 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: .75rem;
+  gap: clamp(.35rem, 1vw, .75rem);
+  box-sizing: border-box;
   width: fit-content;
   max-width: 100%;
-  min-width: 10.5rem;
+  min-width: min(10.5rem, 100%);
   min-height: 44px;
   margin: clamp(1.25rem, 3vw, 2rem) auto 0;
-  padding: .55rem .85rem;
+  padding: .5rem .75rem;
   border: 1px solid var(--control-line);
   border-radius: 999px;
   background: var(--surface);
@@ -971,6 +972,11 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   line-height: 1.4;
   text-align: center;
   cursor: pointer;
+}
+.portfolio-page.portfolio-home #about .section-close > span:not(.accordion-icon) {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .portfolio-page.portfolio-home #about .section-close .accordion-icon {
   flex: 0 0 2rem;
