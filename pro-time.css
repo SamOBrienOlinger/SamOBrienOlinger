@@ -844,8 +844,9 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   .portfolio-page .hero-copy {
     grid-template-columns: max-content minmax(0, 1fr) minmax(0, 1.65fr);
     grid-template-areas: "identity identity image" "title lede image";
+    grid-template-rows: min-content auto;
     column-gap: clamp(1.5rem, 2.5cqi, 2rem);
-    row-gap: 1.5rem;
+    row-gap: 1rem;
   }
   .portfolio-page .hero #hero-title {
     font-size: clamp(2.875rem, 5.4cqi, 4.25rem);
@@ -853,8 +854,9 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   .portfolio-page .hero .lede { font-size: clamp(1.0625rem, 1.8cqi, 1.1875rem); }
   .portfolio-page .hero-image {
     width: 100%;
+    margin-top: 2rem;
     justify-self: end;
-    align-self: center;
+    align-self: start;
   }
 }
 
