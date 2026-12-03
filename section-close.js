@@ -16,14 +16,19 @@
     const order = sections.filter(section => section !== activeSection);
     if (activeSection) order.push(activeSection);
     const focused = document.activeElement;
+    let reordered = false;
     // Move the existing nodes, so reading and Tab order match the compact
     // headings above the active section. Leave an already-correct order alone.
     order.forEach((section, index) => {
-      if (stack.children[index] !== section) stack.insertBefore(section, stack.children[index] || null);
+      if (stack.children[index] !== section) {
+        stack.insertBefore(section, stack.children[index] || null);
+        reordered = true;
+      }
     });
     if (focused instanceof HTMLElement && document.activeElement !== focused && focused.isConnected) {
       focused.focus({ preventScroll: true });
     }
+    if (reordered) stack.dispatchEvent(new Event('portfolio:section-layout', { bubbles: true }));
   }
 
   for (const panel of panels) {
