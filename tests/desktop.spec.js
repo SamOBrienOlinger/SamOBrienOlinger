@@ -61,6 +61,8 @@ test('desktop navigation, focus links and project accordions work without script
     await expect(page.locator('[data-credentials-venn]').getByRole('link', { name, exact: true })).toBeVisible();
   }
   await page.keyboard.press('Tab');
+  await expect(page.locator('#approach-panel > .hierarchy-content > [data-section-close]')).toBeFocused();
+  await page.keyboard.press('Tab');
   const workingSummary = page.locator('#working-together-panel > summary');
   await expect(workingSummary).toBeFocused();
   await workingSummary.press('Enter');
