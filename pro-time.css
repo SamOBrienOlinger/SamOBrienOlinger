@@ -29,7 +29,8 @@ html[data-theme="dark"] {
 /* The photograph stays complete; its natural proportions set the frame. */
 .portfolio-page .hero { padding-block: 1.5rem; }
 .portfolio-page .hero-layout { max-width: none; container: paired-hero / inline-size; }
-.portfolio-page .hero-copy { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "identity" "title" "lede" "image"; gap: 0; text-align: left; align-items: start; }
+.portfolio-page .hero-copy { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "message" "image"; gap: 0; text-align: left; align-items: start; }
+.portfolio-page .hero-message { display: grid; grid-area: message; grid-template-columns: minmax(0, 1fr); grid-template-areas: "identity" "title" "lede"; min-width: 0; }
 .portfolio-page .hero-introduction { grid-area: identity; }
 .hero-name { margin-bottom: .1rem; color: var(--ink); font-size: 1.0625rem; font-weight: 700; }
 .portfolio-page .hero-role { margin-bottom: .5rem; max-width: none; color: var(--muted); font-size: .9375rem; font-weight: 400; }
@@ -817,9 +818,10 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
 /* Pair the introduction with the stacked headline when the text can breathe.
    Rem-based container thresholds also reflow naturally with enlarged text. */
 @container paired-hero (min-width: 40rem) {
-  .portfolio-page .hero-copy {
+  .portfolio-page .hero-copy { row-gap: 1.25rem; }
+  .portfolio-page .hero-message {
     grid-template-columns: max-content minmax(0, 1fr);
-    grid-template-areas: "identity identity" "title lede" "image image";
+    grid-template-areas: "identity identity" "title lede";
     column-gap: clamp(1.5rem, 4cqi, 3rem);
     row-gap: 1.25rem;
     align-items: start;
@@ -842,9 +844,11 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
 }
 @container paired-hero (min-width: 56rem) {
   .portfolio-page .hero-copy {
-    grid-template-columns: max-content minmax(0, 1fr) minmax(0, 1.65fr);
-    grid-template-areas: "identity identity image" "title lede image";
-    grid-template-rows: min-content auto;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-areas: "message image";
+    column-gap: clamp(1.5rem, 2.5cqi, 2rem);
+  }
+  .portfolio-page .hero-message {
     column-gap: clamp(1.5rem, 2.5cqi, 2rem);
     row-gap: 1rem;
   }
