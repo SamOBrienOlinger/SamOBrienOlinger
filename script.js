@@ -55,6 +55,23 @@
   if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', syncHeroReveal);
   else reducedMotion.addListener(syncHeroReveal);
 
+  // Budget the uncropped hero photograph from the actual message height.
+  // The text remains in natural flow; tiny or zoomed viewports may scroll.
+  const heroMessage = document.querySelector('.portfolio-home .hero-message');
+  const heroSection = heroMessage?.closest('.hero');
+  if (heroSection && heroMessage) {
+    const fitHeroImage = () => {
+      const height = Math.ceil(heroMessage.getBoundingClientRect().height) + 'px';
+      if (heroSection.style.getPropertyValue('--hero-message-height') !== height) {
+        heroSection.style.setProperty('--hero-message-height', height);
+      }
+    };
+    fitHeroImage();
+    if ('ResizeObserver' in window) new ResizeObserver(fitHeroImage).observe(heroMessage);
+    window.addEventListener('resize', fitHeroImage, { passive: true });
+    Promise.resolve(window.portfolioFontReady).then(fitHeroImage);
+  }
+
   // Keep copied page text free of rich webpage formats that iOS apps may attach as files.
   document.addEventListener('copy', event => {
     if (event.defaultPrevented || !event.clipboardData) return;
