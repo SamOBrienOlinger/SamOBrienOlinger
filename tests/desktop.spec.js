@@ -50,6 +50,7 @@ async function heroGeometry(page) {
     const gap = (a, b) => Math.max(a.left - b.right, b.left - a.right, a.top - b.bottom, b.top - a.bottom);
     return {
       heading: headingBox, lede: ledeBox, image: imageBox, identity: identityBox,
+      viewportHeight: innerHeight,
       readable: [...textElements, photograph].every(readable),
       contained: boxes.every(rect => rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1
         && rect.left >= -1 && rect.right <= viewportWidth + 1 && rect.width > 0 && rect.height > 0),
@@ -65,8 +66,8 @@ async function heroGeometry(page) {
   });
 }
 
-function expectReadableHero(metrics, phase, scale) {
-  for (const property of ['readable', 'contained', 'separate', 'textFits', 'wordStack', 'uncropped', 'noOverflow']) {
+function expectReadableHero(metrics, phase, scale, stackedWords = true) {
+  for (const property of ['readable', 'contained', 'separate', 'textFits', 'uncropped', 'noOverflow', ...(stackedWords ? ['wordStack'] : [])]) {
     expect(metrics[property], `${phase}: ${property}; ${JSON.stringify(metrics)}`).toBe(true);
   }
   expect(metrics.paragraphFont, phase + ': paragraph remains readable without shrinking enlarged text').toBeGreaterThanOrEqual(15 * scale);
@@ -79,7 +80,7 @@ test.describe('headline, introduction and whale photograph', () => {
       'Check the hero width, text-size and theme matrix once per browser engine.');
   });
 
-  test('the hero uses the middle column on desktop and reflows without clipping', async ({ browser }, testInfo) => {
+  test('the complete photograph follows the text across phones, tablets and desktops', async ({ browser }, testInfo) => {
     test.setTimeout(90000);
     const context = await browser.newContext({ baseURL, isMobile: false, hasTouch: false, reducedMotion: 'reduce', colorScheme: 'light' });
     try {
@@ -90,33 +91,24 @@ test.describe('headline, introduction and whale photograph', () => {
       await page.evaluate(async () => { await (window.portfolioFontReady || document.fonts.ready); });
       await expect.poll(() => page.locator('.hero-image img').evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true);
       await expect(page.locator('#hero-title > span')).toHaveText(['Curiosity', 'Creativity', 'Purpose']);
-      for (const width of [320, 375, 390, 768, 1024, 1044, 1440]) {
-        await page.setViewportSize({ width, height: width === 1044 ? 904 : width === 390 ? 844 : 900 });
+      for (const [width, height] of [[320, 568], [375, 667], [390, 844], [568, 320], [812, 375],
+        [768, 900], [1024, 768], [1044, 904], [1440, 900], [1758, 832]]) {
+        await page.setViewportSize({ width, height });
         for (const scale of [1, 2]) {
           await page.evaluate(value => { document.documentElement.style.fontSize = `${value * 100}%`; }, scale);
           for (const theme of ['light', 'dark']) {
             await page.emulateMedia({ colorScheme: theme });
             await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
             await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-            const phase = `${width}px / ${scale * 100}% text / ${theme}`;
+            const phase = `${width}×${height}px / ${scale * 100}% text / ${theme}`;
             const metrics = await heroGeometry(page);
-            expectReadableHero(metrics, phase, scale);
-            if (scale === 1 && width >= 1024) {
-              expect(metrics.heading.right, phase + ': headline precedes the introduction column').toBeLessThan(metrics.lede.left);
-              expect(metrics.lede.right, phase + ': introduction fills the space before the photograph').toBeLessThan(metrics.image.left);
-              expect(Math.min(metrics.heading.bottom, metrics.lede.bottom, metrics.image.bottom),
-                phase + ': all three columns share a row').toBeGreaterThan(Math.max(metrics.heading.top, metrics.lede.top, metrics.image.top));
-              expect(metrics.identity.bottom, phase + ': identity stays above both text columns').toBeLessThanOrEqual(Math.min(metrics.heading.top, metrics.lede.top) + 1);
-            } else if (scale === 1 && width >= 640) {
-              expect(metrics.heading.right, phase + ': tablet introduction sits beside the headline').toBeLessThan(metrics.lede.left);
-              expect(Math.min(metrics.heading.bottom, metrics.lede.bottom), phase + ': tablet text shares a row')
-                .toBeGreaterThan(Math.max(metrics.heading.top, metrics.lede.top));
-              expect(metrics.image.top, phase + ': tablet photograph follows both text columns')
-                .toBeGreaterThanOrEqual(Math.max(metrics.heading.bottom, metrics.lede.bottom) - 1);
-            }
-            if (width <= 390) {
-              expect(metrics.lede.top, phase + ': phone introduction follows the headline').toBeGreaterThanOrEqual(metrics.heading.bottom - 1);
-              expect(metrics.image.top, phase + ': phone photograph follows the introduction').toBeGreaterThanOrEqual(metrics.lede.bottom - 1);
+            expectReadableHero(metrics, phase, scale, !(width >= 512 && height <= 576));
+            expect(metrics.heading.top, phase + ': headline follows identity').toBeGreaterThanOrEqual(metrics.identity.bottom - 1);
+            expect(metrics.lede.top, phase + ': introduction follows the headline').toBeGreaterThanOrEqual(metrics.heading.bottom - 1);
+            expect(metrics.image.top, phase + ': entire photograph follows the introduction').toBeGreaterThanOrEqual(metrics.lede.bottom - 1);
+            if (scale === 1) {
+              await expect.poll(async () => (await heroGeometry(page)).image.bottom,
+                { message: phase + ': photograph fits within the initial viewport' }).toBeLessThanOrEqual(height + 1);
             }
             if (testInfo.project.name === 'Android Chrome 360' && scale === 1 && [390, 1044].includes(width)) {
               const name = `hero-${width}x${page.viewportSize().height}-${theme}.png`;
@@ -132,7 +124,7 @@ test.describe('headline, introduction and whale photograph', () => {
     } finally { await context.close(); }
   });
 
-  test('pending fonts leave the three hero columns readable before and after the fonts arrive', async ({ browser }) => {
+  test('pending fonts leave the stacked hero readable before and after the fonts arrive', async ({ browser }) => {
     test.setTimeout(30000);
     const context = await browser.newContext({ baseURL, viewport: { width: 1044, height: 904 }, isMobile: false, reducedMotion: 'reduce' });
     let releaseFonts;
