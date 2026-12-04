@@ -330,7 +330,13 @@
   window.addEventListener('keydown', event => {
     if (scrollingKeys.has(event.key)) clearNavigationTarget();
   });
-  window.addEventListener('pageshow', () => { setMenu(false); scheduleActiveUpdate(); });
+  window.addEventListener('pageshow', event => {
+    // A freshly loaded page already starts with a closed menu. Do not reset
+    // it after a visitor has interacted during initial load. Only a restored
+    // history page needs its old navigation state cleared.
+    if (event.persisted) setMenu(false);
+    scheduleActiveUpdate();
+  });
   scheduleActiveUpdate();
 })();
 
