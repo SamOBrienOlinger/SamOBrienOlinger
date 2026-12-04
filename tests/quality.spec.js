@@ -327,15 +327,24 @@ test('supplied LinkedIn wordmarks load and both profile links fit at ordinary an
   for (const width of [320, 390, 1366]) {
     for (const textScale of [1, 2]) {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto('./#people');
-      await page.evaluate(() => document.fonts.ready);
-      if (textScale === 2) await page.addStyleTag({ content: 'html { font-size: 200%; }' });
-      await openContactMenu(page);
+      // Use a new document at every size: a same-fragment navigation may
+      // retain the previous text scaling and an already-open Contact menu.
+      await page.goto(`./?linkedin-layout=${width}-${textScale}#people`);
+      await page.evaluate(async () => { await (window.portfolioFontReady || document.fonts.ready); });
+      await page.evaluate(value => { document.documentElement.style.fontSize = `${value * 100}%`; }, textScale);
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      await expect(page.locator('#people-section-panel')).toHaveAttribute('open', '');
       const links = [
         page.getByRole('link', { name: 'Learn more on LinkedIn', exact: true }),
         page.getByRole('link', { name: 'Find me on LinkedIn', exact: true })
       ];
-      for (const link of links) {
+      for (const [index, link] of links.entries()) {
+        // Check the background link before opening Contact: moving focus
+        // out of the header is deliberately supposed to dismiss the menu.
+        if (index === 1) {
+          const disclosure = await openContactMenu(page);
+          await expect(disclosure, `${width}px / ${textScale * 100}% text: Contact opens`).toHaveAttribute('open', '');
+        }
         await expect(link).toHaveAttribute('href', 'https://www.linkedin.com/in/sam-o-brien-olinger-b658283a/');
         await link.scrollIntoViewIfNeeded();
         await expect(link).toBeVisible();
@@ -504,7 +513,8 @@ test('closed desktop overview keeps Contact in the header without a page-bottom 
         contactInHeader: Boolean(contact && contact.closest('.site-header')),
         noBottomContactStrip: !document.querySelector('main > .contact-section'),
         contactActionCount: contact?.querySelectorAll('.contact-actions a').length,
-        footerBottom: footer.getBoundingClientRect().bottom
+        footerBottom: footer.getBoundingClientRect().bottom,
+        photoBottom: document.querySelector('.hero-image img').getBoundingClientRect().bottom
       };
     });
     const phase = viewport.width + '×' + viewport.height;
@@ -512,12 +522,12 @@ test('closed desktop overview keeps Contact in the header without a page-bottom 
     expect(details.contactInHeader, phase + ': Contact belongs in the navigation').toBe(true);
     expect(details.noBottomContactStrip, phase + ': the redundant Contact band was removed').toBe(true);
     expect(details.contactActionCount, phase + ': retain both original links').toBe(2);
-    if (viewport.width >= 1500 && viewport.height >= 800) {
-      expect(details.scrollHeight, phase + ': entire closed landing page fits the viewport').toBeLessThanOrEqual(viewport.height + 2);
-      expect(details.footerBottom, phase + ': footer remains visible').toBeLessThanOrEqual(viewport.height + 2);
-    } else {
-      expect(details.scrollHeight, phase + ': a shorter viewport can scroll').toBeGreaterThanOrEqual(viewport.height);
-    }
+    // The full stacked hero, not the unrelated footer and overview cards, now
+    // has priority in the first viewport. All later content remains reachable.
+    await expect.poll(() => page.locator('.hero-image img').evaluate(image => image.getBoundingClientRect().bottom),
+      { message: phase + ': entire uncropped hero photograph fits in the initial viewport' })
+      .toBeLessThanOrEqual(viewport.height + 2);
+    expect(details.scrollHeight, phase + ': remaining page can scroll').toBeGreaterThanOrEqual(viewport.height - 1);
   }
 });
 

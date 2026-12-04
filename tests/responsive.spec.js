@@ -212,12 +212,12 @@ test('layout reflows from a small phone to desktop', async ({ page }, testInfo) 
     await expectNoOverflow(page);
     const layout = await page.evaluate(() => {
       const box = selector => document.querySelector(selector).getBoundingClientRect();
-      const heading = box('#hero-title');
+      const lede = box('.hero .lede');
       const heroImage = box('.hero-image');
       const projectImage = box('#featured-saggart-citywest-panel .featured-project-image');
       const projectCopy = box('#featured-saggart-citywest-panel .featured-project-copy');
       return {
-        heroSideBySide: heading.right < heroImage.left && heading.top < heroImage.bottom,
+        heroBelowText: heroImage.top >= lede.bottom - 1,
         projectSideBySide: projectImage.right < projectCopy.left && projectCopy.top < projectImage.bottom,
         featuredContained: Array.from(document.querySelectorAll('.featured-project')).every(card => {
           const rect = card.getBoundingClientRect();
@@ -228,13 +228,12 @@ test('layout reflows from a small phone to desktop', async ({ page }, testInfo) 
     if (width >= 1024) {
       await expect(page.locator('.menu-toggle')).toBeHidden();
       await expect(page.getByRole('navigation', { name: 'Primary', exact: true })).toBeVisible();
-      expect(layout.heroSideBySide, `${width}px: keep the headline beside the image`).toBe(true);
       expect(layout.projectSideBySide, `${width}px: keep the project preview beside its description`).toBe(true);
     } else {
       await expect(page.locator('.menu-toggle')).toBeVisible();
-      expect(layout.heroSideBySide).toBe(false);
       expect(layout.projectSideBySide).toBe(false);
     }
+    expect(layout.heroBelowText, `${width}px: full photograph follows the introduction`).toBe(true);
     expect(layout.featuredContained, `${width}px: selected projects remain within the page`).toBe(true);
   }
 });
@@ -295,11 +294,7 @@ test('closed overview cards reflow cleanly across phone, tablet, laptop and wide
       expect(layout.cards[1].top, width + ': first cards stack').toBeGreaterThanOrEqual(layout.cards[0].bottom - 2);
       expect(layout.cards[2].top, width + ': last cards stack').toBeGreaterThanOrEqual(layout.cards[1].bottom - 2);
     }
-    if (width >= 1024) {
-      expect(layout.heading.right, width + ': text remains beside image').toBeLessThan(layout.photo.left);
-    } else {
-      expect(layout.photo.top, width + ': image comes below introduction').toBeGreaterThanOrEqual(layout.heading.bottom);
-    }
+    expect(layout.photo.top, width + ': image comes below headline').toBeGreaterThanOrEqual(layout.heading.bottom - 1);
     expect(layout.minHeight, width + ': page fills tall viewports').toBeGreaterThanOrEqual(898);
   }
 });

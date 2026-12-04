@@ -815,55 +815,6 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   }
 }
 
-/* Pair the introduction with the stacked headline when the text can breathe.
-   Rem-based container thresholds also reflow naturally with enlarged text. */
-@container paired-hero (min-width: 40rem) {
-  .portfolio-page .hero-copy { row-gap: 1.25rem; }
-  .portfolio-page .hero-message {
-    grid-template-columns: max-content minmax(0, 1fr);
-    grid-template-areas: "identity identity" "title lede";
-    column-gap: clamp(1.5rem, 4cqi, 3rem);
-    row-gap: 1.25rem;
-    align-items: start;
-  }
-  .portfolio-page .hero #hero-title {
-    margin: 0;
-    font-size: clamp(2.875rem, 7cqi, 4.25rem);
-  }
-  .portfolio-page .hero .lede {
-    max-width: 36ch;
-    font-size: clamp(1.0625rem, 2.2cqi, 1.1875rem);
-    line-height: 1.55;
-  }
-  .portfolio-page .hero-image {
-    width: min(100%, 35rem);
-    max-width: 100%;
-    margin: 0;
-    justify-self: center;
-  }
-}
-@container paired-hero (min-width: 56rem) {
-  .portfolio-page .hero-copy {
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    grid-template-areas: "message image";
-    column-gap: clamp(1.5rem, 2.5cqi, 2rem);
-  }
-  .portfolio-page .hero-message {
-    column-gap: clamp(1.5rem, 2.5cqi, 2rem);
-    row-gap: 1rem;
-  }
-  .portfolio-page .hero #hero-title {
-    font-size: clamp(2.875rem, 5.4cqi, 4.25rem);
-  }
-  .portfolio-page .hero .lede { font-size: clamp(1.0625rem, 1.8cqi, 1.1875rem); }
-  .portfolio-page .hero-image {
-    width: 100%;
-    margin-top: 2rem;
-    justify-self: end;
-    align-self: start;
-  }
-}
-
 @media screen and (min-width: 78rem) {
   .portfolio-page #about .approach:not(:has(> section > .hierarchy-panel[open])) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1168,4 +1119,112 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   .portfolio-page #about .approach:has(> section > [data-section-disclosure][open]) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+
+/* Homepage hero: text first, then the entire uncropped photograph.
+   The measured text and header heights allow a viewport-height image budget
+   without imposing a fixed height or shrinking text below readable rem sizes. */
+.portfolio-page.portfolio-home > main { justify-content: flex-start; }
+.portfolio-page.portfolio-home .hero {
+  --hero-viewport: 100vh;
+  --hero-pad: clamp(.5rem, 1.5vh, 1.125rem);
+  --hero-gap: clamp(.5rem, 1.5vh, 1rem);
+  --hero-image-min: 11rem;
+  --hero-image-budget: calc(var(--hero-viewport) - var(--header-height, 5.25rem)
+    - var(--hero-message-height, 15rem) - var(--hero-pad) - var(--hero-pad)
+    - var(--hero-gap) - env(safe-area-inset-bottom, 0px) - .25rem);
+  display: block;
+  flex: 0 0 auto;
+  padding-block: var(--hero-pad);
+}
+@supports (height: 100svh) {
+  .portfolio-page.portfolio-home .hero {
+    --hero-viewport: 100svh;
+    --hero-pad: clamp(.5rem, 1.5svh, 1.125rem);
+    --hero-gap: clamp(.5rem, 1.5svh, 1rem);
+  }
+}
+.portfolio-page.portfolio-home .hero-layout { width: 100%; }
+.portfolio-page.portfolio-home .hero-copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "message" "image";
+  gap: var(--hero-gap);
+  width: 100%;
+  max-width: 44rem;
+  margin-inline: auto;
+  align-items: start;
+}
+.portfolio-page.portfolio-home .hero-message {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "identity" "title" "lede";
+  gap: .45rem;
+  min-width: 0;
+  width: 100%;
+}
+.portfolio-page.portfolio-home .hero .hero-name {
+  font-size: 1.0625rem;
+  line-height: 1.3;
+  margin: 0 0 .1rem;
+}
+.portfolio-page.portfolio-home .hero .hero-role {
+  font-size: .9375rem;
+  line-height: 1.35;
+  margin: 0;
+}
+.portfolio-page.portfolio-home .hero #hero-title {
+  display: block;
+  width: 100%;
+  margin: 0;
+  font-size: clamp(2rem, 9vw, 3.75rem);
+  font-size: clamp(2rem, min(9vw, 5.4svh), 3.75rem);
+  line-height: 1.04;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.portfolio-page.portfolio-home .hero .lede {
+  max-width: 62ch;
+  margin: 0;
+  font-size: clamp(1rem, 1.5vw, 1.125rem);
+  line-height: 1.45;
+}
+.portfolio-page.portfolio-home .hero-image {
+  grid-area: image;
+  width: 100%;
+  width: min(100%, 44rem, max(var(--hero-image-min), calc(var(--hero-image-budget) * 1.5123)));
+  max-width: 100%;
+  margin: 0;
+  justify-self: center;
+  align-self: start;
+}
+.portfolio-page.portfolio-home .hero-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1045 / 691;
+  object-fit: contain;
+}
+/* Short, wide screens need fewer text rows. Keep the three words in
+   their original order and let them wrap when zoom or space requires it. */
+@media screen and (min-width: 32rem) and (max-height: 36rem) {
+  .portfolio-page.portfolio-home .hero {
+    --hero-pad: .3rem;
+    --hero-gap: .35rem;
+    --hero-image-min: 5rem;
+  }
+  .portfolio-page.portfolio-home .hero-message { gap: .25rem; }
+  .portfolio-page.portfolio-home .hero .lede { max-width: 100%; line-height: 1.35; }
+  .portfolio-page.portfolio-home .hero #hero-title {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0 .3em;
+    font-size: clamp(2rem, 5.5vw, 3rem);
+    font-size: clamp(2rem, min(5.5vw, 8svh), 3rem);
+  }
+}
+@media print {
+  .portfolio-page.portfolio-home .hero-image { width: min(100%, 25rem); }
 }

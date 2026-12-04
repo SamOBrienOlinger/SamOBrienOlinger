@@ -55,6 +55,23 @@
   if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', syncHeroReveal);
   else reducedMotion.addListener(syncHeroReveal);
 
+  // Budget the uncropped hero photograph from the actual message height.
+  // The text remains in natural flow; tiny or zoomed viewports may scroll.
+  const heroMessage = document.querySelector('.portfolio-home .hero-message');
+  const heroSection = heroMessage?.closest('.hero');
+  if (heroSection && heroMessage) {
+    const fitHeroImage = () => {
+      const height = Math.ceil(heroMessage.getBoundingClientRect().height) + 'px';
+      if (heroSection.style.getPropertyValue('--hero-message-height') !== height) {
+        heroSection.style.setProperty('--hero-message-height', height);
+      }
+    };
+    fitHeroImage();
+    if ('ResizeObserver' in window) new ResizeObserver(fitHeroImage).observe(heroMessage);
+    window.addEventListener('resize', fitHeroImage, { passive: true });
+    Promise.resolve(window.portfolioFontReady).then(fitHeroImage);
+  }
+
   // Keep copied page text free of rich webpage formats that iOS apps may attach as files.
   document.addEventListener('copy', event => {
     if (event.defaultPrevented || !event.clipboardData) return;
@@ -313,7 +330,13 @@
   window.addEventListener('keydown', event => {
     if (scrollingKeys.has(event.key)) clearNavigationTarget();
   });
-  window.addEventListener('pageshow', () => { setMenu(false); scheduleActiveUpdate(); });
+  window.addEventListener('pageshow', event => {
+    // A freshly loaded page already starts with a closed menu. Do not reset
+    // it after a visitor has interacted during initial load. Only a restored
+    // history page needs its old navigation state cleared.
+    if (event.persisted) setMenu(false);
+    scheduleActiveUpdate();
+  });
   scheduleActiveUpdate();
 })();
 
