@@ -504,7 +504,8 @@ test('closed desktop overview keeps Contact in the header without a page-bottom 
         contactInHeader: Boolean(contact && contact.closest('.site-header')),
         noBottomContactStrip: !document.querySelector('main > .contact-section'),
         contactActionCount: contact?.querySelectorAll('.contact-actions a').length,
-        footerBottom: footer.getBoundingClientRect().bottom
+        footerBottom: footer.getBoundingClientRect().bottom,
+        photoBottom: document.querySelector('.hero-image img').getBoundingClientRect().bottom
       };
     });
     const phase = viewport.width + '×' + viewport.height;
@@ -512,12 +513,12 @@ test('closed desktop overview keeps Contact in the header without a page-bottom 
     expect(details.contactInHeader, phase + ': Contact belongs in the navigation').toBe(true);
     expect(details.noBottomContactStrip, phase + ': the redundant Contact band was removed').toBe(true);
     expect(details.contactActionCount, phase + ': retain both original links').toBe(2);
-    if (viewport.width >= 1500 && viewport.height >= 800) {
-      expect(details.scrollHeight, phase + ': entire closed landing page fits the viewport').toBeLessThanOrEqual(viewport.height + 2);
-      expect(details.footerBottom, phase + ': footer remains visible').toBeLessThanOrEqual(viewport.height + 2);
-    } else {
-      expect(details.scrollHeight, phase + ': a shorter viewport can scroll').toBeGreaterThanOrEqual(viewport.height);
-    }
+    // The full stacked hero, not the unrelated footer and overview cards, now
+    // has priority in the first viewport. All later content remains reachable.
+    await expect.poll(() => page.locator('.hero-image img').evaluate(image => image.getBoundingClientRect().bottom),
+      { message: phase + ': entire uncropped hero photograph fits in the initial viewport' })
+      .toBeLessThanOrEqual(viewport.height + 2);
+    expect(details.scrollHeight, phase + ': remaining page can scroll').toBeGreaterThanOrEqual(viewport.height - 1);
   }
 });
 
