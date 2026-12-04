@@ -327,15 +327,24 @@ test('supplied LinkedIn wordmarks load and both profile links fit at ordinary an
   for (const width of [320, 390, 1366]) {
     for (const textScale of [1, 2]) {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto('./#people');
-      await page.evaluate(() => document.fonts.ready);
-      if (textScale === 2) await page.addStyleTag({ content: 'html { font-size: 200%; }' });
-      await openContactMenu(page);
+      // Use a new document at every size: a same-fragment navigation may
+      // retain the previous text scaling and an already-open Contact menu.
+      await page.goto(`./?linkedin-layout=${width}-${textScale}#people`);
+      await page.evaluate(async () => { await (window.portfolioFontReady || document.fonts.ready); });
+      await page.evaluate(value => { document.documentElement.style.fontSize = `${value * 100}%`; }, textScale);
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      await expect(page.locator('#people-section-panel')).toHaveAttribute('open', '');
       const links = [
         page.getByRole('link', { name: 'Learn more on LinkedIn', exact: true }),
         page.getByRole('link', { name: 'Find me on LinkedIn', exact: true })
       ];
-      for (const link of links) {
+      for (const [index, link] of links.entries()) {
+        // Check the background link before opening Contact: moving focus
+        // out of the header is deliberately supposed to dismiss the menu.
+        if (index === 1) {
+          const disclosure = await openContactMenu(page);
+          await expect(disclosure, `${width}px / ${textScale * 100}% text: Contact opens`).toHaveAttribute('open', '');
+        }
         await expect(link).toHaveAttribute('href', 'https://www.linkedin.com/in/sam-o-brien-olinger-b658283a/');
         await link.scrollIntoViewIfNeeded();
         await expect(link).toBeVisible();
