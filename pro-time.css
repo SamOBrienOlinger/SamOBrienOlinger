@@ -1209,7 +1209,13 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
 /* Short, wide screens need fewer text rows. Keep the three words in
    their original order and let them wrap when zoom or space requires it. */
 @media screen and (min-width: 32rem) and (max-height: 36rem) {
-  .portfolio-page.portfolio-home .hero { --hero-image-min: 8rem; }
+  .portfolio-page.portfolio-home .hero {
+    --hero-pad: .3rem;
+    --hero-gap: .35rem;
+    --hero-image-min: 5rem;
+  }
+  .portfolio-page.portfolio-home .hero-message { gap: .25rem; }
+  .portfolio-page.portfolio-home .hero .lede { max-width: 100%; line-height: 1.35; }
   .portfolio-page.portfolio-home .hero #hero-title {
     display: flex;
     flex-wrap: wrap;
