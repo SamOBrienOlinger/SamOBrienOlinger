@@ -297,3 +297,81 @@ test('the settled Venn never replays on return, restored history or motion chang
     }));
   }
 });
+
+test('dropdowns expand gradually while native state and reduced motion remain intact', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(() => {
+    window.dropdownMotionCalls = [];
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (frames, options) {
+      const animation = animate.call(this, frames, options);
+      if (this.classList.contains('dropdown-opening')) {
+        window.dropdownMotionCalls.push({
+          target: this.id || this.parentElement.id,
+          duration: options.duration,
+          start: Number.parseFloat(frames[0].height),
+          end: Number.parseFloat(frames[1].height)
+        });
+      }
+      return animation;
+    };
+  });
+  await page.goto('./');
+  await page.evaluate(() => window.portfolioFontReady);
+  const calls = () => page.evaluate(() => window.dropdownMotionCalls);
+  const checkExpansion = async (target, body, duration) => {
+    await expect.poll(async () => (await calls()).filter(call => call.target === target).length)
+      .toBeGreaterThan(0);
+    const call = (await calls()).filter(entry => entry.target === target).at(-1);
+    expect(call.duration).toBe(duration);
+    expect(call.start).toBeLessThan(call.end);
+    await expect(body).not.toHaveClass(/dropdown-opening/);
+    await expect(body).toBeVisible();
+    expect(await body.evaluate(element => element.getBoundingClientRect().height)).toBeGreaterThan(1);
+  };
+
+  const menu = page.locator('.menu-toggle');
+  const mobile = await menu.isVisible();
+  if (mobile) {
+    await menu.click();
+    await expect(menu).toHaveAttribute('aria-expanded', 'true');
+    await checkExpansion('site-nav', page.locator('#site-nav'), 440);
+  }
+  const contact = page.locator('#contact');
+  await contact.locator(':scope > summary').click();
+  await expect(contact).toHaveAttribute('open', '');
+  await checkExpansion('contact', contact.locator(':scope > .contact-dropdown'), 440);
+  await contact.locator(':scope > summary').press('Escape');
+  await expect(contact).not.toHaveAttribute('open', '');
+  await expect(contact.locator(':scope > .contact-dropdown')).toBeHidden();
+  if (mobile) {
+    await menu.click();
+    await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  }
+
+  const work = page.locator('#work-panel');
+  await work.locator(':scope > summary').click();
+  await expect(work).toHaveAttribute('open', '');
+  await checkExpansion('work-panel', work.locator(':scope > .hierarchy-content'), 520);
+  const project = page.locator('#featured-stopped-both-sides-panel');
+  await project.locator(':scope > summary').click();
+  await expect(project).toHaveAttribute('open', '');
+  await checkExpansion('featured-stopped-both-sides-panel', project.locator(':scope > .work-disclosure-body'), 520);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const count = (await calls()).length;
+  await project.locator(':scope > summary').click();
+  await project.locator(':scope > summary').click();
+  await expect(project).toHaveAttribute('open', '');
+  await expect(project.locator(':scope > .work-disclosure-body')).toBeVisible();
+  await expect(page.locator('.dropdown-opening')).toHaveCount(0);
+  expect((await calls()).length).toBe(count);
+
+  // Fragment navigation exposes content immediately, rather than scrolling to
+  // a moving target during an opening animation.
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('./#approach');
+  await expect(page.locator('#approach-panel')).toHaveAttribute('open', '');
+  await expect(page.locator('.background-section')).toBeVisible();
+  expect(await calls()).toEqual([]);
+});
