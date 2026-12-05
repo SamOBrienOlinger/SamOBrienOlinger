@@ -70,7 +70,7 @@
   });
   document.addEventListener('click', event => {
     if (!event.isTrusted || event.defaultPrevented || motion.matches) return;
-    const summary = event.target instanceof Element && event.target.closest('summary');
+    const summary = event.target instanceof Element ? event.target.closest('summary') : null;
     const panel = summary && summary.parentElement;
     if (!panel?.matches('details') || !home.contains(panel)) return;
     if (panel.open) {
