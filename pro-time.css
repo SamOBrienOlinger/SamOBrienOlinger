@@ -1228,3 +1228,24 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
 @media print {
   .portfolio-page.portfolio-home .hero-image { width: min(100%, 25rem); }
 }
+
+/* User-triggered dropdown expansion. The existing native open/closed state
+   remains the source of truth; JavaScript only measures the natural height. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .portfolio-page.portfolio-home {
+    --dropdown-open-duration: 520ms;
+    --dropdown-open-easing: cubic-bezier(.25, .65, .25, 1);
+  }
+  .portfolio-page.portfolio-home .site-nav {
+    --dropdown-open-duration: 440ms;
+  }
+  .portfolio-page.portfolio-home .dropdown-opening {
+    min-height: 0;
+    overflow: hidden;
+    overflow: clip;
+  }
+  .portfolio-page.portfolio-home .accordion-icon::after {
+    transition-duration: .36s;
+    transition-timing-function: var(--dropdown-open-easing);
+  }
+}
