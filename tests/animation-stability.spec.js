@@ -370,7 +370,7 @@ test('dropdowns expand gradually while native state and reduced motion remain in
   // Fragment navigation exposes content immediately, rather than scrolling to
   // a moving target during an opening animation.
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('./#approach');
+  await page.goto('./?motion-regression=1#approach');
   await expect(page.locator('#approach-panel')).toHaveAttribute('open', '');
   await expect(page.locator('.background-section')).toBeVisible();
   expect(await calls()).toEqual([]);
