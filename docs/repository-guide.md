@@ -76,7 +76,7 @@ Each page explains the intended audience, my contribution, design decisions, imp
 
 When updating a case study:
 
-- Check the public project, relevant source and attribution before changing the description. Keep project names consistent; the migration project is **Journeys to Ireland**, with its existing `My-New-Life-in-Ireland` repository and URL retained.
+- Check the public project, relevant source and attribution before changing the description. Keep project names consistent; the migration project is **Journeys to Ireland**, with repository `Journeys-to-Ireland` and canonical URL `https://journeys.socialfabricsoftware.com/`.
 - Maintain the distinction between SpoodleSpace’s public **UI preview** and its full application source. The preview uses sample content and local drafting; accounts and live API activity are disabled there.
 - Update the selected-work card, case-study page and corresponding README entry together when a material fact changes. The profile’s nine-project collection and the website’s seven-project group are deliberately separate; their count and order need not match.
 - Preserve meaningful screenshot alt text, intrinsic dimensions, responsive variants and captions. Check narrow and wide layouts, native links, keyboard navigation, reduced-motion behaviour and theme presentation after an interface change.

@@ -9,7 +9,7 @@ I build accessible digital tools for learning and participation, informed by soc
 - **Try a frontend detail:** The `pro-time` portfolio preview includes a small, optional perspective-switch interaction in its featured work section. [Inspect the component](perspective-mini.js).
 - **Interactive learning:** [Stopped: Both Sides](https://samobrienolinger.github.io/stopped-both-sides/) explores rights and decisions through public and Garda perspectives.
 - **Community information and digital inclusion:** [Saggart & Citywest Together](https://samobrienolinger.github.io/saggart-and-citywest-together/) brings together local knowledge, practical guidance and opportunities for participation.
-- **Migration and settlement:** [Journeys to Ireland](https://samobrienolinger.github.io/My-New-Life-in-Ireland/) uses fictional characters, source-linked explanations and practical information for public learning.
+- **Migration and settlement:** [Journeys to Ireland](https://journeys.socialfabricsoftware.com/) uses fictional characters, source-linked explanations and practical information for public learning.
 - **Frontend and API development:** [SpoodleSpace’s UI preview](https://samobrienolinger.github.io/spoodle-space-pp5/) demonstrates the interface; the [API source](https://github.com/SamOBrienOlinger/drf-spoodle-space) documents the backend.
 
 <picture>
@@ -84,13 +84,13 @@ Ten data centres. Two animals. One river. A choice-based game exploring the dyna
 
 #### Journeys to Ireland
 
-<a href="https://samobrienolinger.github.io/My-New-Life-in-Ireland/"><img src="assets/profile/projects/journeys-ireland-hero.webp" width="560" alt="People walking beside a river, with rural fields and a welcoming city in the distance."></a>
+<a href="https://journeys.socialfabricsoftware.com/"><img src="assets/profile/projects/journeys-ireland-hero.webp" width="560" alt="People walking beside a river, with rural fields and a welcoming city in the distance."></a>
 
 **Interactive learning** · React, TypeScript, Vite<br>
 Every journey to Ireland is different. Follow one of twelve fictional people through choices, circumstances and life in Ireland.
 
 <p>
-  <a href="https://samobrienolinger.github.io/My-New-Life-in-Ireland/"><img src="assets/profile/ux/live.svg" width="140" height="48" alt="Explore Journeys to Ireland"></a>
+  <a href="https://journeys.socialfabricsoftware.com/"><img src="assets/profile/ux/live.svg" width="140" height="48" alt="Explore Journeys to Ireland"></a>
 </p>
 
 #### Stopped: Both Sides
