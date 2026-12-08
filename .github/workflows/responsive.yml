@@ -33,6 +33,8 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run test:venn
+      - name: Verify portfolio canonical domain
+        run: python3 scripts/check-canonical-domain.py
 
   browsers:
     name: Browser checks (${{ matrix.browser }})
