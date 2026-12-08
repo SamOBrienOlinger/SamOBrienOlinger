@@ -281,7 +281,7 @@ test('original Venn links use their full visible labels and retain the requested
     [accessibleNames[0], 'assets/images/credentials/phd-sociology-certificate.jpg'],
     [accessibleNames[1], 'https://www.credential.net/profile/samobrienolinger167622/wallet'],
     [accessibleNames[2], '#people'],
-    [accessibleNames[3], 'https://samobrienolinger.github.io/saggart-and-citywest-together/']
+    [accessibleNames[3], 'https://saggart-citywest-together.socialfabricsoftware.com/']
   ];
   for (const [name, href] of destinations) {
     const link = figure.getByRole('link', { name, exact: true });

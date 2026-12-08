@@ -147,7 +147,7 @@
       demo.querySelector('#community-topic-scope').textContent = scope;
       demo.querySelector('#community-topic-title').textContent = title;
       demo.querySelector('#community-topic-copy').textContent = copy;
-      demo.querySelector('#community-topic-link').href = `https://samobrienolinger.github.io/saggart-and-citywest-together/learn.html#${topic}`;
+      demo.querySelector('#community-topic-link').href = `https://saggart-citywest-together.socialfabricsoftware.com/learn.html#${topic}`;
       demo.querySelector('#community-announcement').textContent = `${title}. ${copy}`;
       demo.dataset.topic = topic;
     };

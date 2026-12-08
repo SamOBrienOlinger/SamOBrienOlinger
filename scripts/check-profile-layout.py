@@ -13,9 +13,9 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 PROJECTS = [
-    'saggart-and-citywest-together', 'spoodle-space-pp5', 'beaver-v-otter',
-    'My-New-Life-in-Ireland', 'stopped-both-sides',
-    'Beetlejuice-Beetlejuice-Beetlejuice', 'know-yellowknife',
+    'saggart-citywest-together.socialfabricsoftware.com', 'spoodlespace.socialfabricsoftware.com', 'beaver-v-otter',
+    'journeystoireland.socialfabricsoftware.com', 'stopped-both-sides.socialfabricsoftware.com',
+    'Beetlejuice-Beetlejuice-Beetlejuice', 'know-yellowknife.socialfabricsoftware.com',
     '24-7-hackathon-team9', 'the-white-whale-vs-old-thunder',
 ]
 
@@ -81,7 +81,15 @@ def main():
         assert src and not urlsplit(src).scheme, f'Asset is not repository-local: {src}'
         assert (ROOT / src).is_file() or src in manifest, f'Missing asset: {src}'
     for slug in PROJECTS:
-        assert any(slug in url and 'github.io/' in url and depth == 0 for url, depth in profile.links), \
+        def matches_project(url, depth):
+            if depth != 0:
+                return False
+            if slug.endswith('.socialfabricsoftware.com'):
+                target = urlsplit(url)
+                return (target.scheme == 'https' and target.hostname == slug
+                        and target.path in ('', '/'))
+            return slug in url and 'github.io/' in url
+        assert any(matches_project(url, depth) for url, depth in profile.links), \
             f'Website link hidden or missing: {slug}'
     components = sorted((ROOT / 'assets/profile/ux').glob('*.svg'))
     assert len(components) == 18, 'Expected 18 generated components'
@@ -91,7 +99,7 @@ def main():
     opening = text.split('<picture>', 1)[0]
     assert re.search(r'^I (?:build|create|design|develop)\b.+', opening, re.M), \
         'Opening needs a concise first-person description of the work'
-    assert '[Live portfolio](' in opening, 'Opening needs a direct portfolio link'
+    assert '[Live portfolio](https://www.socialfabricsoftware.com/' in opening, 'Opening needs the canonical portfolio link'
     for path in components:
         root = ET.parse(path).getroot()
         assert root.get('viewBox') and root.find('{http://www.w3.org/2000/svg}title') is not None, path

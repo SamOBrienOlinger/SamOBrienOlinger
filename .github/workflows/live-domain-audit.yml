@@ -1,0 +1,51 @@
+name: Audit all six live custom domains
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/live-domain-audit.yml'
+      - 'scripts/audit-live-domains.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  network:
+    name: DNS, trusted TLS and HTTP redirects
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/audit-live-domains.mjs network
+  browser:
+    name: Live rendering (${{ matrix.browser }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: node scripts/audit-live-domains.mjs ${{ matrix.browser }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-domain-evidence-${{ matrix.browser }}
+          path: live-domain-evidence/
+          if-no-files-found: ignore
+          retention-days: 7
