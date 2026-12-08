@@ -58,6 +58,15 @@ jobs:
             if (pages.source?.branch !== publishingBranch || pages.source?.path !== '/') {
               throw new Error('Pages must already publish portfolio-redesign from its root. No settings were changed.');
             }
+            if (pages.cname !== 'www.socialfabricsoftware.com' || !pages.https_enforced) {
+              throw new Error('Pages must already use the canonical www hostname with Enforce HTTPS. No settings were changed.');
+            }
+            const { data: cname } = await github.rest.repos.getContent({
+              ...repository, path: 'CNAME', ref: sha
+            });
+            if (cname.type !== 'file' || Buffer.from(cname.content, 'base64').toString('utf8').trim() !== pages.cname) {
+              throw new Error('The tested main CNAME must match the configured Pages domain.');
+            }
             const before = await readHead(publishingBranch);
             const { data: comparison } = await github.rest.repos.compareCommits({
               ...repository, base: before, head: sha
