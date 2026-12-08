@@ -14,7 +14,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 PROJECTS = [
     'saggart-and-citywest-together', 'spoodle-space-pp5', 'beaver-v-otter',
-    'journeys.socialfabricsoftware.com', 'stopped-both-sides',
+    'journeystoireland.socialfabricsoftware.com', 'stopped-both-sides',
     'Beetlejuice-Beetlejuice-Beetlejuice', 'know-yellowknife',
     '24-7-hackathon-team9', 'the-white-whale-vs-old-thunder',
 ]
@@ -84,7 +84,7 @@ def main():
         def matches_project(url, depth):
             if depth != 0:
                 return False
-            if slug == 'journeys.socialfabricsoftware.com':
+            if slug == 'journeystoireland.socialfabricsoftware.com':
                 target = urlsplit(url)
                 return (target.scheme == 'https' and target.hostname == slug
                         and target.path in ('', '/'))

@@ -4,13 +4,13 @@
 
 I build accessible digital tools for learning and participation, informed by social research, policy analysis and community experience.
 
-[Live portfolio](https://samobrienolinger.github.io/SamOBrienOlinger/#top) · [Project collection](#work) · [Research](#research) · [Contact](#contact)
+[Live portfolio](https://www.socialfabricsoftware.com/#top) · [Project collection](#work) · [Research](#research) · [Contact](#contact)
 
 - **Try a frontend detail:** The `pro-time` portfolio preview includes a small, optional perspective-switch interaction in its featured work section. [Inspect the component](perspective-mini.js).
-- **Interactive learning:** [Stopped: Both Sides](https://samobrienolinger.github.io/stopped-both-sides/) explores rights and decisions through public and Garda perspectives.
-- **Community information and digital inclusion:** [Saggart & Citywest Together](https://samobrienolinger.github.io/saggart-and-citywest-together/) brings together local knowledge, practical guidance and opportunities for participation.
-- **Migration and settlement:** [Journeys to Ireland](https://journeys.socialfabricsoftware.com/) uses fictional characters, source-linked explanations and practical information for public learning.
-- **Frontend and API development:** [SpoodleSpace’s UI preview](https://samobrienolinger.github.io/spoodle-space-pp5/) demonstrates the interface; the [API source](https://github.com/SamOBrienOlinger/drf-spoodle-space) documents the backend.
+- **Interactive learning:** [Stopped: Both Sides](https://stopped-both-sides.socialfabricsoftware.com/) explores rights and decisions through public and Garda perspectives.
+- **Community information and digital inclusion:** [Saggart & Citywest Together](https://saggart-citywest-together.socialfabricsoftware.com/) brings together local knowledge, practical guidance and opportunities for participation.
+- **Migration and settlement:** [Journeys to Ireland](https://journeystoireland.socialfabricsoftware.com/) uses fictional characters, source-linked explanations and practical information for public learning.
+- **Frontend and API development:** [SpoodleSpace’s UI preview](https://spoodlespace.socialfabricsoftware.com/) demonstrates the interface; the [API source](https://github.com/SamOBrienOlinger/drf-spoodle-space) documents the backend.
 
 <picture>
   <source media="(max-width: 680px)" srcset="assets/profile/ui/hero-mobile.svg">
@@ -18,7 +18,7 @@ I build accessible digital tools for learning and participation, informed by soc
 </picture>
 
 <p>
-  <a href="https://samobrienolinger.github.io/SamOBrienOlinger/"><img src="assets/profile/ux/portfolio.svg" width="144" height="48" alt="Visit the Social Fabric Software portfolio"></a>
+  <a href="https://www.socialfabricsoftware.com/"><img src="assets/profile/ux/portfolio.svg" width="144" height="48" alt="Visit the Social Fabric Software portfolio"></a>
   <a href="#contact"><img src="assets/profile/ui/lets-talk.svg" width="120" height="48" alt="Jump to contact details"></a>
 </p>
 <p>
@@ -44,24 +44,24 @@ This GitHub profile brings together community information resources, interactive
 
 **Community connection** · HTML, CSS, JavaScript
 
-<a href="https://samobrienolinger.github.io/saggart-and-citywest-together/"><img src="assets/profile/projects/saggart-citywest-hero.jpg" width="560" alt="Open Saggart &amp; Citywest Together: local supports, facts and history in a designed community portal."></a>
+<a href="https://saggart-citywest-together.socialfabricsoftware.com/"><img src="assets/profile/projects/saggart-citywest-hero.jpg" width="560" alt="Open Saggart &amp; Citywest Together: local supports, facts and history in a designed community portal."></a>
 
 Local supports, facts, history and ways to connect. Includes a source directory, translation controls and an integrated history gallery.
 
 <p>
-  <a href="https://samobrienolinger.github.io/saggart-and-citywest-together/"><img src="assets/profile/ux/live.svg" width="140" height="48" alt="Open the Saggart & Citywest Together website"></a>
+  <a href="https://saggart-citywest-together.socialfabricsoftware.com/"><img src="assets/profile/ux/live.svg" width="140" height="48" alt="Open the Saggart & Citywest Together website"></a>
 </p>
 
 ### SpoodleSpace
 
 **Full-stack application** · React, Python, Django REST Framework
 
-<a href="https://samobrienolinger.github.io/spoodle-space-pp5/"><img src="assets/profile/ui/spoodlespace.svg" width="560" alt="Open the SpoodleSpace interface preview, shown across desktop, laptop and mobile."></a>
+<a href="https://spoodlespace.socialfabricsoftware.com/"><img src="assets/profile/ui/spoodlespace.svg" width="560" alt="Open the SpoodleSpace interface preview, shown across desktop, laptop and mobile."></a>
 
 A dog-community application with profiles, posts, comments, likes and following, built with a React frontend and a Django REST API.
 
 <p>
-  <a href="https://samobrienolinger.github.io/spoodle-space-pp5/"><img src="assets/profile/ux/preview.svg" width="148" height="48" alt="Open the SpoodleSpace interface-only preview"></a>
+  <a href="https://spoodlespace.socialfabricsoftware.com/"><img src="assets/profile/ux/preview.svg" width="148" height="48" alt="Open the SpoodleSpace interface-only preview"></a>
 </p>
 
 The public preview uses sample content and local drafting. Accounts and live API activity are unavailable in that deployment; the full application requires a configured backend. [View the backend API code](https://github.com/SamOBrienOlinger/drf-spoodle-space).
@@ -84,27 +84,27 @@ Ten data centres. Two animals. One river. A choice-based game exploring the dyna
 
 #### Journeys to Ireland
 
-<a href="https://journeys.socialfabricsoftware.com/"><img src="assets/profile/projects/journeys-ireland-hero.webp" width="560" alt="People walking beside a river, with rural fields and a welcoming city in the distance."></a>
+<a href="https://journeystoireland.socialfabricsoftware.com/"><img src="assets/profile/projects/journeys-ireland-hero.webp" width="560" alt="People walking beside a river, with rural fields and a welcoming city in the distance."></a>
 
 **Interactive learning** · React, TypeScript, Vite<br>
 Every journey to Ireland is different. Follow one of twelve fictional people through choices, circumstances and life in Ireland.
 
 <p>
-  <a href="https://journeys.socialfabricsoftware.com/"><img src="assets/profile/ux/live.svg" width="140" height="48" alt="Explore Journeys to Ireland"></a>
+  <a href="https://journeystoireland.socialfabricsoftware.com/"><img src="assets/profile/ux/live.svg" width="140" height="48" alt="Explore Journeys to Ireland"></a>
 </p>
 
 #### Stopped: Both Sides
 
 <p>
-  <a href="https://samobrienolinger.github.io/stopped-both-sides/"><img src="assets/profile/projects/stopped-public-hero.webp" width="280" alt="Public perspective: a fictional character speaking with a city scene and layered dialogue."></a>
-  <a href="https://samobrienolinger.github.io/stopped-both-sides/"><img src="assets/profile/projects/stopped-garda-hero.webp" width="280" alt="Garda perspective: a fictional Garda character considering a stop decision."></a>
+  <a href="https://stopped-both-sides.socialfabricsoftware.com/"><img src="assets/profile/projects/stopped-public-hero.webp" width="280" alt="Public perspective: a fictional character speaking with a city scene and layered dialogue."></a>
+  <a href="https://stopped-both-sides.socialfabricsoftware.com/"><img src="assets/profile/projects/stopped-garda-hero.webp" width="280" alt="Garda perspective: a fictional Garda character considering a stop decision."></a>
 </p>
 
 **Interactive learning** · JavaScript modules, HTML, CSS<br>
 Explore rights, responsibilities and fair decision-making in Ireland through public and Garda perspectives.
 
 <p>
-  <a href="https://samobrienolinger.github.io/stopped-both-sides/"><img src="assets/profile/ux/live.svg" width="140" height="48" alt="Explore Stopped: Both Sides"></a>
+  <a href="https://stopped-both-sides.socialfabricsoftware.com/"><img src="assets/profile/ux/live.svg" width="140" height="48" alt="Explore Stopped: Both Sides"></a>
 </p>
 
 #### Beetlejuice
@@ -120,13 +120,13 @@ A browser experience inspired by the world of Beetlejuice.
 
 #### Know Yellowknife
 
-<a href="https://samobrienolinger.github.io/know-yellowknife/"><img src="assets/profile/projects/yellowknife-hero.webp" width="560" alt="Graphic novel illustration of Yellowknife’s skyline among mountains and water."></a>
+<a href="https://know-yellowknife.socialfabricsoftware.com/"><img src="assets/profile/projects/yellowknife-hero.webp" width="560" alt="Graphic novel illustration of Yellowknife’s skyline among mountains and water."></a>
 
 **Place-based learning**<br>
 Explore Yellowknife through local information and a replayable knowledge quiz.
 
 <p>
-  <a href="https://samobrienolinger.github.io/know-yellowknife/"><img src="assets/profile/ux/live.svg" width="140" height="48" alt="Explore Know Yellowknife"></a>
+  <a href="https://know-yellowknife.socialfabricsoftware.com/"><img src="assets/profile/ux/live.svg" width="140" height="48" alt="Explore Know Yellowknife"></a>
 </p>
 
 #### AllyIndex
@@ -153,7 +153,7 @@ Choose Moby Dick or Ahab in a coordinate-hunt game with two playable perspective
   <a href="https://samobrienolinger.github.io/the-white-whale-vs-old-thunder/"><img src="assets/profile/ux/live.svg" width="140" height="48" alt="Play The White Whale vs Old Thunder"></a>
 </p>
 
-[Browse the full interactive portfolio](https://samobrienolinger.github.io/SamOBrienOlinger/#work) · [Portfolio data model](#portfolio-entity-relationship-diagram)
+[Browse the full interactive portfolio](https://www.socialfabricsoftware.com/#work) · [Portfolio data model](#portfolio-entity-relationship-diagram)
 
 <a name="experience"></a>
 <a name="work-in-context"></a>
@@ -199,7 +199,7 @@ I welcome conversations with community organisations, charities, researchers, ed
   <a href="https://github.com/SamOBrienOlinger"><img src="assets/profile/ui/github.svg" width="128" height="48" alt="Visit Sam O’Brien-Olinger on GitHub"></a>
 </p>
 
-[Portfolio](https://samobrienolinger.github.io/SamOBrienOlinger/) · [Back to work](#work)
+[Portfolio](https://www.socialfabricsoftware.com/) · [Back to work](#work)
 
 <a name="portfolio-entity-relationship-diagram"></a>
 
