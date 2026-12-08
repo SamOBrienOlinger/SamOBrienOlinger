@@ -33,6 +33,7 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run test:venn
+      - run: python3 scripts/check-profile-layout.py
 
   browsers:
     name: Browser checks (${{ matrix.browser }})
