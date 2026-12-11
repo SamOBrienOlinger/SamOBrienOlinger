@@ -635,3 +635,17 @@ html[data-theme="dark"] {
   .contact-copy { padding: .5rem; }
   .footer-inner { padding-block: .25rem; }
 }
+
+/* Approved horizontal Ogham wordmark, with contrast matched to footer surfaces. */
+.footer-credit { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem 1rem; min-width: 0; max-width: 100%; }
+.site-footer .footer-credit { flex: 1 1 34rem; }
+.footer-wordmark { display: block; width: min(100%, 28rem); max-width: 100%; min-width: 0; }
+.footer-wordmark img { display: block; width: 100%; height: auto; }
+.footer-wordmark .footer-wordmark-dark { display: none; }
+.site-footer .footer-wordmark .footer-wordmark-light, html[data-theme="dark"] .footer-wordmark .footer-wordmark-light { display: none; }
+.site-footer .footer-wordmark .footer-wordmark-dark, html[data-theme="dark"] .footer-wordmark .footer-wordmark-dark { display: block; }
+@media print {
+  .site-footer .footer-wordmark .footer-wordmark-light, html[data-theme="dark"] .footer-wordmark .footer-wordmark-light { display: block; }
+  .site-footer .footer-wordmark .footer-wordmark-dark, html[data-theme="dark"] .footer-wordmark .footer-wordmark-dark { display: none; }
+  .case-study-footer { background: white; }
+}

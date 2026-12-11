@@ -1,7 +1,8 @@
 // Read-only production smoke tests. Never deploy or change DNS from this audit.
 import assert from 'node:assert/strict';
 import { resolveCname } from 'node:dns/promises';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 
 const domain = 'socialfabricsoftware.com';
 const pages = 'https://samobrienolinger.github.io/';
@@ -13,6 +14,20 @@ const sites = [
   { host:'spoodlespace', project:'spoodle-space-pp5', name:'SpoodleSpace', routes:['', 'my-dog/', 'privacy.html'] },
   { host:'know-yellowknife', project:'know-yellowknife', name:'Know Yellowknife', routes:['', 'learn.html', 'quiz.html'] },
 ].map(site => ({...site, hostname:site.host+'.'+domain, base:'https://'+site.host+'.'+domain+'/'}));
+const portfolioBase = 'https://www.'+domain+'/';
+const footerPages = [
+  '', 'creative-preview.html', 'case-studies/journeys-to-ireland.html',
+  'case-studies/saggart-citywest.html', 'case-studies/spoodlespace.html',
+  'case-studies/stopped-both-sides.html'
+];
+const footerAssets = Object.fromEntries(['light','dark'].map(theme=>[
+  theme,'assets/profile/ui/social-fabric-wordmark-'+theme+'.svg'
+]));
+const wordmarkColors = {
+  light: ['#152b46','#294e71','#355c7d'],
+  dark: ['#edf4ff','#b7d5ed','#7fa8c9']
+};
+const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const mode=process.argv[2];
 const failures=[];
 async function check(label, fn) {
@@ -60,6 +75,32 @@ async function network() {
       assert.ok(html.includes('href="'+site.base+'"'),site.hostname+' permanent portfolio link missing');
     }
   });
+  // Validate the actual published bytes, not just HTTP success or the local source.
+  for (const [theme, asset] of Object.entries(footerAssets)) {
+    await check('published portfolio approved '+theme+' SVG matches tested revision', async()=>{
+      const expected=await readFile(new URL('../'+asset,import.meta.url));
+      const response=await request(new URL(asset,portfolioBase).href);
+      assert.equal(response.status,200);
+      assert.match(response.headers.get('content-type')||'',/image\/svg\+xml/i);
+      const actual=Buffer.from(await response.arrayBuffer());
+      assert.equal(sha256(actual),sha256(expected),'Published SVG differs from approved source');
+    });
+  }
+  for(const route of footerPages) {
+    await check('published footer markup '+(route||'/'), async()=>{
+      const response=await request(new URL(route,portfolioBase).href);
+      assert.equal(response.status,200);
+      const html=await response.text();
+      const footers=html.match(/<footer\b[\s\S]*?<\/footer>/gi)||[];
+      const footer=footers.find(value=>value.includes('class="footer-credit"'));
+      assert.ok(footer,'New portfolio footer is not published');
+      for(const asset of Object.values(footerAssets)) {
+        const relative=(route.startsWith('case-studies/')?'../':'')+asset;
+        assert.ok(footer.includes('src="'+relative+'"'),'Missing '+relative);
+      }
+      assert.ok(!/Sam Tim Solutions/i.test(footer),'Legacy branding in footer');
+    });
+  }
   await check('published Know Yellowknife canonical and consent module', async()=>{
     const base='https://know-yellowknife.'+domain+'/';
     const response=await request(base);
@@ -121,6 +162,74 @@ async function browserAudit() {
             });
           }
         } finally {await context.close();}
+      }
+    }
+    // Check both desktop and mobile, both theme preferences, every published footer.
+    // Use fresh contexts to avoid saved preferences masking theme selection.
+    for(const width of [1440,390]) {
+      for(const theme of ['light','dark']) {
+        const context=await browser.newContext({viewport:{width,height:900},colorScheme:theme,ignoreHTTPSErrors:false});
+        try {
+          for(const [index,route] of footerPages.entries()) {
+            await check(mode+' portfolio footer '+(route||'/')+' '+width+'px '+theme,async()=>{
+              const page=await context.newPage();
+              const screenshot='live-domain-evidence/'+mode+'-footer-'+index+'-'+width+'-'+theme+'.png';
+              try {
+                const response=await page.goto(new URL(route,portfolioBase).href,{waitUntil:'domcontentloaded'});
+                assert.ok(response?.ok(),'Document HTTP '+response?.status());
+                assert.equal(new URL(page.url()).origin,new URL(portfolioBase).origin);
+                await page.waitForFunction(value=>document.documentElement.dataset.theme===value,theme,{timeout:10000});
+                const footer=page.locator('footer').filter({has:page.locator('.footer-credit')});
+                assert.equal(await footer.count(),1,'Expected one branded footer');
+                const visibleMode=route.startsWith('case-studies/')?theme:'dark';
+                const visible=footer.locator('.footer-wordmark-'+visibleMode);
+                const hidden=footer.locator('.footer-wordmark-'+(visibleMode==='dark'?'light':'dark'));
+                await visible.waitFor({state:'visible',timeout:10000});
+                assert.equal(await hidden.count(),1);
+                assert.ok(!(await hidden.isVisible()),'Both wordmarks visible');
+                assert.equal(await visible.getAttribute('alt'),'Social Fabric Software');
+                await visible.scrollIntoViewIfNeeded();
+                await visible.evaluate(img=>img.decode());
+                const evidence=await visible.evaluate(img=>{
+                  const bounds=img.getBoundingClientRect();
+                  const footer=img.closest('footer');
+                  const background=getComputedStyle(footer).backgroundColor;
+                  const credit=img.closest('.footer-credit');
+                  return {source:img.currentSrc,width:bounds.width,height:bounds.height,left:bounds.left,
+                    right:bounds.right,viewport:document.documentElement.clientWidth,
+                    scrollWidth:document.documentElement.scrollWidth,naturalWidth:img.naturalWidth,
+                    naturalHeight:img.naturalHeight,background,credit:credit.innerText};
+                });
+                assert.equal(evidence.source,new URL(footerAssets[visibleMode],portfolioBase).href);
+                assert.ok(evidence.naturalWidth>0&&evidence.naturalHeight>0,'SVG decode failed');
+                assert.ok(evidence.width>0&&evidence.height>0&&evidence.left>=-1&&evidence.right<=evidence.viewport+1,JSON.stringify(evidence));
+                assert.ok(evidence.scrollWidth<=evidence.viewport+2,'Horizontal overflow');
+                assert.ok(Math.abs(evidence.width/evidence.height-evidence.naturalWidth/evidence.naturalHeight)<0.2,'Distorted aspect ratio');
+                assert.match(evidence.credit,/Sam O’Brien-Olinger/);
+                assert.ok(!/Sam Tim Solutions/i.test(evidence.credit),'Legacy footer branding');
+                // WCAG relative luminance calculation for the known approved SVG fills.
+                // Logos are exempt from the WCAG text-contrast requirement; 4.5:1
+                // is used here as a voluntary brand-quality target.
+                const luminance=rgb=>{
+                  const linear=rgb.map(n=>{const x=n/255;return x<=0.04045?x/12.92:((x+0.055)/1.055)**2.4;});
+                  return 0.2126*linear[0]+0.7152*linear[1]+0.0722*linear[2];
+                };
+                const channels=evidence.background.match(/[\d.]+/g)?.map(Number);
+                assert.ok(channels&&channels.length>=3&&(channels.length===3||channels[3]===1),'Expected opaque footer background: '+evidence.background);
+                const bg=luminance(channels.slice(0,3));
+                for(const color of wordmarkColors[visibleMode]) {
+                  const fg=luminance(color.slice(1).match(/../g).map(hex=>parseInt(hex,16)));
+                  const ratio=(Math.max(bg,fg)+0.05)/(Math.min(bg,fg)+0.05);
+                  assert.ok(ratio>=4.5,'Low wordmark contrast: '+color+' vs '+evidence.background+' = '+ratio.toFixed(2));
+                }
+                await footer.screenshot({path:screenshot,timeout:5000});
+              }catch(error){
+                await page.screenshot({path:screenshot,timeout:5000}).catch(()=>{});
+                throw error;
+              }finally{await page.close();}
+            });
+          }
+        }finally{await context.close();}
       }
     }
     await check(mode+' Know Yellowknife privacy rejection and quiz without optional storage',async()=>{
