@@ -51,6 +51,27 @@ async function network() {
       });
     }
   }
+  await check('published portfolio canonical and five permanent project links', async()=>{
+    const response=await request('https://www.'+domain+'/');
+    assert.equal(response.status,200);
+    const html=await response.text();
+    assert.ok(html.includes('<link rel="canonical" href="https://www.'+domain+'/">'),'Published canonical tag is missing');
+    for(const site of sites.filter(site=>site.host!=='www')) {
+      assert.ok(html.includes('href="'+site.base+'"'),site.hostname+' permanent portfolio link missing');
+    }
+  });
+  await check('published Know Yellowknife canonical and consent module', async()=>{
+    const base='https://know-yellowknife.'+domain+'/';
+    const response=await request(base);
+    assert.equal(response.status,200);
+    assert.ok((await response.text()).includes('<link rel="canonical" href="'+base+'">'));
+    const shared=await request(new URL('assets/js/main.js',base).href);
+    assert.equal(shared.status,200);
+    assert.match(await shared.text(),/import\s+['"]\.\/privacy\.js/);
+    const consent=await request(new URL('assets/js/privacy.js',base).href);
+    assert.equal(consent.status,200);
+    assert.match(await consent.text(),/Reject optional/);
+  });
   for(const protocol of ['http:','https:']) {
     await check(protocol+' root 301 with path and query preserved',async()=>{
       const source=protocol+'//'+domain+'/case-studies/stopped-both-sides.html?domain-audit=1';
@@ -102,6 +123,28 @@ async function browserAudit() {
         } finally {await context.close();}
       }
     }
+    await check(mode+' Know Yellowknife privacy rejection and quiz without optional storage',async()=>{
+      const base='https://know-yellowknife.'+domain+'/';
+      const context=await browser.newContext({viewport:{width:390,height:844},ignoreHTTPSErrors:false});
+      try{
+        const page=await context.newPage();
+        const response=await page.goto(base,{waitUntil:'domcontentloaded'});
+        assert.ok(response?.ok());
+        const banner=page.locator('#site-privacy-banner');
+        await banner.waitFor({state:'visible',timeout:15000});
+        await banner.getByRole('button',{name:'Reject optional',exact:true}).click();
+        await banner.waitFor({state:'hidden'});
+        const choice=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('know-yellowknife:privacy:v1')));
+        assert.equal((await choice()).preferences,false);
+        assert.equal((await choice()).translation,false);
+        await page.goto(new URL('quiz.html',base).href);
+        await page.locator('#start-quiz').click();
+        await page.locator('#question-panel').waitFor({state:'visible'});
+        assert.ok((await page.locator('#question-text').innerText()).trim().length>0);
+        assert.equal(await page.evaluate(()=>localStorage.getItem('kykQuizHighScore')),null);
+        assert.equal((await choice()).preferences,false);
+      }finally{await context.close();}
+    });
   } finally {await browser.close();}
 }
 if(mode==='network') await network(); else await browserAudit();
