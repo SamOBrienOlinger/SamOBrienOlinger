@@ -86,18 +86,10 @@ test('the wordmark and navigation stay clear, contained and usable as the header
   const theme = nav.locator('.theme-toggle');
   const checkHeader = async (phase, mobile) => {
     const metrics = await page.locator('.site-header').evaluate(header => {
-      const name = header.querySelector('.brand-name');
+      const brand = header.querySelector('.brand--wordmark');
+      const name = Array.from(brand.querySelectorAll('img')).find(img => img.getClientRects().length);
       const box = name.getBoundingClientRect();
-      const walker = document.createTreeWalker(name, NodeFilter.SHOW_TEXT);
-      const textBoxes = [];
-      while (walker.nextNode()) {
-        if (!walker.currentNode.textContent.trim()) continue;
-        const range = document.createRange();
-        range.selectNodeContents(walker.currentNode);
-        textBoxes.push(...range.getClientRects());
-      }
-      const textLeft = Math.min(...textBoxes.map(rect => rect.left));
-      const textRight = Math.max(...textBoxes.map(rect => rect.right));
+      const linkBox = brand.getBoundingClientRect();
       const viewportWidth = document.documentElement.clientWidth;
       const visibleControls = Array.from(header.querySelectorAll('.brand, .menu-toggle, #site-nav > a, #site-nav > .nav-contact-menu > summary, .theme-toggle'))
         .filter(element => element.getClientRects().length && getComputedStyle(element).visibility === 'visible');
@@ -123,7 +115,9 @@ test('the wordmark and navigation stay clear, contained and usable as the header
       const backgroundTitle = document.querySelector('#approach-title').getBoundingClientRect();
       const backgroundToggle = document.querySelector('#approach-panel > summary .accordion-icon').getBoundingClientRect();
       return {
-        brandFits: textLeft >= box.left - 1 && textRight <= box.right + 1
+        brandFits: box.width > 0 && box.height > 0
+          && box.left >= linkBox.left - 1 && box.right <= linkBox.right + 1
+          && box.top >= linkBox.top - 1 && box.bottom <= linkBox.bottom + 1
           && box.left >= -1 && box.right <= viewportWidth + 1
           && name.scrollWidth <= name.clientWidth + 1,
         controls, overlaps,
@@ -133,7 +127,7 @@ test('the wordmark and navigation stay clear, contained and usable as the header
         overflow: document.documentElement.scrollWidth > viewportWidth + 1
       };
     });
-    expect(metrics.brandFits, `${phase}: wordmark text must fit its link and the viewport`).toBe(true);
+    expect(metrics.brandFits, `${phase}: wordmark image must fit its link and the viewport`).toBe(true);
     expect(metrics.overlaps, `${phase}: header controls must not overlap`).toEqual([]);
     expect(metrics.overflow, `${phase}: the header must not cause document overflow`).toBe(false);
     expect(metrics.backgroundTitleOffset, `${phase}: Background heading must stay centred within its panel`).toBeLessThanOrEqual(1);
