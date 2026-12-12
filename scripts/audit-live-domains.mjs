@@ -11,9 +11,12 @@ const sites = [
   { host:'stopped-both-sides', project:'stopped-both-sides', name:'Stopped: Both Sides', routes:['', 'garda/', 'privacy.html'] },
   { host:'journeystoireland', project:'Journeys-to-Ireland', name:'Journeys to Ireland', routes:['', 'resources/?lang=en', 'explanations/?character=elena&stage=3&lang=en'] },
   { host:'saggart-citywest-together', project:'saggart-and-citywest-together', name:'Saggart', routes:['', 'gallery.html', 'citywest-supports.html'] },
-  { host:'spoodlespace', project:'spoodle-space-pp5', name:'SpoodleSpace', routes:['', 'my-dog/', 'privacy.html'] },
+  { host:'spoodlespace', project:'spoodle-space-pp5', name:'SpoodleSpace', cname:'floral-catfish-2t0yczsc1akc29yonuekt631.herokudns.com', preview:true, routes:['', 'my-dog/', 'privacy.html'] },
   { host:'know-yellowknife', project:'know-yellowknife', name:'Know Yellowknife', routes:['', 'learn.html', 'quiz.html'] },
 ].map(site => ({...site, hostname:site.host+'.'+domain, base:'https://'+site.host+'.'+domain+'/'}));
+// SpoodleSpace's documented cutover deliberately preserves the static Pages preview.
+ // Source: spoodle-space-pp5/docs/production-cutover.md at a1596df4922b83966bb304c14abce320ca9aa168.
+const previewBase = new URL('spoodle-space-pp5/',pages).href;
 const portfolioBase = 'https://www.'+domain+'/';
 const footerPages = [
   '', 'creative-preview.html', 'case-studies/journeys-to-ireland.html',
@@ -39,9 +42,10 @@ const redirects = [301,302,307,308];
 
 async function network() {
   for (const site of sites) {
-    await check(site.hostname+' direct Pages CNAME', async()=>{
+    const expectedCname=site.cname||'samobrienolinger.github.io';
+    await check(site.hostname+' intended '+(site.preview?'Heroku':'Pages')+' CNAME', async()=>{
       const cnames=await resolveCname(site.hostname);
-      assert.ok(cnames.some(value=>value.replace(/\.$/,'').toLowerCase()==='samobrienolinger.github.io'),JSON.stringify(cnames));
+      assert.ok(cnames.some(value=>value.replace(/\.$/,'').toLowerCase()===expectedCname),JSON.stringify(cnames));
     });
     await check(site.hostname+' valid HTTPS and HTML response', async()=>{
       const response=await request(site.base);
@@ -56,16 +60,27 @@ async function network() {
       assert.equal(target.href,site.base);
     });
     for (const route of ['',site.routes[1]]) {
-      await check(site.hostname+' legacy route '+(route||'/'), async()=>{
+      await check(site.hostname+' '+(site.preview?'separate preview route ':'legacy route ')+(route||'/'), async()=>{
         const old=new URL(site.project+'/'+route,pages);
         const first=await request(old);
-        assert.ok(redirects.includes(first.status),'Legacy HTTP '+first.status);
-        const final=await request(old,'follow');
-        assert.equal(final.status,200);
-        assert.equal(final.url,new URL(route,site.base).href);
+        if(site.preview){
+          assert.equal(first.status,200,'Expected the separate static preview, not a production redirect');
+          assert.match(first.headers.get('content-type')||'',/text\/html/);
+          assert.match(await first.text(),/<html[\s>]/i);
+        }else{
+          assert.ok(redirects.includes(first.status),'Legacy HTTP '+first.status);
+          const final=await request(old,'follow');
+          assert.equal(final.status,200);
+          assert.equal(final.url,new URL(route,site.base).href);
+        }
       });
     }
   }
+  await check('SpoodleSpace separate preview deployment manifest',async()=>{
+    const response=await request(new URL('preview-version.json',previewBase).href);
+    assert.equal(response.status,200);
+    assert.match((await response.json()).commit,/^[0-9a-f]{40}$/i);
+  });
   await check('published portfolio canonical and five permanent project links', async()=>{
     const response=await request('https://www.'+domain+'/');
     assert.equal(response.status,200);
@@ -164,6 +179,44 @@ async function browserAudit() {
         } finally {await context.close();}
       }
     }
+    // The production and design-preview surfaces intentionally have different behavior.
+    // These checks remain read-only: do not log in, send credentials or submit forms.
+    for(const width of [1440,390]) {
+      await check(mode+' SpoodleSpace preview isolation '+width+'px',async()=>{
+        const context=await browser.newContext({viewport:{width,height:900},ignoreHTTPSErrors:false});
+        try {
+          const page=await context.newPage();
+          const apiRequests=[];
+          page.on('request',req=>{
+            const url=new URL(req.url());
+            if(/(^|\/)api(\/|$)/.test(url.pathname)||/spoodlespace\.herokuapp\.com$/.test(url.hostname))apiRequests.push(req.method()+' '+url.origin+url.pathname);
+          });
+          for(const route of ['', 'my-dog/', 'signin/']) {
+            const target=new URL(route,previewBase).href;
+            const response=await page.goto(target,{waitUntil:'load',timeout:25000});
+            assert.ok(response?.ok(),'Preview HTTP '+response?.status());
+            assert.equal(page.url(),target);
+            await page.getByText('Design preview.',{exact:true}).waitFor({state:'visible',timeout:15000});
+            if(route==='my-dog/')await page.getByText('3 sample records',{exact:true}).waitFor({state:'visible',timeout:10000});
+            if(route==='signin/'){
+              await page.getByRole('heading',{name:'Accounts are unavailable in this preview',exact:true}).waitFor({state:'visible',timeout:10000});
+              assert.equal(await page.locator('input[type="password"]').count(),0,'Preview must not collect passwords');
+            }
+          }
+          assert.deepEqual(apiRequests,[],'Static preview transmitted API requests');
+        }finally{await context.close();}
+      });
+      await check(mode+' SpoodleSpace production is not a static preview '+width+'px',async()=>{
+        const context=await browser.newContext({viewport:{width,height:900},ignoreHTTPSErrors:false});
+        try{
+          const page=await context.newPage();
+          const response=await page.goto('https://spoodlespace.'+domain+'/',{waitUntil:'load',timeout:25000});
+          assert.ok(response?.ok());
+          await page.waitForFunction(()=>document.body.innerText.trim().length>60,{},{timeout:15000});
+          assert.equal(await page.getByText('Design preview.',{exact:true}).count(),0,'Production is serving the static preview');
+        }finally{await context.close();}
+      });
+    }
     // Check both desktop and mobile, both theme preferences, every published footer.
     // Use fresh contexts to avoid saved preferences masking theme selection.
     for(const width of [1440,390]) {
@@ -184,8 +237,19 @@ async function browserAudit() {
                 const visibleMode=route.startsWith('case-studies/')?theme:'dark';
                 const visible=footer.locator('.footer-wordmark-'+visibleMode);
                 const hidden=footer.locator('.footer-wordmark-'+(visibleMode==='dark'?'light':'dark'));
-                await visible.waitFor({state:'visible',timeout:10000});
+                // Evaluate the settled rendered page, not an intermediate stylesheet/theme state.
+                await page.waitForLoadState('load',{timeout:15000});
                 assert.equal(await hidden.count(),1);
+                await footer.scrollIntoViewIfNeeded();
+                await visible.waitFor({state:'visible',timeout:10000});
+                await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+                const variants=await footer.locator('.footer-wordmark img').evaluateAll(images=>images.map(img=>{
+                  const bounds=img.getBoundingClientRect();
+                  const style=getComputedStyle(img);
+                  return {name:img.className,display:style.display,visibility:style.visibility,width:bounds.width,height:bounds.height};
+                }));
+                assert.equal(variants.length,2,'Expected both source variants');
+                assert.deepEqual(variants.filter(v=>v.display!=='none'&&v.visibility!=='hidden'&&v.width>0&&v.height>0).map(v=>v.name),['footer-wordmark-'+visibleMode],'Incorrect visible wordmark variants: '+JSON.stringify(variants));
                 assert.ok(!(await hidden.isVisible()),'Both wordmarks visible');
                 assert.equal(await visible.getAttribute('alt'),'Social Fabric Software');
                 await visible.scrollIntoViewIfNeeded();
