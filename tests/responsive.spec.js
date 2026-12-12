@@ -244,7 +244,8 @@ test('the hero retains its identity and three readable colour steps in both them
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });
   await page.goto('./');
   await expect(page.locator('.hero .lede')).toHaveText('I build online resources informed by social research to deliver digital experiences that empower people and strengthen communities.');
-  await expect(page.locator('.brand-name > span')).toHaveText(['Social', 'Fabric', 'Software']);
+  await expect(page.locator('.site-header .brand--wordmark')).toHaveAccessibleName(/Social Fabric Software/);
+  await expect(page.locator('.brand-wordmark-light')).toBeVisible();
   await expect(page.locator('#hero-title > span')).toHaveText(['Curiosity', 'Creativity', 'Purpose']);
   for (const scheme of ['light', 'dark']) {
     await page.emulateMedia({ colorScheme: scheme });
