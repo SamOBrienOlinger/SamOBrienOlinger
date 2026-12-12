@@ -54,7 +54,13 @@ test('section choices, identity and contact are available before expanding proje
     await article.locator('.featured-disclosure > summary').click();
     await expect(article.locator('.case-study-link')).toBeVisible();
     await expect(article.locator('.case-study-link')).toHaveAttribute('href', `case-studies/${path}`);
-    await expect(article.locator('.project-links a')).toBeVisible();
+    const projectLinks = article.locator('.project-links a');
+    await expect(projectLinks).toHaveCount(path === 'spoodlespace.html' ? 2 : 1);
+    for (const link of await projectLinks.all()) await expect(link).toBeVisible();
+    if (path === 'spoodlespace.html') {
+      await expect(projectLinks.first()).toHaveAttribute('href', 'https://spoodlespace.socialfabricsoftware.com/');
+      await expect(projectLinks.last()).toHaveAttribute('href', 'https://samobrienolinger.github.io/spoodle-space-pp5/');
+    }
     await article.locator('.featured-disclosure > summary').click();
   }
   await expect(page.locator('.credential-list')).toHaveCount(0);
