@@ -18,12 +18,12 @@ const sites = [
  // Source: spoodle-space-pp5/docs/production-cutover.md at a1596df4922b83966bb304c14abce320ca9aa168.
 const previewBase = new URL('spoodle-space-pp5/',pages).href;
 const portfolioBase = 'https://www.'+domain+'/';
-const footerPages = [
+const wordmarkPages = [
   '', 'creative-preview.html', 'case-studies/journeys-to-ireland.html',
   'case-studies/saggart-citywest.html', 'case-studies/spoodlespace.html',
   'case-studies/stopped-both-sides.html'
 ];
-const footerAssets = Object.fromEntries(['light','dark'].map(theme=>[
+const wordmarkAssets = Object.fromEntries(['light','dark'].map(theme=>[
   theme,'assets/profile/ui/social-fabric-wordmark-'+theme+'.svg'
 ]));
 const wordmarkColors = {
@@ -91,7 +91,7 @@ async function network() {
     }
   });
   // Validate the actual published bytes, not just HTTP success or the local source.
-  for (const [theme, asset] of Object.entries(footerAssets)) {
+  for (const [theme, asset] of Object.entries(wordmarkAssets)) {
     await check('published portfolio approved '+theme+' SVG matches tested revision', async()=>{
       const expected=await readFile(new URL('../'+asset,import.meta.url));
       const response=await request(new URL(asset,portfolioBase).href);
@@ -101,19 +101,25 @@ async function network() {
       assert.equal(sha256(actual),sha256(expected),'Published SVG differs from approved source');
     });
   }
-  for(const route of footerPages) {
-    await check('published footer markup '+(route||'/'), async()=>{
+  for(const route of wordmarkPages) {
+    await check('published navbar wordmark and footer markup '+(route||'/'), async()=>{
       const response=await request(new URL(route,portfolioBase).href);
       assert.equal(response.status,200);
       const html=await response.text();
+      const headers=html.match(/<header\b[\s\S]*?<\/header>/gi)||[];
+      const header=headers.find(value=>value.includes('class="brand brand--wordmark"'));
+      assert.ok(header,'Navbar wordmark is not published');
       const footers=html.match(/<footer\b[\s\S]*?<\/footer>/gi)||[];
       const footer=footers.find(value=>value.includes('class="footer-credit"'));
-      assert.ok(footer,'New portfolio footer is not published');
-      for(const asset of Object.values(footerAssets)) {
+      assert.ok(footer,'Portfolio copyright footer is missing');
+      for(const [theme,asset] of Object.entries(wordmarkAssets)) {
         const relative=(route.startsWith('case-studies/')?'../':'')+asset;
-        assert.ok(footer.includes('src="'+relative+'"'),'Missing '+relative);
+        assert.ok(header.includes('src="'+relative+'"'),'Missing navbar asset '+relative);
+        assert.ok(header.includes('class="brand-wordmark-'+theme+'"'),'Missing '+theme+' navbar variant');
+        assert.ok(footers.every(value=>!value.includes(asset)),'Wordmark still present in footer');
       }
-      assert.ok(!/Sam Tim Solutions/i.test(footer),'Legacy branding in footer');
+      assert.ok(!/Sam Tim Solutions/i.test(header+footer),'Legacy branding in header or footer');
+      assert.match(footer,/Sam O’Brien-Olinger/);
     });
   }
   await check('published Know Yellowknife canonical and consent module', async()=>{
@@ -217,60 +223,76 @@ async function browserAudit() {
         }finally{await context.close();}
       });
     }
-    // Check both desktop and mobile, both theme preferences, every published footer.
+    // Verify the published navbar at wide desktop, narrow desktop and mobile widths in both themes.
     // Use fresh contexts to avoid saved preferences masking theme selection.
-    for(const width of [1440,390]) {
+    for(const width of [1440,1024,390]) {
       for(const theme of ['light','dark']) {
         const context=await browser.newContext({viewport:{width,height:900},colorScheme:theme,ignoreHTTPSErrors:false});
         try {
-          for(const [index,route] of footerPages.entries()) {
-            await check(mode+' portfolio footer '+(route||'/')+' '+width+'px '+theme,async()=>{
+          for(const [index,route] of wordmarkPages.entries()) {
+            await check(mode+' portfolio navbar '+(route||'/')+' '+width+'px '+theme,async()=>{
               const page=await context.newPage();
-              const screenshot='live-domain-evidence/'+mode+'-footer-'+index+'-'+width+'-'+theme+'.png';
+              const screenshot='live-domain-evidence/'+mode+'-navbar-'+index+'-'+width+'-'+theme+'.png';
               try {
                 const response=await page.goto(new URL(route,portfolioBase).href,{waitUntil:'domcontentloaded'});
                 assert.ok(response?.ok(),'Document HTTP '+response?.status());
                 assert.equal(new URL(page.url()).origin,new URL(portfolioBase).origin);
                 await page.waitForFunction(value=>document.documentElement.dataset.theme===value,theme,{timeout:10000});
+                const header=page.locator('.site-header');
+                assert.equal(await header.count(),1,'Expected one site header');
+                const brand=header.locator('.brand--wordmark');
+                assert.equal(await brand.count(),1,'Expected one navbar brand link');
+                assert.equal(await header.getByRole('link',{name:/Social Fabric Software/}).count(),1,'Expected accessible brand link');
+                assert.equal(await brand.getAttribute('href'),route.startsWith('case-studies/')?'../index.html#top':'#top');
                 const footer=page.locator('footer').filter({has:page.locator('.footer-credit')});
-                assert.equal(await footer.count(),1,'Expected one branded footer');
-                const visibleMode=route.startsWith('case-studies/')?theme:'dark';
-                const visible=footer.locator('.footer-wordmark-'+visibleMode);
-                const hidden=footer.locator('.footer-wordmark-'+(visibleMode==='dark'?'light':'dark'));
+                assert.equal(await footer.count(),1,'Expected one copyright footer');
+                assert.equal(await page.locator('footer img[src*="social-fabric-wordmark"]').count(),0,'Wordmark still present in footer');
+                const credit=await footer.locator('.footer-credit').innerText();
+                assert.match(credit,/Sam O’Brien-Olinger/);
+                assert.ok(!/Sam Tim Solutions/i.test(await header.innerText()+' '+await footer.innerText()),'Legacy branding in header or footer');
+                const visibleMode=theme;
+                const visible=brand.locator('.brand-wordmark-'+visibleMode);
+                const hidden=brand.locator('.brand-wordmark-'+(visibleMode==='dark'?'light':'dark'));
                 // Evaluate the settled rendered page, not an intermediate stylesheet/theme state.
                 await page.waitForLoadState('load',{timeout:15000});
+                await page.evaluate(async()=>{await (window.portfolioFontReady||document.fonts.ready);});
                 assert.equal(await hidden.count(),1);
-                await footer.scrollIntoViewIfNeeded();
+                await header.scrollIntoViewIfNeeded();
                 await visible.waitFor({state:'visible',timeout:10000});
                 await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-                const variants=await footer.locator('.footer-wordmark img').evaluateAll(images=>images.map(img=>{
+                const variants=await brand.locator('img').evaluateAll(images=>images.map(img=>{
                   const bounds=img.getBoundingClientRect();
                   const style=getComputedStyle(img);
                   return {name:img.className,display:style.display,visibility:style.visibility,width:bounds.width,height:bounds.height};
                 }));
                 assert.equal(variants.length,2,'Expected both source variants');
-                assert.deepEqual(variants.filter(v=>v.display!=='none'&&v.visibility!=='hidden'&&v.width>0&&v.height>0).map(v=>v.name),['footer-wordmark-'+visibleMode],'Incorrect visible wordmark variants: '+JSON.stringify(variants));
+                assert.deepEqual(variants.filter(v=>v.display!=='none'&&v.visibility!=='hidden'&&v.width>0&&v.height>0).map(v=>v.name),['brand-wordmark-'+visibleMode],'Incorrect visible wordmark variants: '+JSON.stringify(variants));
                 assert.ok(!(await hidden.isVisible()),'Both wordmarks visible');
                 assert.equal(await visible.getAttribute('alt'),'Social Fabric Software');
                 await visible.scrollIntoViewIfNeeded();
                 await visible.evaluate(img=>img.decode());
                 const evidence=await visible.evaluate(img=>{
                   const bounds=img.getBoundingClientRect();
-                  const footer=img.closest('footer');
-                  const background=getComputedStyle(footer).backgroundColor;
-                  const credit=img.closest('.footer-credit');
+                  const header=img.closest('.site-header');
+                  const link=img.closest('.brand').getBoundingClientRect();
+                  const headerBounds=header.getBoundingClientRect();
+                  const background=getComputedStyle(header).backgroundColor;
+                  const nav=header.querySelector('.site-nav').getBoundingClientRect();
                   return {source:img.currentSrc,width:bounds.width,height:bounds.height,left:bounds.left,
                     right:bounds.right,viewport:document.documentElement.clientWidth,
                     scrollWidth:document.documentElement.scrollWidth,naturalWidth:img.naturalWidth,
-                    naturalHeight:img.naturalHeight,background,credit:credit.innerText};
+                    naturalHeight:img.naturalHeight,background,
+                    contained:bounds.left>=link.left-1&&bounds.right<=link.right+1&&bounds.top>=link.top-1&&bounds.bottom<=link.bottom+1
+                      &&link.left>=headerBounds.left-1&&link.right<=headerBounds.right+1,
+                    sameRow:nav.left>=link.right-1&&Math.min(nav.bottom,link.bottom)>Math.max(nav.top,link.top)};
                 });
-                assert.equal(evidence.source,new URL(footerAssets[visibleMode],portfolioBase).href);
+                assert.equal(evidence.source,new URL(wordmarkAssets[visibleMode],portfolioBase).href);
                 assert.ok(evidence.naturalWidth>0&&evidence.naturalHeight>0,'SVG decode failed');
                 assert.ok(evidence.width>0&&evidence.height>0&&evidence.left>=-1&&evidence.right<=evidence.viewport+1,JSON.stringify(evidence));
                 assert.ok(evidence.scrollWidth<=evidence.viewport+2,'Horizontal overflow');
                 assert.ok(Math.abs(evidence.width/evidence.height-evidence.naturalWidth/evidence.naturalHeight)<0.2,'Distorted aspect ratio');
-                assert.match(evidence.credit,/Sam O’Brien-Olinger/);
-                assert.ok(!/Sam Tim Solutions/i.test(evidence.credit),'Legacy footer branding');
+                assert.ok(evidence.contained,'Navbar image or link is not contained');
+                if(route===''&&width>=1024)assert.ok(evidence.sameRow,'Desktop navigation must remain alongside the navbar wordmark');
                 // WCAG relative luminance calculation for the known approved SVG fills.
                 // Logos are exempt from the WCAG text-contrast requirement; 4.5:1
                 // is used here as a voluntary brand-quality target.
@@ -279,14 +301,14 @@ async function browserAudit() {
                   return 0.2126*linear[0]+0.7152*linear[1]+0.0722*linear[2];
                 };
                 const channels=evidence.background.match(/[\d.]+/g)?.map(Number);
-                assert.ok(channels&&channels.length>=3&&(channels.length===3||channels[3]===1),'Expected opaque footer background: '+evidence.background);
+                assert.ok(channels&&channels.length>=3&&(channels.length===3||channels[3]===1),'Expected opaque header background: '+evidence.background);
                 const bg=luminance(channels.slice(0,3));
                 for(const color of wordmarkColors[visibleMode]) {
                   const fg=luminance(color.slice(1).match(/../g).map(hex=>parseInt(hex,16)));
                   const ratio=(Math.max(bg,fg)+0.05)/(Math.min(bg,fg)+0.05);
                   assert.ok(ratio>=4.5,'Low wordmark contrast: '+color+' vs '+evidence.background+' = '+ratio.toFixed(2));
                 }
-                await footer.screenshot({path:screenshot,timeout:5000});
+                await header.screenshot({path:screenshot,timeout:5000});
               }catch(error){
                 await page.screenshot({path:screenshot,timeout:5000}).catch(()=>{});
                 throw error;
