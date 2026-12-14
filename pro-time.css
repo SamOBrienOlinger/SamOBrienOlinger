@@ -1379,7 +1379,7 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   min-height: 2.75rem;
   padding-inline: .25rem;
 }
-.portfolio-page .selected-project-card :focus-visible { outline-offset: -2px; }
+.portfolio-page .selected-project-card :focus-visible { outline-offset: 3px; }
 .portfolio-page .selected-projects-all { margin-top: .65rem; }
 .portfolio-page .collaboration-cta {
   display: grid;
@@ -1392,6 +1392,31 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
 .portfolio-page .collaboration-cta p { max-width: 65ch; margin: 0; color: var(--muted); }
 @media screen and (min-width: 58rem) {
   .portfolio-page .selected-project-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* A single-column card needs only a thumbnail. Keep the two links in
+   document order and let them wrap independently at larger text sizes. */
+@media screen and (width < 58rem) {
+  .portfolio-page .selected-projects { margin-top: 1.25rem; }
+  .portfolio-page :is(.selected-projects-intro, .selected-project-category) { display: none; }
+  .portfolio-page .selected-projects h2 { margin-bottom: .85rem; }
+  .portfolio-page .selected-project-card {
+    display: grid;
+    grid-template-columns: min(26%, 6.5rem) minmax(0, 1fr);
+    gap: .65rem .8rem;
+    align-items: center;
+    padding: clamp(.8rem, 3.8vw, 1.15rem);
+  }
+  .portfolio-page .selected-project-card > img { border-radius: .45rem; }
+  .portfolio-page .selected-project-content { display: contents; }
+  .portfolio-page .selected-project-content > :is(p, .selected-project-actions) { grid-column: 1 / -1; }
+  .portfolio-page .selected-project-content p { line-height: 1.45; }
+  .portfolio-page .selected-project-actions { padding: 0; gap: .25rem .6rem; }
+  .portfolio-page .selected-project-actions .button { padding-inline: .65rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .portfolio-home :is(.hero-project-actions, .selected-project-actions) a {
+    transition: background-color .15s ease, border-color .15s ease, text-decoration-color .15s ease;
+  }
 }
 @media print {
   .portfolio-page .selected-project-card { break-inside: avoid; }

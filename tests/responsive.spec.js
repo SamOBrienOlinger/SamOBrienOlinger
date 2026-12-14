@@ -26,11 +26,11 @@ test('mobile navigation and project layouts remain usable', async ({ page }) => 
     expect(box.height, box.label + ' height').toBeGreaterThanOrEqual(44);
   }
   const nav = page.getByRole('navigation', { name: 'Primary', exact: true });
-  for (const name of ['Home', 'Projects', 'Background', 'Working together']) {
+  for (const name of ['Home', 'All projects', 'Background', 'Working together']) {
     await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
   }
   await expect(page.locator('#contact > summary')).toBeVisible();
-  await nav.getByRole('link', { name: 'Projects', exact: true }).click();
+  await nav.getByRole('link', { name: 'All projects', exact: true }).click();
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('#work')).toBeFocused();
   await expect(page.locator('#work-panel')).toHaveAttribute('open', '');

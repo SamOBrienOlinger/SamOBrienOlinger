@@ -229,7 +229,7 @@ test('desktop navigation, focus links and project accordions work without script
   await expect(page.locator('#working-together .collaboration-options')).toBeHidden();
   await page.keyboard.press('Tab');
   await expect(page.locator('.back-to-top')).toBeFocused();
-  await nav.getByRole('link', { name: 'Projects', exact: true }).click();
+  await nav.getByRole('link', { name: 'All projects', exact: true }).click();
   await expect(page.locator('#featured-saggart-citywest-panel')).not.toHaveAttribute('open', '');
   const first = page.locator('#featured-saggart-citywest-panel > summary');
   const last = page.locator('#featured-allyindex-panel > summary');

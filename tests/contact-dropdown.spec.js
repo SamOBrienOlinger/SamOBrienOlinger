@@ -48,7 +48,7 @@ test('Contact dropdown dismisses on outside click and retains a stable page URL'
   await contact.locator(':scope > summary').click();
   await expect(contact).toHaveAttribute('open', '');
   await page.getByRole('navigation', { name: 'Primary', exact: true })
-    .getByRole('link', { name: 'Projects', exact: true }).click();
+    .getByRole('link', { name: 'All projects', exact: true }).click();
   await expect(page).toHaveURL(/#work$/);
   await expect(contact).not.toHaveAttribute('open', '');
 });
