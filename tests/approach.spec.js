@@ -181,7 +181,7 @@ test('Projects, Background and Working together are collapsed primary panels wit
   expect(await page.locator('[data-focus-reveal] > section.portfolio-section').evaluateAll(sections => sections.map(section => section.id)))
     .toEqual(['work', 'approach', 'working-together']);
   await expect(page.locator('#work-panel > summary #software-title')).toHaveText('Projects');
-  await expect(page.locator('#work-panel > summary p')).toHaveText('Explore these sample prototypes that are still under development. They combine interactive learning with local community development; social inclusion; anti-racism; raising awareness about Civil and Human Rights; ...and doggies');
+  await expect(page.locator('#work-panel > summary p')).toHaveText('Explore all seven projects, with more detail, case studies and interactive examples. These independent projects are at different stages of development.');
   await expect(page.locator('#approach-panel > summary #approach-title')).toHaveText('Background');
   await expect(page.locator('#approach-panel > summary .approach-subheading, #approach-panel > summary .approach-slogan')).toHaveCount(0);
   await expect(page.locator('#approach-panel > summary .approach-principles')).toHaveCount(0);
@@ -266,7 +266,7 @@ test('Navigation opens section panels and deep links reveal their ancestors', as
 
 test('professional language is specific about evidence, audiences and intended outcomes', async ({ page }) => {
   await page.goto('./');
-  await expect(page.locator('.hero .lede')).toHaveText('I build online resources informed by social research to deliver digital experiences that empower people and strengthen communities.');
+  await expect(page.locator('.hero .lede')).toHaveText('Research-informed software for positive social outcomes. I create accessible digital resources for learning, inclusion and community participation.');
   await expect(page.locator('#research-section-panel > summary p')).toHaveText('My background in advocacy, applied social research and public policy analysis informs how I frame questions, communicate evidence and design digital resources. Knowledge translation means making that evidence understandable and useful. The publications below illustrate the experience I bring to this work.');
   await expect(page.locator('#people-section-panel > summary')).toContainText('community development, social inclusion and advocacy');
   await expect(page.locator('#working-together-panel > summary .focus-label > p')).toContainText('community organisations, charities, researchers, educators');
@@ -313,7 +313,7 @@ test('Working together retains collaboration options with native disclosure cont
   await expect(options).toBeHidden();
   await summary.press('Space');
   await expect(options).toBeVisible();
-  await expect(page.locator('.hero .actions')).toHaveCount(0);
+  await expect(page.locator('.hero .hero-project-actions > a')).toHaveText(['Explore my work', 'Work with me']);
   await expect(page.locator('#site-nav a[href="#contact"]')).toHaveCount(0);
   await expect(page.locator('#site-nav #contact > summary')).toHaveCount(1);
   await page.locator('#work-panel > summary').click();

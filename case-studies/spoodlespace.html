@@ -35,9 +35,10 @@
         <button class="theme-toggle" type="button" aria-label="Switch to dark theme" hidden><span aria-hidden="true">◐</span></button>
       </div>
       <nav class="site-nav case-study-nav" id="site-nav" aria-label="Portfolio">
-        <a href="../index.html#work">The Work</a>
-        <a href="../index.html#research">Research</a>
-        <a href="../index.html#people">The People</a>
+        <a href="../index.html#top">Home</a>
+        <a href="../index.html#work">Projects</a>
+        <a href="../index.html#approach">Background</a>
+        <a href="../index.html#working-together">Working together</a>
         <a href="../index.html#contact">Contact</a>
       </nav>
     </div>
@@ -50,23 +51,24 @@
         <p class="case-study-kicker">Case study · Full-stack development</p>
         <h1 id="case-study-title">SpoodleSpace</h1>
         <p class="case-study-lede">A dog-community application connecting a React interface to a Django REST API.</p>
-        <p>I developed SpoodleSpace around member profiles, posts and dog-specific records. The public design preview lets visitors explore the interface with sample content; account features and live activity require a configured backend.</p>
+        <p>I developed SpoodleSpace around member profiles, posts and dog-specific records. The application is hosted on Heroku at its custom domain; a separate static design preview demonstrates the interface with sample content.</p>
         <div class="case-study-actions">
-          <a class="button primary" href="https://spoodlespace.socialfabricsoftware.com/">Explore the UI preview</a>
+          <a class="button primary" href="https://spoodlespace.socialfabricsoftware.com/">Explore the live application</a>
+          <a class="button secondary" href="https://samobrienolinger.github.io/spoodle-space-pp5/">Explore the design preview</a>
         </div>
-        <p class="case-study-scope">The preview uses sample content and local drafting. Accounts and live API activity are disabled in this deployment.</p>
+        <p class="case-study-scope">The separate GitHub Pages preview uses sample content and local drafting, with accounts and live API activity disabled. Public-page smoke tests for the Heroku application are not a complete account or media-delivery assessment.</p>
       </header>
 
       <figure class="case-study-image">
         <img src="../assets/images/case-studies/spoodlespace.webp" srcset="../assets/images/case-studies/spoodlespace-640.webp 640w, ../assets/images/case-studies/spoodlespace-960.webp 960w, ../assets/images/case-studies/spoodlespace.webp 1200w" sizes="(max-width: 48rem) calc(100vw - 2rem), (max-width: 81rem) calc(100vw - 6rem), 1200px" width="1200" height="824" alt="SpoodleSpace design preview, presenting the dog-community interface with sample content." decoding="async" fetchpriority="high">
-        <figcaption>The public UI preview demonstrates the interface, not a live member account.</figcaption>
+        <figcaption>Archived design-preview screenshot: sample content, not a live member account.</figcaption>
       </figure>
 
       <dl class="case-study-meta">
         <div><dt>My role</dt><dd>Frontend and API development, building on learning material</dd></div>
         <div><dt>Audience</dt><dd>Dog owners sharing posts and dog information</dd></div>
         <div><dt>Built with</dt><dd>React, JavaScript, Python, Django REST Framework</dd></div>
-        <div><dt>Current scope</dt><dd>Public UI preview; separate application and API source</dd></div>
+        <div><dt>Current scope</dt><dd>Hosted application, separate design preview and API source</dd></div>
       </dl>
 
       <div class="case-study-reading-layout">
@@ -109,6 +111,7 @@
 
           <section class="case-study-section case-study-evidence" id="evidence" aria-labelledby="evidence-title">
             <h2 id="evidence-title">Evidence and project record</h2>
+            <p><strong>Technical verification (12 December 2026):</strong> <a href="https://github.com/SamOBrienOlinger/SamOBrienOlinger/actions/runs/48966685924/attempts/2">Six-domain live production audit</a>. The live application, My Dog page and privacy page were included in the browser checks. The audit also distinguished Heroku production hosting from the separate GitHub Pages design preview. These checks do not establish end-to-end account functionality, media delivery or an active community.</p>
             <ul>
               <li><a href="https://github.com/SamOBrienOlinger/spoodle-space-pp5/blob/79a0fe98dbcaebe2d8be59c8b54d1aecf1bff90c/README.md">Frontend scope, setup, workflow findings and attribution</a></li>
               <li><a href="https://github.com/SamOBrienOlinger/drf-spoodle-space/blob/b3cf4a42d2d91238b197a357f4f5530e225e834c/README.md">API model, configuration, review limits and attribution</a></li>

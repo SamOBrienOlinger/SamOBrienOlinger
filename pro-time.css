@@ -1206,6 +1206,14 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   aspect-ratio: 1045 / 691;
   object-fit: contain;
 }
+/* On short phones let the wordmark and menu set the header height so the
+   photo has room below the new links. Keep the original touch targets. */
+@media screen and (max-width: 63.999rem) and (max-height: 36rem) {
+  .portfolio-page.portfolio-home .header-inner {
+    min-height: auto;
+    grid-template-rows: auto;
+  }
+}
 /* Short, wide screens need fewer text rows. Keep the three words in
    their original order and let them wrap when zoom or space requires it. */
 @media screen and (min-width: 32rem) and (max-height: 36rem) {
@@ -1215,6 +1223,12 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
     --hero-image-min: 5rem;
   }
   .portfolio-page.portfolio-home .hero-message { gap: .25rem; }
+  .portfolio-page.portfolio-home .hero-introduction {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: .75rem;
+  }
   .portfolio-page.portfolio-home .hero .lede { max-width: 100%; line-height: 1.35; }
   .portfolio-page.portfolio-home .hero #hero-title {
     display: flex;
@@ -1248,4 +1262,137 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
     transition-duration: .36s;
     transition-timing-function: var(--dropdown-open-easing);
   }
+}
+
+
+/* UX refinement: preserve the existing palette and full catalogue, expose the
+   three selected projects without requiring a disclosure to be opened. */
+.portfolio-page.portfolio-home .hero-message {
+  grid-template-areas: "identity" "title" "lede" "actions";
+}
+.portfolio-page.portfolio-home .hero .lede strong { color: var(--ink); }
+.portfolio-page.portfolio-home .hero .hero-project-actions {
+  grid-area: actions;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: .5rem;
+  margin: .25rem 0 0;
+  min-width: 0;
+}
+.portfolio-page.portfolio-home .hero-project-actions .button {
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 2.75rem;
+  padding: .5rem .85rem;
+  gap: .5rem;
+}
+/* Fit both actions on one line on narrow phones, allowing them to wrap
+   naturally when visitors enlarge the text. */
+@media screen and (max-width: 22rem) {
+  .portfolio-page.portfolio-home .hero-project-actions .button {
+    padding-inline: .5rem;
+    font-size: .9375rem;
+  }
+}
+.portfolio-page .selected-projects {
+  margin-block: 0 clamp(1.75rem, 3vw, 2.5rem);
+  min-width: 0;
+}
+.portfolio-page .selected-projects h2 {
+  margin: 0 0 .45rem;
+  font-size: clamp(1.65rem, 3.2vw, 2.4rem);
+  color: var(--ink);
+  line-height: 1.15;
+}
+.portfolio-page .selected-projects-intro {
+  max-width: 65ch;
+  margin: 0 0 1.25rem;
+  color: var(--muted);
+}
+.portfolio-page .selected-project-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(.85rem, 2vw, 1.35rem);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.portfolio-page .selected-project-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.portfolio-page .selected-project-card > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 8 / 5;
+  object-fit: contain;
+  background: var(--soft);
+}
+.portfolio-page .selected-project-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: .55rem;
+  padding: clamp(1rem, 2vw, 1.35rem);
+  min-width: 0;
+}
+.portfolio-page .selected-project-content h3 {
+  font-size: clamp(1.2rem, 1.9vw, 1.55rem);
+  line-height: 1.25;
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+.portfolio-page .selected-project-content p { margin: 0; color: var(--muted); line-height: 1.55; }
+.portfolio-page .selected-project-content .selected-project-category {
+  font-size: .8125rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+.portfolio-page .selected-project-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem .75rem;
+  padding-top: .6rem;
+  margin-top: auto;
+  min-width: 0;
+}
+.portfolio-page .selected-project-actions .button {
+  min-height: 2.75rem;
+  max-width: 100%;
+  padding: .55rem .8rem;
+  font-size: .9375rem;
+}
+.portfolio-page .selected-project-actions .text-link,
+.portfolio-page .selected-projects-all {
+  min-height: 2.75rem;
+  padding-inline: .25rem;
+}
+.portfolio-page .selected-project-card :focus-visible { outline-offset: -2px; }
+.portfolio-page .selected-projects-all { margin-top: .65rem; }
+.portfolio-page .collaboration-cta {
+  display: grid;
+  justify-items: start;
+  gap: .8rem;
+  margin-top: 1.25rem;
+  padding-block: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+.portfolio-page .collaboration-cta p { max-width: 65ch; margin: 0; color: var(--muted); }
+@media screen and (min-width: 58rem) {
+  .portfolio-page .selected-project-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media print {
+  .portfolio-page .selected-project-card { break-inside: avoid; }
 }

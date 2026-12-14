@@ -54,7 +54,13 @@ test('section choices, identity and contact are available before expanding proje
     await article.locator('.featured-disclosure > summary').click();
     await expect(article.locator('.case-study-link')).toBeVisible();
     await expect(article.locator('.case-study-link')).toHaveAttribute('href', `case-studies/${path}`);
-    await expect(article.locator('.project-links a')).toBeVisible();
+    const projectLinks = article.locator('.project-links a');
+    await expect(projectLinks).toHaveCount(path === 'spoodlespace.html' ? 2 : 1);
+    for (const link of await projectLinks.all()) await expect(link).toBeVisible();
+    if (path === 'spoodlespace.html') {
+      await expect(projectLinks.first()).toHaveAttribute('href', 'https://spoodlespace.socialfabricsoftware.com/');
+      await expect(projectLinks.last()).toHaveAttribute('href', 'https://samobrienolinger.github.io/spoodle-space-pp5/');
+    }
     await article.locator('.featured-disclosure > summary').click();
   }
   await expect(page.locator('.credential-list')).toHaveCount(0);
@@ -68,7 +74,7 @@ test('section choices, identity and contact are available before expanding proje
   await page.locator('#contact > summary').click();
   await expect(page.locator('#contact .contact-actions')).toBeHidden();
   await expect(page.locator('.diagram-caption')).toHaveCount(0);
-  await expect(page.locator('.hero .actions')).toHaveCount(0);
+  await expect(page.locator('.hero .hero-project-actions > a')).toHaveText(['Explore my work', 'Work with me']);
   const menu = page.locator('.menu-toggle');
   if (await menu.isVisible() && await menu.getAttribute('aria-expanded') !== 'true') await menu.click();
   await page.getByRole('navigation', { name: 'Primary', exact: true }).getByRole('link', { name: 'Projects', exact: true }).click();
@@ -193,11 +199,12 @@ test('each selected case study loads its image and returns to selected work', as
       await expect(image).toHaveAttribute('srcset', /640w.+960w.+1200w/);
     }
     await expect(page.locator('#problem, #contribution, #decisions, #implementation, #next-steps')).toHaveCount(5);
-    if (path === 'stopped-both-sides.html') {
-      await expect(page.locator('#evidence, a[href="#evidence"]')).toHaveCount(0);
-    } else {
-      await expect(page.locator('#evidence')).toHaveCount(1);
-    }
+    await expect(page.locator('#evidence')).toHaveCount(1);
+    await expect(page.locator('.case-study-toc a[href="#evidence"]')).toHaveCount(1);
+    await expect(page.locator('#evidence a[href*="/actions/runs/48966685924/attempts/2"]')).toHaveCount(1);
+    await expect(page.locator('.case-study-nav > a')).toHaveText(['Home', 'Projects', 'Background', 'Working together', 'Contact']);
+    expect(await page.locator('.case-study-nav > a').evaluateAll(links => links.map(link => link.getAttribute('href'))))
+      .toEqual(['../index.html#top', '../index.html#work', '../index.html#approach', '../index.html#working-together', '../index.html#contact']);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), title).toBe(true);
     await page.getByRole('link', { name: 'Back to selected work', exact: true }).click();
     await expect(page).toHaveURL(/\/index\.html#work$/);
@@ -578,4 +585,48 @@ test('desktop hero height follows its content and keeps a controlled gap before 
       expect(metrics.imageWidth, label + ': keep the whale photograph prominent').toBeGreaterThan(440);
     }
   }
+});
+
+
+test('selected projects and collaboration are discoverable before expanding the catalogue', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./');
+  await expect(page.locator('#work-panel')).not.toHaveAttribute('open', '');
+  const selected = page.locator('#selected-projects');
+  await expect(selected.getByRole('heading', { level: 2 })).toHaveText('Selected projects');
+  const cards = selected.locator('.selected-project-card');
+  await expect(cards).toHaveCount(3);
+  await expect(cards.locator('h3')).toHaveText(['Stopped: Both Sides', 'Journeys to Ireland', 'Saggart & Citywest Together']);
+  const targets = [
+    ['stopped-both-sides', 'stopped-both-sides'],
+    ['journeystoireland', 'journeys-to-ireland'],
+    ['saggart-citywest-together', 'saggart-citywest']
+  ];
+  for (let index = 0; index < targets.length; index++) {
+    const card = cards.nth(index);
+    await card.scrollIntoViewIfNeeded();
+    await expect(card).toBeVisible();
+    const name = await card.locator('h3').innerText();
+    const actions = card.locator('.selected-project-actions > a');
+    await expect(actions).toHaveCount(2);
+    await expect(actions.first()).toHaveAccessibleName('Explore project – ' + name);
+    await expect(actions.last()).toHaveAccessibleName('Case study – ' + name);
+    await expect(actions.first()).toHaveAttribute('href', 'https://' + targets[index][0] + '.socialfabricsoftware.com/');
+    await expect(actions.last()).toHaveAttribute('href', 'case-studies/' + targets[index][1] + '.html');
+    await expect.poll(() => card.locator('img').evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+    await expect(actions.first()).toBeVisible();
+    await expect(actions.last()).toBeVisible();
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+  await page.getByRole('link', { name: 'Explore my work', exact: true }).click();
+  await expect(page).toHaveURL(/#selected-projects$/);
+  await expect(page.locator('#work-panel')).not.toHaveAttribute('open', '');
+  await selected.getByRole('link', { name: 'Browse all seven projects', exact: true }).click();
+  await expect(page.locator('#work-panel')).toHaveAttribute('open', '');
+  await expect(page.locator('article.featured-project')).toHaveCount(7);
+  await page.getByRole('link', { name: 'Work with me', exact: true }).click();
+  await expect(page).toHaveURL(/#working-together$/);
+  await expect(page.locator('#working-together-panel')).toHaveAttribute('open', '');
+  await expect(page.getByRole('link', { name: 'Discuss a project', exact: true })).toHaveAttribute('href', 'mailto:samobrienolinger@gmail.com');
+  await expect(page.getByRole('link', { name: 'Discuss a project', exact: true })).toBeVisible();
 });

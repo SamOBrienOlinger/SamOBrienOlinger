@@ -22,7 +22,7 @@
   <link rel="preload" href="assets/fonts/together-sans/TogetherSans-Medium.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/together-sans/TogetherSans-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css?v=20261212-navbar-wordmark-reflow">
-  <link rel="stylesheet" href="pro-time.css?v=20261205-dropdown-motion">
+  <link rel="stylesheet" href="pro-time.css?v=20261212-ux-refinement">
   <link rel="stylesheet" href="perspective-mini.css?v=20261129">
   <script src="font-readiness.js?v=20261128" defer></script>
   <script src="script.js?v=20261204-stacked-hero-v2" defer></script>
@@ -82,17 +82,65 @@
         <div class="hero-message">
         <div class="hero-introduction"><p class="hero-name">Sam O’Brien-Olinger</p><p class="hero-role">Software developer and social researcher</p></div>
         <h1 id="hero-title"><span>Curiosity</span> <span>Creativity</span> <span>Purpose</span></h1>
-        <p class="lede">I build online resources informed by social research to deliver digital experiences that empower people and strengthen communities.</p>
+        <p class="lede"><strong>Research-informed software for positive social outcomes.</strong> I create accessible digital resources for learning, inclusion and community participation.</p>
+        <div class="actions hero-project-actions">
+          <a class="button primary" href="#selected-projects">Explore my work</a>
+          <a class="button secondary" href="#working-together">Work with me</a>
+        </div>
         </div>
         <figure class="hero-image"><img src="assets/images/sleepy-sperm-whales.jpeg" width="1045" height="691" alt="A pod of sperm whales sleeping vertically beneath a diver" decoding="async" fetchpriority="high"></figure>
       </div></div>
     </section>
 
     <div class="section about-section" id="about">
-      <div class="container about-layout"><div class="about-intro"><div class="approach" role="group" aria-label="Areas of focus" data-focus-reveal>
+      <div class="container about-layout"><div class="about-intro">
+          <section class="selected-projects" id="selected-projects" aria-labelledby="selected-projects-title">
+            <h2 id="selected-projects-title">Selected projects</h2>
+            <p class="selected-projects-intro">Research-informed digital resources for learning, access to information and community participation.</p>
+            <ul class="selected-project-grid">
+              <li class="selected-project-card">
+                <img src="assets/images/project-thumbnails/stopped-both-sides.webp" width="384" height="240" alt="" loading="lazy" decoding="async">
+                <div class="selected-project-content">
+                  <p class="selected-project-category">Rights and public learning</p>
+                  <h3>Stopped: Both Sides</h3>
+                  <p>Compare perspectives on rights, responsibilities and decision-making in encounters between Gardaí and members of the public.</p>
+                  <div class="selected-project-actions">
+                    <a class="button primary" href="https://stopped-both-sides.socialfabricsoftware.com/" aria-label="Explore project – Stopped: Both Sides">Explore project</a>
+                    <a class="text-link" href="case-studies/stopped-both-sides.html" aria-label="Case study – Stopped: Both Sides">Case study</a>
+                  </div>
+                </div>
+              </li>
+              <li class="selected-project-card">
+                <img src="assets/images/project-thumbnails/journeys-to-ireland.webp" width="384" height="240" alt="" loading="lazy" decoding="async">
+                <div class="selected-project-content">
+                  <p class="selected-project-category">Migration and public information</p>
+                  <h3>Journeys to Ireland</h3>
+                  <p>Explore fictional migration journeys, practical information and source-linked guidance for life in Ireland.</p>
+                  <div class="selected-project-actions">
+                    <a class="button primary" href="https://journeystoireland.socialfabricsoftware.com/" aria-label="Explore project – Journeys to Ireland">Explore project</a>
+                    <a class="text-link" href="case-studies/journeys-to-ireland.html" aria-label="Case study – Journeys to Ireland">Case study</a>
+                  </div>
+                </div>
+              </li>
+              <li class="selected-project-card">
+                <img src="assets/images/project-thumbnails/saggart-citywest.webp" width="384" height="240" alt="" loading="lazy" decoding="async">
+                <div class="selected-project-content">
+                  <p class="selected-project-category">Community information and digital inclusion</p>
+                  <h3>Saggart &amp; Citywest Together</h3>
+                  <p>Find local information, practical guidance and ways to participate in community life.</p>
+                  <div class="selected-project-actions">
+                    <a class="button primary" href="https://saggart-citywest-together.socialfabricsoftware.com/" aria-label="Explore project – Saggart &amp; Citywest Together">Explore project</a>
+                    <a class="text-link" href="case-studies/saggart-citywest.html" aria-label="Case study – Saggart &amp; Citywest Together">Case study</a>
+                  </div>
+                </div>
+              </li>
+            </ul>
+            <a class="text-link selected-projects-all" href="#work">Browse all seven projects</a>
+          </section>
+          <div class="approach" role="group" aria-label="Areas of focus" data-focus-reveal>
         <section class="approach-software portfolio-section" id="work" aria-labelledby="software-title">
           <details class="accordion focus-overview hierarchy-panel approach-people" id="work-panel" name="portfolio-focus" data-section-disclosure>
-            <summary><div class="focus-label"><h2 id="software-title">Projects</h2><p>Explore these sample prototypes that are still under development. They combine interactive learning with local community development; social inclusion; anti-racism; raising awareness about Civil and Human Rights; ...and doggies</p></div><span class="accordion-icon" aria-hidden="true"></span></summary>
+            <summary><div class="focus-label"><h2 id="software-title">Projects</h2><p>Explore all seven projects, with more detail, case studies and interactive examples. These independent projects are at different stages of development.</p></div><span class="accordion-icon" aria-hidden="true"></span></summary>
             <div class="accordion-content hierarchy-content">
           <div class="featured-projects work-disclosure-list">
             <article class="featured-project featured-project--lead" aria-labelledby="featured-stopped-both-sides">
@@ -176,9 +224,9 @@
         
         <p>A social application for dog owners, with a React interface and a Django REST API.</p>
         <dl class="project-facts"><div><dt>My role</dt><dd>Frontend &amp; API development</dd></div><div><dt>Built with</dt><dd>React · Python · Django REST Framework</dd></div></dl>
-        <p class="project-scope">Interface preview: sample content and local drafting; accounts and live activity are unavailable.</p>
+        <p class="project-scope">The custom domain hosts the application on Heroku. The screenshot documents the separate static design preview, where accounts and live activity are disabled.</p>
         <a class="case-study-link" href="case-studies/spoodlespace.html">Read the case study</a>
-        <div class="project-links"><a class="text-link" href="https://spoodlespace.socialfabricsoftware.com/">Open interface preview</a></div>
+        <div class="project-links"><a class="text-link" href="https://spoodlespace.socialfabricsoftware.com/">Explore the live application</a><a class="source-link" href="https://samobrienolinger.github.io/spoodle-space-pp5/">Open design preview</a></div>
       </div>
     
                 </div>
@@ -461,6 +509,10 @@
                   <li><strong>Community-informed project development</strong><p>Scope a potential project with community partners, plan meaningful involvement and agree how to gather feedback and evaluate its usefulness.</p></li>
                 </ul>
               </section>
+              <div class="collaboration-cta">
+                <p>Have an idea or a practical information or learning need? We can discuss the audience, scope and whether a small prototype would be useful.</p>
+                <a class="button primary" href="mailto:samobrienolinger@gmail.com">Discuss a project</a>
+              </div>
               <button class="section-close" type="button" data-section-close hidden>
                 <span>Close Working together</span><span class="accordion-icon" aria-hidden="true"></span>
               </button>
