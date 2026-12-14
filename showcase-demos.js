@@ -148,7 +148,11 @@
       demo.querySelector('#community-topic-title').textContent = title;
       demo.querySelector('#community-topic-copy').textContent = copy;
       demo.querySelector('#community-topic-link').href = `https://saggart-citywest-together.socialfabricsoftware.com/learn.html#${topic}`;
-      demo.querySelector('#community-announcement').textContent = `${title}. ${copy}`;
+      // The initial text is already visible. Announce only a change
+      // requested by the visitor, including returning to the first topic.
+      if (demo.dataset.topic && demo.dataset.topic !== topic) {
+        demo.querySelector('#community-announcement').textContent = `${title}. ${copy}`;
+      }
       demo.dataset.topic = topic;
     };
     links.forEach(link => link.addEventListener('click', event => {

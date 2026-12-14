@@ -28,7 +28,9 @@ test('the first decision, local topics and perspective sample support keyboard r
   await expect(journey).toHaveJSProperty('open', false);
 
   const local = await openSample(page, 'community-demo');
+  await expect(local.getByRole('status')).toBeEmpty();
   await local.getByText('Transport', { exact: true }).click();
+  await expect(local.getByRole('status')).toContainText('The Luas Red Line');
   await expect(local.locator('[aria-current="true"]')).toHaveText('Transport');
   await expect(local.getByRole('heading')).toHaveText('The Luas Red Line');
   await expect(local.locator('#community-topic-link')).toHaveAttribute('href', /learn\.html#connections$/);
