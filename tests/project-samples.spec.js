@@ -115,10 +115,17 @@ test('project links and topic destinations survive without JavaScript', async ({
     await page.goto('./');
     await expect(page.locator('#selected-projects a[href^="https:"]')).toHaveCount(3);
     await page.locator('#work-panel > summary').click();
-    const local = await openSample(page, 'community-demo');
-    await expect(local.getByText('Transport', { exact: true })).toHaveAttribute('href', /learn\.html#connections$/);
+    // Check native disclosure state and link visibility without evaluating
+    // JavaScript properties in a scripting-disabled Firefox context.
+    const local = page.locator('#community-demo');
+    await page.locator('.work-disclosure:has(#community-demo) > summary').click();
+    await local.locator('summary').press('Enter');
+    await expect(local).toHaveAttribute('open', '');
+    const transport = local.getByRole('link', { name: 'Transport', exact: true });
+    await expect(transport).toBeVisible();
+    await expect(transport).toHaveAttribute('href', /learn\.html#connections$/);
     for (const project of await page.locator('.work-disclosure:has([data-sample])').all()) {
-      if (!await project.evaluate(el => el.open)) await project.locator(':scope > summary').click();
+      if (await project.getAttribute('open') === null) await project.locator(':scope > summary').click();
       await expect(project.locator('.project-links a').first()).toBeVisible();
     }
   } finally { await context.close(); }
