@@ -67,7 +67,7 @@
     answers.public = null;
     answers.garda = null;
     render();
-    roles[0].focus({ preventScroll: true });
+    roles[0].focus();
   });
   render();
 })();

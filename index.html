@@ -23,12 +23,15 @@
   <link rel="preload" href="assets/fonts/together-sans/TogetherSans-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css?v=20261212-navbar-wordmark-reflow">
   <link rel="stylesheet" href="pro-time.css?v=20261214-projects">
-  <link rel="stylesheet" href="perspective-mini.css?v=20261129">
+  <link rel="stylesheet" href="showcase-demos.css?v=20261129">
+  <link rel="stylesheet" href="perspective-mini.css?v=20261214-samples">
   <script src="font-readiness.js?v=20261128" defer></script>
   <script src="script.js?v=20261214-introduction" defer></script>
   <script src="contact-dropdown.js?v=20261203" defer></script>
   <script src="section-close.js?v=20261203-section-layout" defer></script>
-  <script src="perspective-mini.js?v=20261129" defer></script>
+  <script src="perspective-mini.js?v=20261214-samples" defer></script>
+  <script src="showcase-demos.js?v=20261214-samples" defer></script>
+  <script src="assets/demos/project-samples.js?v=20261214" defer></script>
   <script src="credentials-venn.js?v=20261128" defer></script>
   <script src="certificate.js?v=20261201-certificate-openers" defer></script>
   <script src="focus-reveal.js?v=20261130-section-hierarchy" defer></script>
@@ -161,8 +164,8 @@
 
         <a class="case-study-link" href="case-studies/stopped-both-sides.html">Read the case study</a>
         <div class="project-links"><a class="text-link" href="https://stopped-both-sides.socialfabricsoftware.com/">Explore the learning resource</a></div>
-        <details class="perspective-peek" id="perspective-peek">
-          <summary><strong>Try a small interaction</strong><span>One encounter. Switch perspective, choose a response, see the feedback.</span></summary>
+        <details class="perspective-peek" id="perspective-peek" data-sample>
+          <summary><strong>Try a sample encounter</strong><span>One encounter. Switch perspective, choose a response, see the feedback.</span></summary>
           <div class="peek-body">
             <p class="peek-scene">Alex is walking home after a late shift. A Garda asks where Alex is going; no reason to remain has been explained.</p>
             <div class="peek-roles" data-peek-roles role="group" aria-label="Choose an encounter perspective" hidden>
@@ -179,7 +182,7 @@
             </div>
             <div class="peek-feedback" data-peek-feedback role="status" aria-live="polite" hidden></div>
             <button class="peek-reset" type="button" data-peek-reset hidden>Start again</button>
-            <p class="peek-note">A simplified, fictional interaction study—not legal advice. <a href="https://github.com/SamOBrienOlinger/stopped-both-sides/blob/ddb0b31d0340841190449f648267b9fcb960cab5/encounters/counterparts.mjs">Encounter source</a> · <a href="https://github.com/SamOBrienOlinger/SamOBrienOlinger/blob/pro-time/perspective-mini.js">Preview code</a>.</p>
+            <p class="peek-note">This fictional sample does not provide legal advice.<br><a href="https://github.com/SamOBrienOlinger/stopped-both-sides/blob/ddb0b31d0340841190449f648267b9fcb960cab5/encounters/counterparts.mjs">Encounter source</a> · <a href="https://github.com/SamOBrienOlinger/SamOBrienOlinger/blob/pro-time/perspective-mini.js">Preview code</a>.</p>
             <noscript><p class="peek-note">The interactive choices need JavaScript. The complete experience is available through the project link above.</p></noscript>
           </div>
         </details>
@@ -205,6 +208,24 @@
 
         <a class="case-study-link" href="case-studies/saggart-citywest.html">Read the case study</a>
         <div class="project-links"><a class="text-link" href="https://saggart-citywest-together.socialfabricsoftware.com/">Explore the community resource</a></div>
+        <details class="perspective-peek" id="community-demo" data-sample>
+          <summary><strong>Explore a local topic</strong><span>Sample three sections of the neighbourhood guide.</span></summary>
+          <div class="peek-body">
+            <nav class="community-topics" aria-label="Sample local topics">
+              <a href="https://saggart-citywest-together.socialfabricsoftware.com/learn.html#place" data-community-topic="place">Place</a>
+              <a href="https://saggart-citywest-together.socialfabricsoftware.com/learn.html#connections" data-community-topic="connections">Transport</a>
+              <a href="https://saggart-citywest-together.socialfabricsoftware.com/learn.html#community" data-community-topic="community">Community</a>
+            </nav>
+            <div class="community-topic-content">
+              <span class="demo-label" id="community-topic-scope">Historic village</span>
+              <h4 id="community-topic-title">Saggart village</h4>
+              <p id="community-topic-copy">Saggart is an historic village in the foothills of the Dublin Mountains, south of the N7.</p>
+              <a id="community-topic-link" href="https://saggart-citywest-together.socialfabricsoftware.com/learn.html#place">Read the full topic</a>
+            </div>
+            <p class="sr-only" id="community-announcement" role="status" aria-atomic="true"></p>
+            <button class="peek-reset" type="button" id="community-reset" disabled>Reset topics</button>
+          </div>
+        </details>
       </div>
     
                 </div>
@@ -227,6 +248,36 @@
         <p class="project-scope">The custom domain hosts the application on Heroku. The screenshot documents the separate static design preview, where accounts and live activity are disabled.</p>
         <a class="case-study-link" href="case-studies/spoodlespace.html">Read the case study</a>
         <div class="project-links"><a class="text-link" href="https://spoodlespace.socialfabricsoftware.com/">Explore the live application</a><a class="source-link" href="https://samobrienolinger.github.io/spoodle-space-pp5/">Open design preview</a></div>
+        <details class="perspective-peek" id="draft-demo" data-sample>
+          <summary><strong>Preview a sample post</strong><span>Write about a fictional dog. Your draft stays on this page and is never published.</span></summary>
+          <div class="peek-body">
+            <div class="draft-demo">
+              <form id="draft-form" autocomplete="off">
+                <fieldset id="draft-fields" disabled>
+                  <legend class="sr-only">Local sample post</legend>
+                  <div class="draft-field">
+                    <label for="draft-title">Post title (required)</label>
+                    <input id="draft-title" type="text" maxlength="80" required placeholder="Pip’s first swim">
+                  </div>
+                  <div class="draft-field">
+                    <label for="draft-content">Story (optional)</label>
+                    <textarea id="draft-content" rows="3" maxlength="600" placeholder="Pip followed a stick into the lake…"></textarea>
+                  </div>
+                  <button class="demo-button" type="submit" id="draft-preview">Preview post</button>
+                </fieldset>
+              </form>
+              <section class="draft-result" id="draft-result" aria-labelledby="draft-result-title" tabindex="-1" hidden>
+                <span class="demo-label">Local preview</span>
+                <h4 id="draft-result-title"></h4>
+                <p id="draft-result-content"></p>
+                <button class="demo-button" type="button" id="draft-edit">Keep editing</button>
+              </section>
+              <button class="peek-reset" type="button" id="draft-reset" disabled>Clear draft</button>
+              <p class="sr-only" id="draft-announcement" role="status" aria-atomic="true"></p>
+              <noscript><p>Drafting requires JavaScript. You can still read the case study above.</p></noscript>
+            </div>
+          </div>
+        </details>
       </div>
     
                 </div>
@@ -246,6 +297,21 @@
                     <dl class="project-facts"><div><dt>My role</dt><dd>Independent project design, development &amp; educational content</dd></div><div><dt>Built with</dt><dd>React · TypeScript · Web technologies</dd></div></dl>
                     <a class="case-study-link" href="case-studies/journeys-to-ireland.html">Read the case study</a>
                     <div class="project-links"><a class="text-link" href="https://journeystoireland.socialfabricsoftware.com/">Explore the learning resource</a></div>
+                    <details class="perspective-peek" id="journey-demo" data-sample>
+                      <summary><strong>Try Kwame’s first decision</strong><span>A fictional journey from Ghana to Ireland.</span></summary>
+                      <div class="peek-body">
+                        <p class="peek-scene">Kwame Mensah is a civil engineer. He has a signed contract for a renewable energy project in Ireland. His employer wants him to start straight away.</p>
+                        <h4 id="journey-question">What should Kwame do before he books a flight?</h4>
+                        <div class="peek-choices" role="group" aria-labelledby="journey-question" hidden>
+                          <button type="button" aria-pressed="false" data-feedback="Kwame can check the role, pay, contract and employer against the official criteria before committing to travel.">Check whether the job meets the permit criteria.</button>
+                          <button type="button" aria-pressed="false" data-feedback="The offer confirms the job. Kwame still needs to check what permission he needs to work before making travel plans.">Rely on the signed contract alone.</button>
+                          <button type="button" aria-pressed="false" data-feedback="This puts the start date at risk. Kwame can ask the employer to allow time for the permit process.">Travel as a visitor and sort out the permit after starting.</button>
+                        </div>
+                        <div class="peek-feedback" role="status" hidden></div>
+                        <button class="peek-reset" type="button" hidden>Start again</button>
+                        <p class="peek-note">For current requirements, see the <a href="https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/permit-types/critical-skills-employment-permit/">official permit guidance</a>.</p>
+                      </div>
+                    </details>
                   </div>
                 </div>
               </details>
@@ -302,6 +368,18 @@
                           <div class="project-links">
                             <a class="text-link" href="https://know-yellowknife.socialfabricsoftware.com/" aria-label="Visit the website for Know Yellowknife">Visit the website</a>
                           </div>
+                          <details class="perspective-peek" id="sky-demo" data-sample>
+                            <summary><strong>See the Northern Lights</strong><span>Switch between daylight and an illustrated aurora.</span></summary>
+                            <div class="peek-body">
+                              <div class="peek-roles" role="group" aria-label="Yellowknife sky" hidden>
+                                <button type="button" data-sky="day" aria-pressed="true">Daylight</button>
+                                <button type="button" data-sky="aurora" aria-pressed="false">Aurora</button>
+                              </div>
+                              <div class="sky-scene" role="img" aria-label="Yellowknife skyline and lakes in daylight" hidden></div>
+                              <button class="peek-reset" type="button" hidden>Reset to daylight</button>
+                              <noscript><p>Use the project link above to explore the illustrated guide.</p></noscript>
+                            </div>
+                          </details>
                         </div>
                 </div>
               </details>

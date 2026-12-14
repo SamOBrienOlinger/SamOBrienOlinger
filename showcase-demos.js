@@ -158,7 +158,7 @@
     }));
     const reset = demo.querySelector('#community-reset');
     reset.disabled = false;
-    reset.addEventListener('click', () => { choose('place'); links[0].focus({ preventScroll: true }); });
+    reset.addEventListener('click', () => { choose('place'); links[0].focus(); });
     choose('place');
   }
 
