@@ -254,7 +254,6 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   @view-transition { navigation: none; }
   .portfolio-page :is(.button, .theme-toggle, .menu-toggle, .carousel-arrow):active { transform: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
-  .portfolio-page .hero #hero-title.is-revealing > span,
   .portfolio-page .focus-card-reveal,
   .portfolio-page .credentials-venn :is(.credential-circle, .credential-detail, .credential-overlap),
   .portfolio-page .featured-project-image { animation: none !important; transform: none !important; }
@@ -827,26 +826,6 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   }
 }
 
-/* Restore the October/November hero sequence, only after fonts have settled.
-   Without JS and when fonts stall, both text and image remain fully readable. */
-@media (prefers-reduced-motion: no-preference) {
-  html.hero-motion-ready .portfolio-page .hero #hero-title.is-revealing > span {
-    animation: hero-word-reveal 1s ease-out both;
-  }
-  html.hero-motion-ready .portfolio-page .hero #hero-title.is-revealing > span:nth-child(2) {
-    animation-delay: .1s;
-  }
-  html.hero-motion-ready .portfolio-page .hero #hero-title.is-revealing > span:nth-child(3) {
-    animation-delay: .2s;
-  }
-  html.hero-motion-ready .portfolio-page .hero-image {
-    animation: hero-image-reveal 1s ease-out both;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .portfolio-page .hero-image { animation: none !important; transform: none !important; }
-  .portfolio-page .hero #hero-title > span { animation: none !important; transform: none !important; opacity: 1 !important; }
-}
 @media print {
   .portfolio-page .hero { padding-block: 1rem; }
   .portfolio-page .hero-image { animation: none !important; }
@@ -1205,6 +1184,25 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   height: auto;
   aspect-ratio: 1045 / 691;
   object-fit: contain;
+}
+/* Pair the introduction only if there is space for readable copy, the
+   complete photograph and the actions. A rem-based container also responds
+   to enlarged text, even when the viewport width stays the same. */
+@media screen and (min-height: 46rem) {
+  @container paired-hero (min-width: 64rem) {
+    .portfolio-page.portfolio-home .hero-copy {
+      max-width: none;
+      grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
+      grid-template-areas: "message image";
+      gap: clamp(2rem, 4vw, 3.5rem);
+      align-items: center;
+      padding-top: 1rem;
+    }
+    .portfolio-page.portfolio-home .hero-image { width: 100%; align-self: center; }
+    .portfolio-page.portfolio-home .hero-message { gap: .75rem; }
+    .portfolio-page.portfolio-home .hero #hero-title { font-size: clamp(2.75rem, 3.75vw, 3.5rem); }
+    .portfolio-page.portfolio-home .hero #hero-title > span:last-child { color: var(--accent); }
+  }
 }
 /* On short phones let the wordmark and menu set the header height so the
    photo has room below the new links. Keep the original touch targets. */

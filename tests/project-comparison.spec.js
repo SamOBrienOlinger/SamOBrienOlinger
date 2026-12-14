@@ -43,3 +43,35 @@ test('one visit to selected work offers side-by-side thumbnails and usable proje
     })).toBe(true);
   }
 });
+
+test('the introduction preserves keyboard order, focus and image clearance at desktop and zoom widths', async ({ page }) => {
+  await page.goto('./');
+  await page.evaluate(() => window.portfolioFontReady);
+  const primary = page.getByRole('link', { name: 'Explore my work' });
+  const secondary = page.getByRole('link', { name: 'Work with me' });
+  for (const [width, height, split] of [[1024, 768, false], [1280, 650, false], [1366, 768, true],
+    [1440, 900, true], [720, 450, false]]) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await primary.focus();
+    await primary.press('Tab');
+    await expect(secondary).toBeFocused();
+    await secondary.press('Shift+Tab');
+    await expect(primary).toBeFocused();
+    for (const link of [primary, secondary]) {
+      await expect(link).toBeInViewport({ ratio: 1 });
+      await link.click({ trial: true });
+    }
+    const geometry = await page.locator('.hero').evaluate(hero => {
+      const photo = hero.querySelector('img').getBoundingClientRect();
+      const message = hero.querySelector('.hero-message').getBoundingClientRect();
+      return {
+        beside: photo.left > message.right && photo.top < message.bottom,
+        below: photo.top >= message.bottom,
+        clear: Math.min(photo.top, message.top) >= document.querySelector('.site-header').getBoundingClientRect().bottom
+          && Math.max(photo.bottom, message.bottom) <= innerHeight + 1
+      };
+    });
+    expect(geometry).toEqual({ beside: split, below: !split, clear: true });
+  }
+});

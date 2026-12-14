@@ -25,36 +25,6 @@
     });
   }
 
-  // Reveal the three hero words in sequence whenever the heading enters view.
-  // Text stays readable if JavaScript, IntersectionObserver or motion is unavailable.
-  const heroTitle = document.getElementById('hero-title');
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let heroObserver;
-  let heroMotionReady = false;
-  function syncHeroReveal() {
-    heroObserver?.disconnect();
-    heroTitle?.classList.remove('is-revealing');
-    if (!heroTitle || !heroMotionReady || reducedMotion.matches || !('IntersectionObserver' in window)) return;
-
-    heroObserver = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        entry.target.classList.toggle('is-revealing', entry.isIntersecting);
-      });
-    }, { rootMargin: '0px 0px -15% 0px', threshold: 0 });
-    heroObserver.observe(heroTitle);
-  }
-  // Do not fade essential text while webfonts are pending. A timed-out font
-  // fallback also stays readable rather than animating long after page load.
-  Promise.resolve(window.portfolioFontReady).then(() => {
-    if (document.documentElement.classList.contains('font-fallback')) return;
-    heroMotionReady = true;
-    document.documentElement.classList.add('hero-motion-ready');
-    syncHeroReveal();
-  });
-  syncHeroReveal();
-  if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', syncHeroReveal);
-  else reducedMotion.addListener(syncHeroReveal);
-
   // Budget the uncropped hero photograph from the actual message height.
   // The text remains in natural flow; tiny or zoomed viewports may scroll.
   const heroMessage = document.querySelector('.portfolio-home .hero-message');

@@ -45,11 +45,12 @@ async function heroGeometry(page) {
       }
       return element.scrollWidth <= element.clientWidth + 1;
     });
-    const boxes = [headingBox, ledeBox, imageBox, identityBox];
+    const actions = box(copy.querySelector('.hero-project-actions'));
+    const boxes = [headingBox, ledeBox, actions, imageBox, identityBox];
     const wordBoxes = Array.from(heading.children, box);
     const gap = (a, b) => Math.max(a.left - b.right, b.left - a.right, a.top - b.bottom, b.top - a.bottom);
     return {
-      heading: headingBox, lede: ledeBox, image: imageBox, identity: identityBox,
+      heading: headingBox, lede: ledeBox, image: imageBox, identity: identityBox, actions,
       viewportHeight: innerHeight,
       readable: [...textElements, photograph].every(readable),
       contained: boxes.every(rect => rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1
@@ -80,7 +81,7 @@ test.describe('headline, introduction and whale photograph', () => {
       'Check the hero width, text-size and theme matrix once per browser engine.');
   });
 
-  test('the complete photograph follows the text across phones, tablets and desktops', async ({ browser }, testInfo) => {
+  test('the complete photograph sits beside the introduction only when both fit', async ({ browser }, testInfo) => {
     test.setTimeout(90000);
     const context = await browser.newContext({ baseURL, isMobile: false, hasTouch: false, reducedMotion: 'reduce', colorScheme: 'light' });
     try {
@@ -92,7 +93,7 @@ test.describe('headline, introduction and whale photograph', () => {
       await expect.poll(() => page.locator('.hero-image img').evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true);
       await expect(page.locator('#hero-title > span')).toHaveText(['Curiosity', 'Creativity', 'Purpose']);
       for (const [width, height] of [[320, 568], [375, 667], [390, 844], [568, 320], [812, 375],
-        [768, 900], [1024, 768], [1044, 904], [1440, 900], [1758, 832]]) {
+        [768, 900], [1024, 768], [1044, 904], [1120, 768], [1280, 650], [1366, 768], [1440, 900], [1758, 832]]) {
         await page.setViewportSize({ width, height });
         for (const scale of [1, 2]) {
           await page.evaluate(value => { document.documentElement.style.fontSize = `${value * 100}%`; }, scale);
@@ -105,7 +106,14 @@ test.describe('headline, introduction and whale photograph', () => {
             expectReadableHero(metrics, phase, scale, !(width >= 512 && height <= 576));
             expect(metrics.heading.top, phase + ': headline follows identity').toBeGreaterThanOrEqual(metrics.identity.bottom - 1);
             expect(metrics.lede.top, phase + ': introduction follows the headline').toBeGreaterThanOrEqual(metrics.heading.bottom - 1);
-            expect(metrics.image.top, phase + ': entire photograph follows the introduction').toBeGreaterThanOrEqual(metrics.lede.bottom - 1);
+            expect(metrics.actions.top, phase).toBeGreaterThanOrEqual(metrics.lede.bottom - 1);
+            if (scale === 1 && width >= 1120 && height >= 736) {
+              expect(metrics.image.left, phase).toBeGreaterThan(metrics.actions.right);
+              expect(metrics.image.top, phase).toBeLessThan(metrics.heading.bottom);
+              expect(metrics.actions.bottom, phase).toBeLessThanOrEqual(height);
+            } else {
+              expect(metrics.image.top, phase + ': stacked photo follows both actions').toBeGreaterThanOrEqual(metrics.actions.bottom - 1);
+            }
             if (scale === 1) {
               await expect.poll(async () => (await heroGeometry(page)).image.bottom,
                 { message: phase + ': photograph fits within the initial viewport' }).toBeLessThanOrEqual(height + 1);
