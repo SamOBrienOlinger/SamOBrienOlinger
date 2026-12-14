@@ -636,16 +636,30 @@ html[data-theme="dark"] {
   .footer-inner { padding-block: .25rem; }
 }
 
-/* Approved horizontal Ogham wordmark, with contrast matched to footer surfaces. */
-.footer-credit { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem 1rem; min-width: 0; max-width: 100%; }
-.site-footer .footer-credit { flex: 1 1 34rem; }
-.footer-wordmark { display: block; width: min(100%, 28rem); max-width: 100%; min-width: 0; }
-.footer-wordmark img { display: block; width: 100%; height: auto; }
-.footer-wordmark .footer-wordmark-dark { display: none; }
-.site-footer .footer-wordmark .footer-wordmark-light, html[data-theme="dark"] .footer-wordmark .footer-wordmark-light { display: none; }
-.site-footer .footer-wordmark .footer-wordmark-dark, html[data-theme="dark"] .footer-wordmark .footer-wordmark-dark { display: block; }
+/* Site title: preserve the approved horizontal wordmark's proportions.
+   The brand link stays full-height and fits beside the mobile menu control. */
+.brand.brand--wordmark {
+  width: min(100%, 28rem);
+  max-width: 100%;
+  min-width: 0;
+}
+.brand--wordmark img { display: block; width: 100%; height: auto; }
+.brand--wordmark .brand-wordmark-dark { display: none; }
+html[data-theme="dark"] .brand--wordmark .brand-wordmark-light { display: none; }
+html[data-theme="dark"] .brand--wordmark .brand-wordmark-dark { display: block; }
+@media (min-width: 64rem) {
+  .brand.brand--wordmark {
+    /* A small flex basis leaves room for desktop navigation at 1024px.
+       Grow the image when space permits; allow the header to wrap at large text sizes. */
+    width: clamp(12rem, 27vw, 30rem);
+    max-width: min(100%, 30rem);
+    flex: 1 1 12rem;
+  }
+}
+.footer-credit { min-width: 0; max-width: 100%; }
+.site-footer .footer-credit { flex: 1 1 auto; }
 @media print {
-  .site-footer .footer-wordmark .footer-wordmark-light, html[data-theme="dark"] .footer-wordmark .footer-wordmark-light { display: block; }
-  .site-footer .footer-wordmark .footer-wordmark-dark, html[data-theme="dark"] .footer-wordmark .footer-wordmark-dark { display: none; }
+  html[data-theme="dark"] .brand--wordmark .brand-wordmark-light { display: block; }
+  html[data-theme="dark"] .brand--wordmark .brand-wordmark-dark { display: none; }
   .case-study-footer { background: white; }
 }
