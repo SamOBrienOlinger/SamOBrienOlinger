@@ -606,11 +606,16 @@ test('selected projects and collaboration are discoverable before expanding the 
     const card = cards.nth(index);
     await card.scrollIntoViewIfNeeded();
     await expect(card).toBeVisible();
-    await expect(card.locator('.selected-project-actions > a').first()).toHaveAttribute('href', 'https://' + targets[index][0] + '.socialfabricsoftware.com/');
-    await expect(card.locator('.selected-project-actions > a').last()).toHaveAttribute('href', 'case-studies/' + targets[index][1] + '.html');
+    const name = await card.locator('h3').innerText();
+    const actions = card.locator('.selected-project-actions > a');
+    await expect(actions).toHaveCount(2);
+    await expect(actions.first()).toHaveAccessibleName('Explore project – ' + name);
+    await expect(actions.last()).toHaveAccessibleName('Case study – ' + name);
+    await expect(actions.first()).toHaveAttribute('href', 'https://' + targets[index][0] + '.socialfabricsoftware.com/');
+    await expect(actions.last()).toHaveAttribute('href', 'case-studies/' + targets[index][1] + '.html');
     await expect.poll(() => card.locator('img').evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
-    await expect(card.locator('.selected-project-actions > a').first()).toBeVisible();
-    await expect(card.locator('.selected-project-actions > a').last()).toBeVisible();
+    await expect(actions.first()).toBeVisible();
+    await expect(actions.last()).toBeVisible();
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
   await page.getByRole('link', { name: 'Explore my work', exact: true }).click();

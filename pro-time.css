@@ -1206,6 +1206,14 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   aspect-ratio: 1045 / 691;
   object-fit: contain;
 }
+/* On short phones let the wordmark and menu set the header height so the
+   photo has room below the new links. Keep the original touch targets. */
+@media screen and (max-width: 63.999rem) and (max-height: 36rem) {
+  .portfolio-page.portfolio-home .header-inner {
+    min-height: auto;
+    grid-template-rows: auto;
+  }
+}
 /* Short, wide screens need fewer text rows. Keep the three words in
    their original order and let them wrap when zoom or space requires it. */
 @media screen and (min-width: 32rem) and (max-height: 36rem) {
@@ -1215,6 +1223,12 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
     --hero-image-min: 5rem;
   }
   .portfolio-page.portfolio-home .hero-message { gap: .25rem; }
+  .portfolio-page.portfolio-home .hero-introduction {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: .75rem;
+  }
   .portfolio-page.portfolio-home .hero .lede { max-width: 100%; line-height: 1.35; }
   .portfolio-page.portfolio-home .hero #hero-title {
     display: flex;
@@ -1274,6 +1288,14 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   min-height: 2.75rem;
   padding: .5rem .85rem;
   gap: .5rem;
+}
+/* Fit both actions on one line on narrow phones, allowing them to wrap
+   naturally when visitors enlarge the text. */
+@media screen and (max-width: 22rem) {
+  .portfolio-page.portfolio-home .hero-project-actions .button {
+    padding-inline: .5rem;
+    font-size: .9375rem;
+  }
 }
 .portfolio-page .selected-projects {
   margin-block: 0 clamp(1.75rem, 3vw, 2.5rem);

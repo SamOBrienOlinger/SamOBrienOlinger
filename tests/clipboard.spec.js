@@ -3,12 +3,10 @@ const { test, expect } = require('@playwright/test');
 test('selected page text copies and pastes without HTML or file attachments', async ({ page }) => {
   await page.goto('./');
   const text = (await page.locator('.lede').textContent()).trim();
-  await page.evaluate(text => {
-    const node = document.querySelector('.lede').firstChild;
-    const start = node.textContent.indexOf(text);
+  await page.evaluate(() => {
+    // The introduction spans a bold opening sentence and a text node.
     const range = document.createRange();
-    range.setStart(node, start);
-    range.setEnd(node, start + text.length);
+    range.selectNodeContents(document.querySelector('.lede'));
     window.getSelection().removeAllRanges();
     window.getSelection().addRange(range);
     window.addEventListener('copy', event => {
@@ -19,7 +17,7 @@ test('selected page text copies and pastes without HTML or file attachments', as
         text: event.clipboardData.getData('text/plain')
       };
     }, { once: true });
-  }, text);
+  });
 
   const modifier = process.platform === 'darwin' ? 'Meta' : 'Control';
   await page.keyboard.press(`${modifier}+C`);

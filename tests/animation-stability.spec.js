@@ -180,10 +180,11 @@ test('completed Venn circles stay settled through height changes while an edge r
     await Promise.all(element.getAnimations({ subtree: true }).map(animation => animation.finished));
   });
   // Keep the completed graphic partly visible, then mimic browser chrome changing height.
-  await figure.evaluate(element => {
+  const showEdge = fraction => figure.evaluate((element, fraction) => {
     const rect = element.querySelector('svg').getBoundingClientRect();
-    window.scrollBy({ top: rect.top - (innerHeight - rect.height * .3), behavior: 'instant' });
-  });
+    window.scrollBy({ top: rect.top - (innerHeight - rect.height * fraction), behavior: 'instant' });
+  }, fraction);
+  await showEdge(.3);
   const observe = duration => figure.evaluate(async (element, duration) => {
     const samples = [];
     const started = performance.now();
@@ -211,12 +212,20 @@ test('completed Venn circles stay settled through height changes while an edge r
   expect(baseline.circles).toHaveLength(4);
   expect(baseline.circles.map(circle => circle.opacity)).toEqual([1, 1, 1, 1]);
   const originalViewport = page.viewportSize();
-  await page.setViewportSize({ ...originalViewport, height: Math.round(baseline.top + baseline.height * .1) });
-  const smaller = await observe(250);
+  // The hero above the diagram also resizes with the viewport. Keep the
+  // first frame for the stability checks, then place the edge using the
+  // new geometry so we actually cross the 25% visibility threshold.
+  const resize = async (height, fraction, duration) => {
+    await page.setViewportSize({ ...originalViewport, height });
+    const reflow = await observe(0);
+    await showEdge(fraction);
+    return reflow.concat(await observe(duration));
+  };
+  const smaller = await resize(Math.round(baseline.top + baseline.height * .1), .1, 250);
   expect(smaller.at(-1).visible, 'The graphic must remain visible below the former reset threshold').toBeGreaterThan(0);
   expect(smaller.at(-1).visible).toBeLessThan(.15);
-  await page.setViewportSize(originalViewport);
-  const restored = await observe(1200);
+  const restored = await resize(originalViewport.height, .3, 1200);
+  expect(restored.at(-1).visible).toBeGreaterThan(.25);
   for (const sample of [...smaller, ...restored]) {
     expect(sample.visible).toBeGreaterThan(0);
     sample.circles.forEach((circle, index) => {
