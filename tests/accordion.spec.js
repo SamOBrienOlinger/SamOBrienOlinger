@@ -100,7 +100,7 @@ test('Projects retains nested disclosures and fits enlarged text', async ({ page
   await summary.press('Space');
   await expect(content).toBeVisible();
   await expect(project).toHaveAttribute('open', '');
-  const workLink = page.getByRole('navigation', { name: 'Primary', exact: true }).getByRole('link', { name: 'Projects', exact: true });
+  const workLink = page.getByRole('navigation', { name: 'Primary', exact: true }).getByRole('link', { name: 'All projects', exact: true });
   for (let attempt = 0; attempt < 2; attempt++) {
     await summary.click();
     await expect(content).toBeHidden();

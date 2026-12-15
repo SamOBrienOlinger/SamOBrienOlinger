@@ -176,7 +176,7 @@ test('Background icon reveals the Venn without JavaScript', async ({ browser }) 
 test('Projects, Background and Working together are collapsed primary panels with Research and Experience nested', async ({ page }) => {
   await page.goto('./');
   const nav = page.locator('#site-nav');
-  await expect(nav.locator('a[href^="#"]')).toHaveText(['Home', 'Projects', 'Background', 'Working together']);
+  await expect(nav.locator('a[href^="#"]')).toHaveText(['Home', 'All projects', 'Background', 'Working together']);
   await expect(nav.locator('#contact > summary')).toHaveText('Contact');
   expect(await page.locator('[data-focus-reveal] > section.portfolio-section').evaluateAll(sections => sections.map(section => section.id)))
     .toEqual(['work', 'approach', 'working-together']);

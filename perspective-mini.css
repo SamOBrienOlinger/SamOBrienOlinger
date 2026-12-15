@@ -1,4 +1,4 @@
-/* One optional interactive detail in the existing selected-work presentation. */
+/* Shared controls for the optional samples inside the project catalogue. */
 .perspective-peek { margin-top: 1.4rem; padding-top: .25rem; border-top: 1px solid var(--line); font-size: .93rem; }
 .perspective-peek summary { cursor: pointer; padding: .85rem .1rem; min-height: 44px; color: var(--ink); }
 .perspective-peek summary strong { font-weight: 650; }
@@ -22,6 +22,58 @@
 .peek-feedback { margin: .9rem 0 0; padding: .85rem 1rem; border-left: 3px solid var(--accent); background: var(--soft); color: var(--ink); line-height: 1.55; }
 .peek-reset { margin-top: .85rem; padding-inline: .7rem; border: 0; background: transparent; text-decoration: underline; text-underline-offset: .18em; }
 .peek-note { margin: .85rem 0 0; color: var(--muted); font-size: .82rem; line-height: 1.55; }
-.peek-note a { color: var(--accent); }
+.peek-note a { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; color: var(--accent); text-decoration: underline; text-underline-offset: .2em; }
 .peek-roles[hidden], .peek-choices[hidden], .peek-feedback[hidden], .peek-reset[hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) { .peek-roles button, .peek-choices button, .peek-reset { transition: none; } }
+
+[data-sample] :is(button, input, textarea, .community-topics a) {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}
+[data-sample] :is(input, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+[data-sample] :is(.peek-roles, .peek-choices, .community-topics) { margin-block: .8rem; }
+[data-sample] :is(.peek-roles, .peek-choices, .community-topics) > :is(button, a) {
+  border-color: var(--muted);
+  transition: border-color .15s ease, box-shadow .18s ease;
+}
+[data-sample] :is([aria-pressed="true"], [aria-current="true"]) {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+[data-sample] h4 { margin: .5rem 0; font-size: 1.125rem; line-height: 1.4; }
+[data-sample] .peek-reset { padding-inline: .5rem; }
+[data-sample] :disabled { display: none; }
+[data-sample] .draft-result { padding: .8rem; }
+[data-sample] .draft-field { grid-template-columns: minmax(0, 1fr); }
+[data-sample] .community-topic-content > a { display: inline-block; padding-block: .65rem; }
+.sky-scene {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1400 / 798;
+  border-radius: .65rem;
+  overflow: hidden;
+  background: var(--soft);
+}
+.sky-scene::before, .sky-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-size: 100% 100%;
+}
+.sky-scene::before { background-image: url("assets/images/projects/hero-yellowknife-20261104.webp"); }
+.sky-scene::after { background-image: url("assets/images/demos/yellowknife-sky.svg"); opacity: 0; }
+.sky-scene.is-night::before { filter: brightness(.48) saturate(.8); }
+.sky-scene.is-night::after { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .sky-scene::before { transition: filter .25s ease; }
+  .sky-scene::after { transition: opacity .25s ease; }
+}
+@media (forced-colors: active) {
+  [data-sample] :is([aria-pressed="true"], [aria-current="true"]) { border: 2px solid Highlight; }
+  [data-sample] :focus-visible { outline-color: Highlight; }
+}

@@ -77,7 +77,7 @@ test('section choices, identity and contact are available before expanding proje
   await expect(page.locator('.hero .hero-project-actions > a')).toHaveText(['Explore my work', 'Work with me']);
   const menu = page.locator('.menu-toggle');
   if (await menu.isVisible() && await menu.getAttribute('aria-expanded') !== 'true') await menu.click();
-  await page.getByRole('navigation', { name: 'Primary', exact: true }).getByRole('link', { name: 'Projects', exact: true }).click();
+  await page.getByRole('navigation', { name: 'Primary', exact: true }).getByRole('link', { name: 'All projects', exact: true }).click();
   await expect(page).toHaveURL(/#work$/);
   await expect(page.locator('#work')).toBeFocused();
   await expect(page.locator('#software-panel')).toHaveCount(0);
@@ -202,7 +202,7 @@ test('each selected case study loads its image and returns to selected work', as
     await expect(page.locator('#evidence')).toHaveCount(1);
     await expect(page.locator('.case-study-toc a[href="#evidence"]')).toHaveCount(1);
     await expect(page.locator('#evidence a[href*="/actions/runs/48966685924/attempts/2"]')).toHaveCount(1);
-    await expect(page.locator('.case-study-nav > a')).toHaveText(['Home', 'Projects', 'Background', 'Working together', 'Contact']);
+    await expect(page.locator('.case-study-nav > a')).toHaveText(['Home', 'All projects', 'Background', 'Working together', 'Contact']);
     expect(await page.locator('.case-study-nav > a').evaluateAll(links => links.map(link => link.getAttribute('href'))))
       .toEqual(['../index.html#top', '../index.html#work', '../index.html#approach', '../index.html#working-together', '../index.html#contact']);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), title).toBe(true);

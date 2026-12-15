@@ -254,7 +254,6 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   @view-transition { navigation: none; }
   .portfolio-page :is(.button, .theme-toggle, .menu-toggle, .carousel-arrow):active { transform: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
-  .portfolio-page .hero #hero-title.is-revealing > span,
   .portfolio-page .focus-card-reveal,
   .portfolio-page .credentials-venn :is(.credential-circle, .credential-detail, .credential-overlap),
   .portfolio-page .featured-project-image { animation: none !important; transform: none !important; }
@@ -827,26 +826,6 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   }
 }
 
-/* Restore the October/November hero sequence, only after fonts have settled.
-   Without JS and when fonts stall, both text and image remain fully readable. */
-@media (prefers-reduced-motion: no-preference) {
-  html.hero-motion-ready .portfolio-page .hero #hero-title.is-revealing > span {
-    animation: hero-word-reveal 1s ease-out both;
-  }
-  html.hero-motion-ready .portfolio-page .hero #hero-title.is-revealing > span:nth-child(2) {
-    animation-delay: .1s;
-  }
-  html.hero-motion-ready .portfolio-page .hero #hero-title.is-revealing > span:nth-child(3) {
-    animation-delay: .2s;
-  }
-  html.hero-motion-ready .portfolio-page .hero-image {
-    animation: hero-image-reveal 1s ease-out both;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .portfolio-page .hero-image { animation: none !important; transform: none !important; }
-  .portfolio-page .hero #hero-title > span { animation: none !important; transform: none !important; opacity: 1 !important; }
-}
 @media print {
   .portfolio-page .hero { padding-block: 1rem; }
   .portfolio-page .hero-image { animation: none !important; }
@@ -1206,6 +1185,25 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   aspect-ratio: 1045 / 691;
   object-fit: contain;
 }
+/* Pair the introduction only if there is space for readable copy, the
+   complete photograph and the actions. A rem-based container also responds
+   to enlarged text, even when the viewport width stays the same. */
+@media screen and (min-height: 46rem) {
+  @container paired-hero (min-width: 64rem) {
+    .portfolio-page.portfolio-home .hero-copy {
+      max-width: none;
+      grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
+      grid-template-areas: "message image";
+      gap: clamp(2rem, 4vw, 3.5rem);
+      align-items: center;
+      padding-top: 1rem;
+    }
+    .portfolio-page.portfolio-home .hero-image { width: 100%; align-self: center; }
+    .portfolio-page.portfolio-home .hero-message { gap: .75rem; }
+    .portfolio-page.portfolio-home .hero #hero-title { font-size: clamp(2.75rem, 3.75vw, 3.5rem); }
+    .portfolio-page.portfolio-home .hero #hero-title > span:last-child { color: var(--accent); }
+  }
+}
 /* On short phones let the wordmark and menu set the header height so the
    photo has room below the new links. Keep the original touch targets. */
 @media screen and (max-width: 63.999rem) and (max-height: 36rem) {
@@ -1379,7 +1377,7 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   min-height: 2.75rem;
   padding-inline: .25rem;
 }
-.portfolio-page .selected-project-card :focus-visible { outline-offset: -2px; }
+.portfolio-page .selected-project-card :focus-visible { outline-offset: 3px; }
 .portfolio-page .selected-projects-all { margin-top: .65rem; }
 .portfolio-page .collaboration-cta {
   display: grid;
@@ -1392,6 +1390,31 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
 .portfolio-page .collaboration-cta p { max-width: 65ch; margin: 0; color: var(--muted); }
 @media screen and (min-width: 58rem) {
   .portfolio-page .selected-project-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* A single-column card needs only a thumbnail. Keep the two links in
+   document order and let them wrap independently at larger text sizes. */
+@media screen and (width < 58rem) {
+  .portfolio-page .selected-projects { margin-top: 1.25rem; }
+  .portfolio-page :is(.selected-projects-intro, .selected-project-category) { display: none; }
+  .portfolio-page .selected-projects h2 { margin-bottom: .85rem; }
+  .portfolio-page .selected-project-card {
+    display: grid;
+    grid-template-columns: min(26%, 6.5rem) minmax(0, 1fr);
+    gap: .65rem .8rem;
+    align-items: center;
+    padding: clamp(.8rem, 3.8vw, 1.15rem);
+  }
+  .portfolio-page .selected-project-card > img { border-radius: .45rem; }
+  .portfolio-page .selected-project-content { display: contents; }
+  .portfolio-page .selected-project-content > :is(p, .selected-project-actions) { grid-column: 1 / -1; }
+  .portfolio-page .selected-project-content p { line-height: 1.45; }
+  .portfolio-page .selected-project-actions { padding: 0; gap: .25rem .6rem; }
+  .portfolio-page .selected-project-actions .button { padding-inline: .65rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .portfolio-home :is(.hero-project-actions, .selected-project-actions) a {
+    transition: background-color .15s ease, border-color .15s ease, text-decoration-color .15s ease;
+  }
 }
 @media print {
   .portfolio-page .selected-project-card { break-inside: avoid; }

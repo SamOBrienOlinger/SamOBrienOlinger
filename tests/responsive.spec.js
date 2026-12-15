@@ -26,11 +26,11 @@ test('mobile navigation and project layouts remain usable', async ({ page }) => 
     expect(box.height, box.label + ' height').toBeGreaterThanOrEqual(44);
   }
   const nav = page.getByRole('navigation', { name: 'Primary', exact: true });
-  for (const name of ['Home', 'Projects', 'Background', 'Working together']) {
+  for (const name of ['Home', 'All projects', 'Background', 'Working together']) {
     await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
   }
   await expect(page.locator('#contact > summary')).toBeVisible();
-  await nav.getByRole('link', { name: 'Projects', exact: true }).click();
+  await nav.getByRole('link', { name: 'All projects', exact: true }).click();
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('#work')).toBeFocused();
   await expect(page.locator('#work-panel')).toHaveAttribute('open', '');
@@ -218,6 +218,7 @@ test('layout reflows from a small phone to desktop', async ({ page }, testInfo) 
       const projectCopy = box('#featured-saggart-citywest-panel .featured-project-copy');
       return {
         heroBelowText: heroImage.top >= lede.bottom - 1,
+        heroBesideText: heroImage.left > lede.right && heroImage.top < lede.bottom,
         projectSideBySide: projectImage.right < projectCopy.left && projectCopy.top < projectImage.bottom,
         featuredContained: Array.from(document.querySelectorAll('.featured-project')).every(card => {
           const rect = card.getBoundingClientRect();
@@ -233,7 +234,7 @@ test('layout reflows from a small phone to desktop', async ({ page }, testInfo) 
       await expect(page.locator('.menu-toggle')).toBeVisible();
       expect(layout.projectSideBySide).toBe(false);
     }
-    expect(layout.heroBelowText, `${width}px: full photograph follows the introduction`).toBe(true);
+    expect(width >= 1120 ? layout.heroBesideText : layout.heroBelowText, `${width}px: responsive introduction`).toBe(true);
     expect(layout.featuredContained, `${width}px: selected projects remain within the page`).toBe(true);
   }
 });
@@ -295,36 +296,28 @@ test('closed overview cards reflow cleanly across phone, tablet, laptop and wide
       expect(layout.cards[1].top, width + ': first cards stack').toBeGreaterThanOrEqual(layout.cards[0].bottom - 2);
       expect(layout.cards[2].top, width + ': last cards stack').toBeGreaterThanOrEqual(layout.cards[1].bottom - 2);
     }
-    expect(layout.photo.top, width + ': image comes below headline').toBeGreaterThanOrEqual(layout.heading.bottom - 1);
+    if (width >= 1120) expect(layout.photo.left, width + ': image beside headline').toBeGreaterThan(layout.heading.right);
+    else expect(layout.photo.top, width + ': image comes below headline').toBeGreaterThanOrEqual(layout.heading.bottom - 1);
     expect(layout.minHeight, width + ': page fills tall viewports').toBeGreaterThanOrEqual(898);
   }
 });
 
-test('historic hero-word and whale-photo entrances respect motion preferences', async ({ page }, testInfo) => {
-  test.skip(!['Android Chrome 360', 'iOS WebKit 375', 'Desktop Firefox'].includes(testInfo.project.name),
-    'Check the original hero sequence once per browser engine.');
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
+test('the introduction stays readable on entry and return in either motion mode', async ({ page }) => {
   await page.goto('./');
-  await expect.poll(() => page.locator('html').evaluate(element => element.classList.contains('hero-motion-ready'))).toBe(true);
-  await expect(page.locator('#hero-title')).toHaveClass(/is-revealing/);
-  const motion = await page.evaluate(() => ({
-    words: [...document.querySelectorAll('#hero-title > span')].map(element => {
-      const style = getComputedStyle(element);
-      return { animation: style.animationName, duration: style.animationDuration, delay: style.animationDelay };
-    }),
-    image: getComputedStyle(document.querySelector('.hero-image')).animationName
-  }));
-  expect(motion.words.map(word => word.animation)).toEqual(['hero-word-reveal', 'hero-word-reveal', 'hero-word-reveal']);
-  expect(motion.words.map(word => word.duration)).toEqual(['1s', '1s', '1s']);
-  expect(motion.words.map(word => word.delay)).toEqual(['0s', '0.1s', '0.2s']);
-  expect(motion.image).toBe('hero-image-reveal');
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  const reduced = await page.evaluate(() => ({
-    words: [...document.querySelectorAll('#hero-title > span')].map(element => getComputedStyle(element).animationName),
-    image: getComputedStyle(document.querySelector('.hero-image')).animationName
-  }));
-  expect(reduced.words).toEqual(['none', 'none', 'none']);
-  expect(reduced.image).toBe('none');
+  await page.evaluate(() => window.portfolioFontReady);
+  for (const reducedMotion of ['no-preference', 'reduce']) {
+    await page.emulateMedia({ reducedMotion });
+    await page.evaluate(() => {
+      window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' });
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    });
+    const hero = page.locator('.hero');
+    expect(await hero.evaluate(el => el.getAnimations({ subtree: true }).map(animation => animation.animationName))).toEqual([]);
+    for (const element of await hero.locator('#hero-title > span, .hero-image, .actions a').all()) {
+      await expect(element).toHaveCSS('opacity', '1');
+      await expect(element).toHaveCSS('animation-name', 'none');
+    }
+  }
 });
 
 test('Contact dropdown fits phones, tablets, and wide desktops without a footer strip', async ({ page }, testInfo) => {
