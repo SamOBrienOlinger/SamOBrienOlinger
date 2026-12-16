@@ -267,6 +267,23 @@ test.describe('navigation startup', () => {
     await expect(link).toBeVisible();
   });
 
+  test('focus leaving just before handover still dismisses the menu', async ({ page }) => {
+    // Put the final focus change and the application's first statement in the
+    // same frame so this race does not depend on network or rendering speed.
+    await page.route(application, async route => {
+      const response = await route.fetch();
+      const moveFocus = `document.querySelector('.menu-toggle').click();
+        document.querySelector('#site-nav > a').focus();
+        document.querySelector('main').focus();`;
+      await route.fulfill({ response, body: moveFocus + '\n' + await response.text() });
+    });
+    await page.goto('./');
+    await expect(page.locator('.theme-toggle')).not.toHaveAttribute('hidden', '');
+    await expect(page.locator('main')).toBeFocused();
+    await expect(page.locator('.menu-toggle')).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('#site-nav')).toBeHidden();
+  });
+
   test('the menu and Contact work if the application request fails', async ({ page }) => {
     let blocked = false;
     await page.route(application, route => {

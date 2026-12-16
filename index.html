@@ -141,11 +141,13 @@
         setMenu(false);
       });
       let focusFrame;
+      function checkFocus() {
+        focusFrame = undefined;
+        if (!header.contains(document.activeElement)) setMenu(false);
+      }
       listen(header, 'focusout', () => {
         cancelAnimationFrame(focusFrame);
-        focusFrame = requestAnimationFrame(() => {
-          if (!header.contains(document.activeElement)) setMenu(false);
-        });
+        focusFrame = requestAnimationFrame(checkFocus);
       });
       listen(desktop, 'change', () => {
         const focus = desktop.matches ? document.activeElement === button : nav.contains(document.activeElement);
@@ -154,7 +156,11 @@
       });
       listen(window, 'resize', measure);
       header.releaseEarlyNavigation = () => {
-        cancelAnimationFrame(focusFrame);
+        // The new listeners cannot observe a focus change that already happened.
+        if (focusFrame !== undefined) {
+          cancelAnimationFrame(focusFrame);
+          checkFocus();
+        }
         for (const remove of cleanup) remove();
         delete header.releaseEarlyNavigation;
       };
