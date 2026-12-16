@@ -249,9 +249,13 @@
     }
   }
 
-  // Enhance only after keyboard, touch and breakpoint handlers are ready.
-  menuButton.hidden = false;
-  header.classList.add('nav-ready');
+  // Keep the visitor's open state and focus when the full handlers take over.
+  // Other pages and the inline-script fallback still need the initial setup.
+  if (header.releaseEarlyNavigation) header.releaseEarlyNavigation();
+  else {
+    menuButton.hidden = false;
+    header.classList.add('nav-ready');
+  }
   measureHeader();
   if ('ResizeObserver' in window) new ResizeObserver(measureHeader).observe(header);
 
