@@ -172,3 +172,152 @@ test('the wordmark and navigation stay clear, contained and usable as the header
     }
   }
 });
+
+// Withhold the deferred script until the browser has actually rendered the header.
+// Reuse the two extra phone profiles for the single-column navigation layout.
+test.describe('navigation startup', () => {
+  test.use({ viewport: { width: 720, height: 450 } });
+  const application = /\/script\.js(?:\?|$)/;
+
+  async function duringStartup(page, check) {
+    let release;
+    const gate = new Promise(resolve => { release = resolve; });
+    let intercepted = false;
+    await page.route(application, async route => {
+      intercepted = true;
+      await gate;
+      await route.continue();
+    });
+    try {
+      await page.goto('./', { waitUntil: 'commit' });
+      await expect.poll(() => intercepted).toBe(true);
+      await expect(page.locator('.hero')).toBeVisible();
+      await check();
+    } finally {
+      release();
+    }
+    await page.waitForLoadState('load');
+    await expect(page.locator('.theme-toggle')).not.toHaveAttribute('hidden', '');
+  }
+
+  const geometry = page => page.evaluate(async () => {
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    return {
+      header: document.querySelector('[data-header]').getBoundingClientRect().height,
+      main: document.querySelector('main').getBoundingClientRect().top + scrollY,
+      hero: document.querySelector('.hero').getBoundingClientRect().top + scrollY
+    };
+  });
+
+  test('the closed menu keeps the header and hero stable', async ({ page }, testInfo) => {
+    const name = testInfo.project.name;
+    if (['Android Chrome 412', 'iOS WebKit 393'].includes(name)) {
+      await page.setViewportSize({ width: 320, height: 640 });
+    } else if (['Desktop Chrome', 'Desktop WebKit'].includes(name)) {
+      await page.setViewportSize({ width: 1023, height: 768 });
+    }
+    const menu = page.locator('.menu-toggle');
+    const nav = page.locator('#site-nav');
+    let before;
+    await duringStartup(page, async () => {
+      before = await geometry(page);
+      await expect(menu).toBeVisible();
+      await expect(nav).toBeHidden();
+      await menu.press('Enter');
+      await expect(menu).toHaveAttribute('aria-expanded', 'true');
+      await expect(nav.getByRole('link', { name: 'All projects' })).toBeVisible();
+      const contact = nav.locator('#contact > summary');
+      await contact.press('Enter');
+      await expect(nav.locator('a[href^="mailto:"]')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(contact).toBeFocused();
+      await expect(nav.locator('#contact')).not.toHaveAttribute('open', '');
+      await expect(nav).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(menu).toBeFocused();
+      await expect(nav).toBeHidden();
+    });
+    const after = await geometry(page);
+    for (const key of Object.keys(before)) {
+      expect(Math.abs(after[key] - before[key]), key).toBeLessThanOrEqual(1);
+    }
+    await menu.click();
+    await expect(menu).toHaveAttribute('aria-expanded', 'true');
+    await expect(nav).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeFocused();
+    await expect(nav).toBeHidden();
+  });
+
+  test('an open menu retains focus and closes with one click after handover', async ({ page }) => {
+    const menu = page.locator('.menu-toggle');
+    const link = page.locator('#site-nav > a[href="#work"]');
+    await duringStartup(page, async () => {
+      await menu.press('Enter');
+      await link.focus();
+      await expect(link).toBeFocused();
+    });
+    await expect(menu).toHaveAttribute('aria-expanded', 'true');
+    await expect(link).toBeFocused();
+    await menu.click();
+    await expect(menu).toHaveAttribute('aria-expanded', 'false');
+    await expect(link).toBeHidden();
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await expect(menu).toBeHidden();
+    await expect(link).toBeVisible();
+  });
+
+  test('focus leaving just before handover still dismisses the menu', async ({ page }) => {
+    // Put the final focus change and the application's first statement in the
+    // same frame so this race does not depend on network or rendering speed.
+    await page.route(application, async route => {
+      const response = await route.fetch();
+      const moveFocus = `document.querySelector('.menu-toggle').click();
+        document.querySelector('#site-nav > a').focus();
+        document.querySelector('main').focus();`;
+      await route.fulfill({ response, body: moveFocus + '\n' + await response.text() });
+    });
+    await page.goto('./');
+    await expect(page.locator('.theme-toggle')).not.toHaveAttribute('hidden', '');
+    await expect(page.locator('main')).toBeFocused();
+    await expect(page.locator('.menu-toggle')).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('#site-nav')).toBeHidden();
+  });
+
+  test('the menu and Contact work if the application request fails', async ({ page }) => {
+    let blocked = false;
+    await page.route(application, route => {
+      blocked = true;
+      return route.abort();
+    });
+    await page.goto('./');
+    expect(blocked).toBe(true);
+    const menu = page.locator('.menu-toggle');
+    const nav = page.locator('#site-nav');
+    await menu.press('Enter');
+    await expect(nav.getByRole('link', { name: 'All projects' })).toBeVisible();
+    const contact = nav.locator('#contact > summary');
+    await contact.press('Enter');
+    await expect(nav.locator('a[href^="mailto:"]')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(nav.locator('#contact')).not.toHaveAttribute('open', '');
+    await expect(contact).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeFocused();
+    await expect(nav).toBeHidden();
+  });
+
+  test.describe('without JavaScript', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('all four destinations and native Contact remain accessible', async ({ page }) => {
+      await page.goto('./');
+      const nav = page.locator('#site-nav');
+      await expect(page.locator('.menu-toggle')).toBeHidden();
+      await expect(nav.locator(':scope > a')).toHaveCount(4);
+      for (const link of await nav.locator(':scope > a').all()) await expect(link).toBeVisible();
+      await nav.locator('#contact > summary').press('Enter');
+      await expect(nav.locator('a[href^="mailto:"]')).toBeVisible();
+    });
+  });
+});

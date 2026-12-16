@@ -26,7 +26,7 @@
   <link rel="stylesheet" href="showcase-demos.css?v=20261129">
   <link rel="stylesheet" href="perspective-mini.css?v=20261214-samples">
   <script src="font-readiness.js?v=20261128" defer></script>
-  <script src="script.js?v=20261214-introduction" defer></script>
+  <script src="script.js?v=20261216-nav-startup" defer></script>
   <script src="contact-dropdown.js?v=20261203" defer></script>
   <script src="section-close.js?v=20261203-section-layout" defer></script>
   <script src="perspective-mini.js?v=20261214-samples" defer></script>
@@ -79,6 +79,96 @@
       </nav>
     </div>
   </header>
+  <!-- Wire essential navigation before the main content can be painted.
+       If scripting is unavailable the original visible links remain usable. -->
+  <script>
+    (() => {
+      const header = document.querySelector('[data-header]');
+      const button = header.querySelector('.menu-toggle');
+      const nav = header.querySelector('#site-nav');
+      if (!button || !nav || !window.matchMedia) return;
+      const desktop = matchMedia('(min-width: 64rem)');
+      if (!desktop.addEventListener) return;
+      const label = button.querySelector('[data-menu-label]');
+      const contact = nav.querySelector('#contact');
+      const expanded = () => button.getAttribute('aria-expanded') === 'true';
+      // Remove only these temporary handlers, even on browsers without signal support.
+      const cleanup = [];
+      function listen(target, type, listener) {
+        target.addEventListener(type, listener);
+        cleanup.push(() => target.removeEventListener(type, listener));
+      }
+      function measure() {
+        if (!expanded()) document.documentElement.style.setProperty(
+          '--header-height', Math.ceil(header.getBoundingClientRect().height) + 'px');
+      }
+      function setMenu(open, focus = false) {
+        open = open && !desktop.matches;
+        if (!open && contact) contact.open = false;
+        button.setAttribute('aria-expanded', String(open));
+        nav.classList.toggle('is-open', open);
+        if (label) label.textContent = open ? 'Close' : 'Menu';
+        if (focus) button.focus();
+        measure();
+      }
+      listen(button, 'click', () => setMenu(!expanded()));
+      listen(document, 'keydown', event => {
+        if (event.key !== 'Escape') return;
+        // The native Contact disclosure can open before contact-dropdown.js runs.
+        if (contact?.open && contact.contains(event.target)) {
+          event.preventDefault();
+          contact.open = false;
+          contact.querySelector('summary').focus({ preventScroll: true });
+        } else if (expanded()) setMenu(false, true);
+      });
+      listen(document, 'click', event => {
+        if (!header.contains(event.target)) {
+          if (expanded()) setMenu(false, nav.contains(document.activeElement));
+          else if (contact) contact.open = false;
+          return;
+        }
+        const link = event.target.closest('.brand, #site-nav > a');
+        if (!expanded() || !link || event.ctrlKey || event.metaKey ||
+            event.shiftKey || event.altKey || event.button > 0) return;
+        const target = document.getElementById(link.hash.slice(1));
+        if (target) {
+          if (!target.hasAttribute('tabindex')) {
+            target.setAttribute('tabindex', '-1');
+            target.addEventListener('blur', () => target.removeAttribute('tabindex'), { once: true });
+          }
+          target.focus({ preventScroll: true });
+        }
+        setMenu(false);
+      });
+      let focusFrame;
+      function checkFocus() {
+        focusFrame = undefined;
+        if (!header.contains(document.activeElement)) setMenu(false);
+      }
+      listen(header, 'focusout', () => {
+        cancelAnimationFrame(focusFrame);
+        focusFrame = requestAnimationFrame(checkFocus);
+      });
+      listen(desktop, 'change', () => {
+        const focus = desktop.matches ? document.activeElement === button : nav.contains(document.activeElement);
+        setMenu(false);
+        if (focus) (desktop.matches ? nav.querySelector('a') : button).focus();
+      });
+      listen(window, 'resize', measure);
+      header.releaseEarlyNavigation = () => {
+        // The new listeners cannot observe a focus change that already happened.
+        if (focusFrame !== undefined) {
+          cancelAnimationFrame(focusFrame);
+          checkFocus();
+        }
+        for (const remove of cleanup) remove();
+        delete header.releaseEarlyNavigation;
+      };
+      button.hidden = false;
+      header.classList.add('nav-ready');
+      measure();
+    })();
+  </script>
   <main id="main" tabindex="-1">
     <section class="hero container" aria-labelledby="hero-title">
       <div class="hero-layout"><div class="hero-copy">
