@@ -23,6 +23,9 @@ test('the opening offers usable role controls on phone and desktop screens', asy
 test('creative portfolio navigation and legacy deep links remain available', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./creative-preview.html');
+  const allyIndex = page.locator('[data-project="allyindex"]');
+  await expect(allyIndex.locator('a.project-media')).toHaveAttribute('href', 'https://allyindex.socialfabricsoftware.com/');
+  await expect(allyIndex.locator('.project-links a.text-link')).toHaveAttribute('href', 'https://allyindex.socialfabricsoftware.com/');
   const menu = page.locator('.menu-toggle');
   if (await menu.isVisible()) await menu.click();
   const nav = page.getByRole('navigation', { name: 'Primary', exact: true });

@@ -16,7 +16,7 @@ PROJECTS = [
     'saggart-citywest-together.socialfabricsoftware.com', 'spoodlespace.socialfabricsoftware.com', 'beaver-v-otter',
     'journeystoireland.socialfabricsoftware.com', 'stopped-both-sides.socialfabricsoftware.com',
     'Beetlejuice-Beetlejuice-Beetlejuice', 'know-yellowknife.socialfabricsoftware.com',
-    '24-7-hackathon-team9', 'the-white-whale-vs-old-thunder',
+    'allyindex.socialfabricsoftware.com', 'the-white-whale-vs-old-thunder',
 ]
 
 

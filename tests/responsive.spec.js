@@ -132,7 +132,9 @@ test('every project keeps one main image and a live link without mobile overflow
     await expectNoOverflow(page);
     await card.locator('.featured-disclosure > summary').click();
   }
-  await expect(page.locator('#featured-allyindex-panel .project-links a.text-link')).toHaveAttribute('href', 'https://declan444.github.io/24-7-hackathon-team9/index.html');
+  const allyIndex = page.locator('#featured-allyindex-panel');
+  await expect(allyIndex.locator('a.featured-project-image')).toHaveAttribute('href', 'https://allyindex.socialfabricsoftware.com/');
+  await expect(allyIndex.locator('.project-links a.text-link')).toHaveAttribute('href', 'https://allyindex.socialfabricsoftware.com/');
   const repositoryLinks = page.locator('.featured-project .project-links a[href*="github.com/"]');
   await expect(repositoryLinks).toHaveText(['View team code']);
   await expect(repositoryLinks).toHaveAttribute('href', 'https://github.com/declan444/24-7-hackathon-team9');
