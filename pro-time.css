@@ -1251,7 +1251,20 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   .portfolio-page.portfolio-home .site-nav {
     --dropdown-open-duration: 440ms;
   }
-  .portfolio-page.portfolio-home .dropdown-opening {
+  .portfolio-page.portfolio-home [data-focus-reveal] {
+    align-content: start;
+    overflow-anchor: none;
+  }
+  .portfolio-page.portfolio-home details[name="portfolio-focus"] {
+    --section-easing: cubic-bezier(.32, .08, .24, 1);
+  }
+  .portfolio-page.portfolio-home details[name="portfolio-focus"] > summary > .accordion-icon::after {
+    transition-duration: .46s;
+    transition-timing-function: var(--section-easing);
+  }
+  .portfolio-page.portfolio-home details[name="portfolio-focus"]:has(> .dropdown-closing) > summary > .accordion-icon::after { transform: rotate(90deg); }
+  .portfolio-page.portfolio-home .dropdown-opening,
+  .portfolio-page.portfolio-home .dropdown-closing {
     min-height: 0;
     overflow: hidden;
     overflow: clip;

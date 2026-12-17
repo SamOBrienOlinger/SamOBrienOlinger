@@ -10,7 +10,7 @@
     // Only the three main disclosures are exclusive. Nested project, research
     // and experience disclosures keep their state when their parent closes.
     for (const panel of panels) {
-      if (panel && panel !== active) panel.open = false;
+      if (panel?.open && panel !== active) panel.open = false;
     }
     const activeSection = active?.parentElement;
     const order = sections.filter(section => section !== activeSection);
@@ -32,11 +32,15 @@
   }
 
   for (const panel of panels) {
-    panel?.addEventListener('toggle', () => {
-      // Toggle events can be queued together. Read the current open state,
-      // including when navigation or history opened another section meanwhile.
-      syncSections(panel.open ? panel : undefined);
-    });
+    if (!panel) continue;
+    // Native toggle events may arrive after paint. Reorder before the opening
+    // animation measures the new layout, even when switching between panels.
+    const sync = () => syncSections(panel.open ? panel : undefined);
+    if (window.MutationObserver) {
+      new MutationObserver(sync).observe(panel, { attributeFilter: ['open'] });
+    } else {
+      panel.addEventListener('toggle', sync);
+    }
   }
   syncSections();
 

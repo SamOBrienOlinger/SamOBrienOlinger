@@ -314,7 +314,7 @@ test('dropdowns expand gradually while native state and reduced motion remain in
     const animate = Element.prototype.animate;
     Element.prototype.animate = function (frames, options) {
       const animation = animate.call(this, frames, options);
-      if (this.classList.contains('dropdown-opening')) {
+      if (this.matches('.dropdown-opening, .dropdown-closing')) {
         window.dropdownMotionCalls.push({
           target: this.id || this.parentElement.id,
           duration: options.duration,
@@ -359,16 +359,47 @@ test('dropdowns expand gradually while native state and reduced motion remain in
   }
 
   const work = page.locator('#work-panel');
+  // Sample before the first paint, independent of how quickly CI drives the next action.
+  await work.evaluate(panel => {
+    panel.querySelector('summary').addEventListener('click', () => {
+      window.firstPanelFrame = new Promise(resolve => requestAnimationFrame(() => {
+        const body = panel.querySelector(':scope > .hierarchy-content');
+        resolve({
+          arranged: !panel.parentElement.nextElementSibling,
+          animating: body.classList.contains('dropdown-opening'),
+          partial: body.getBoundingClientRect().height < body.scrollHeight
+        });
+      }));
+    }, { once: true });
+  });
   await work.locator(':scope > summary').click();
   await expect(work).toHaveAttribute('open', '');
-  await checkExpansion('work-panel', work.locator(':scope > .hierarchy-content'), 520);
+  expect(await page.evaluate(() => window.firstPanelFrame)).toEqual({
+    arranged: true, animating: true, partial: true
+  });
+  await checkExpansion('work-panel', work.locator(':scope > .hierarchy-content'), 660);
   const project = page.locator('#featured-stopped-both-sides-panel');
   await project.locator(':scope > summary').click();
   await expect(project).toHaveAttribute('open', '');
   await checkExpansion('featured-stopped-both-sides-panel', project.locator(':scope > .work-disclosure-body'), 520);
 
+  for (const id of ['approach-panel', 'working-together-panel']) {
+    const panel = page.locator('#' + id);
+    const summary = panel.locator(':scope > summary');
+    await summary.press('Enter');
+    await checkExpansion(id, panel.locator(':scope > .hierarchy-content'), 660);
+    await expect(page.locator('[name="portfolio-focus"][open]')).toHaveCount(1);
+    await summary.press('Space');
+    await expect(panel).not.toHaveAttribute('open', '');
+    const collapse = (await calls()).filter(call => call.target === id).at(-1);
+    expect(collapse.duration).toBe(340);
+    expect(collapse.start).toBeGreaterThan(collapse.end);
+    await expect(page.locator('.dropdown-closing')).toHaveCount(0);
+    await expect(summary).toBeFocused();
+  }
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const count = (await calls()).length;
+  await work.locator(':scope > summary').click();
   await project.locator(':scope > summary').click();
   await project.locator(':scope > summary').click();
   await expect(project).toHaveAttribute('open', '');
@@ -383,4 +414,32 @@ test('dropdowns expand gradually while native state and reduced motion remain in
   await expect(page.locator('#approach-panel')).toHaveAttribute('open', '');
   await expect(page.locator('.background-section')).toBeVisible();
   expect(await calls()).toEqual([]);
+});
+
+test('main panel motion reverses on repeat activation and keeps closing content out of the tab order', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('./#work');
+  const summary = page.locator('#work-panel > summary');
+  const body = page.locator('#work-panel > .hierarchy-content');
+  // Pause the collapse so a slow runner can exercise the exact midpoint.
+  await body.evaluate(element => {
+    const animate = element.animate.bind(element);
+    element.animate = (frames, options) => {
+      const animation = animate(frames, options);
+      animation.pause();
+      animation.currentTime = options.duration / 2;
+      delete element.animate;
+      return animation;
+    };
+  });
+  await summary.press('Enter');
+  await expect(body).toHaveClass(/dropdown-closing/);
+  await expect(body).toHaveJSProperty('inert', true);
+  await page.keyboard.press('Tab');
+  expect(await body.evaluate(element => element.contains(document.activeElement))).toBe(false);
+  await summary.press('Enter');
+  await expect(body).not.toHaveClass(/dropdown-(opening|closing)/);
+  await expect(body).toHaveJSProperty('inert', false);
+  await expect(body).toBeVisible();
+  expect(await page.locator('[data-focus-reveal]').evaluate(stack => stack.style.minHeight)).toBe('');
 });
