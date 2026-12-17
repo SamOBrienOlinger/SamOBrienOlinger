@@ -1,0 +1,26 @@
+name: Live responsive audit for four websites
+on:
+  push:
+    branches: ['audit/responsive-2026-12-17']
+    paths: ['scripts/live-responsive-audit.cjs']
+permissions:
+  contents: read
+jobs:
+  layout:
+    name: Live layout and menu checks (${{ matrix.engine }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund --ignore-scripts
+      - run: npx --no-install playwright install --with-deps ${{ matrix.engine }}
+      - run: node scripts/live-responsive-audit.cjs ${{ matrix.engine }}
