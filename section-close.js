@@ -10,10 +10,17 @@
   // below them, so its changing height only moves the footer.
   if (window.ResizeObserver) {
     stack.classList.add('fixed-choices');
+    let measuredBody;
     const size = new ResizeObserver(() => {
       const current = bodies.find(body => body.parentElement.open);
       const height = current?.getBoundingClientRect().height || 0;
       stack.style.setProperty('--section-height', height + 'px');
+      // A deep link can scroll before the first measurement reserves space
+      // for the footer. Realign once for each new body, never on every frame.
+      if (current && height && current !== measuredBody) {
+        stack.dispatchEvent(new Event('portfolio:section-layout', { bubbles: true }));
+      }
+      measuredBody = height ? current : null;
     });
     for (const body of bodies) size.observe(body, { box: 'border-box' });
 
