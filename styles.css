@@ -111,7 +111,7 @@ main:focus { outline: none; }
 .hero-layout { max-width: 56rem; margin-inline: auto; }
 .hero-copy { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; }
 .hero-image { width: 100%; max-width: 44rem; margin: 0 0 1.5rem; }
-/* Keep the original typeface for “Curiosity Creativity Purpose”. */
+/* Keep the original typeface for the homepage headline. */
 .hero #hero-title { width: 100%; margin-bottom: 1.5rem; font-family: var(--font-system); text-align: center; }
 .hero .actions { justify-content: center; max-width: 100%; }
 .hero-image img { display: block; width: 100%; height: auto; aspect-ratio: 1045 / 691; object-fit: contain; border-radius: .9rem; }
@@ -535,13 +535,13 @@ html.certificate-open body { overflow: hidden; }
 }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
-  #hero-title.is-revealing > span,
+  #hero-title > span.is-revealing,
   .focus-card-reveal.is-revealing {
     animation: hero-word-reveal 1s ease-out both;
   }
-  #hero-title.is-revealing > span:nth-child(2),
+  #hero-title > span.is-revealing:nth-child(2),
   .approach > section:nth-child(2) > .focus-card-reveal.is-revealing { animation-delay: .1s; }
-  #hero-title.is-revealing > span:nth-child(3),
+  #hero-title > span.is-revealing:nth-child(3),
   .approach > section:nth-child(3) > .focus-card-reveal.is-revealing { animation-delay: .2s; }
 }
 @keyframes hero-word-reveal {
@@ -609,8 +609,8 @@ html[data-theme="dark"] {
 
 
 /* A quiet entrance, with the full photograph visible when motion is disabled. */
-@media (prefers-reduced-motion: no-preference) {
-  .hero-image { animation: hero-image-reveal 1s ease-out both; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .hero-image img.is-revealing { animation: hero-image-reveal 1s ease-out both; }
 }
 @keyframes hero-image-reveal {
   from { opacity: 0; transform: translateY(1rem); }

@@ -37,9 +37,8 @@ html[data-theme="dark"] {
 .portfolio-page .hero #hero-title { display: block; grid-area: title; margin: 0 0 .5rem; font-size: clamp(2.5rem, 8vw, 4rem); line-height: 1.01; letter-spacing: -.065em; text-align: left; }
 .portfolio-page .hero #hero-title > span { padding-bottom: .045em; }
 .portfolio-page .hero .lede { grid-area: lede; max-width: 39ch; margin: 0; font-size: 1rem; line-height: 1.5; }
-.portfolio-page .hero-image { grid-area: image; width: 100%; max-width: 32rem; margin: 1.25rem 0 0; align-self: center; justify-self: center; animation: none; }
+.portfolio-page .hero-image { grid-area: image; width: 100%; max-width: 32rem; margin: 1.25rem 0 0; align-self: center; justify-self: center; }
 .portfolio-page .hero-image img { border-radius: .65rem; box-shadow: var(--image-shadow); }
-/* Hero motion is restored from styles.css when fonts are ready (see below). */
 
 .portfolio-page .about-section { padding-block: 0; }
 .portfolio-page .about-layout { display: block; }
@@ -1105,9 +1104,8 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   .portfolio-page #about .approach.fixed-choices #approach-panel > summary > .accordion-icon { grid-area: 1 / 3; }
 }
 
-/* Homepage hero: text first, then the entire uncropped photograph.
-   The measured text and header heights allow a viewport-height image budget
-   without imposing a fixed height or shrinking text below readable rem sizes. */
+/* Wide stacked layouts use the remaining height for the uncropped photograph.
+   On phones the browser bars can change that height during a scroll. */
 .portfolio-page.portfolio-home > main { justify-content: flex-start; }
 .portfolio-page.portfolio-home .hero {
   --hero-viewport: 100vh;
@@ -1158,7 +1156,10 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   margin: 0;
 }
 .portfolio-page.portfolio-home .hero #hero-title {
-  display: block;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 0 .24em;
   width: 100%;
   margin: 0;
   font-size: clamp(2rem, 9vw, 3.75rem);
@@ -1167,6 +1168,7 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   text-align: left;
   overflow-wrap: anywhere;
 }
+.portfolio-page.portfolio-home .hero #hero-title > span:first-child { flex-basis: 100%; }
 .portfolio-page.portfolio-home .hero .lede {
   max-width: 62ch;
   margin: 0;
@@ -1189,6 +1191,23 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   aspect-ratio: 1045 / 691;
   object-fit: contain;
 }
+/* Size the whole phone hero from its width so a changing browser toolbar
+   or bottom safe area cannot resize the photo or move the content below. */
+@media screen and (max-width: 31.999rem) {
+  .portfolio-page.portfolio-home .hero {
+    --hero-pad: clamp(.5rem, 3vw, 1rem);
+    --hero-gap: var(--hero-pad);
+  }
+  .portfolio-page.portfolio-home .hero #hero-title { font-size: clamp(2rem, 10.5vw, 3.25rem); }
+  .portfolio-page.portfolio-home .hero-image { width: 100%; }
+}
+@media screen and (max-width: 22rem) {
+  .portfolio-page.portfolio-home .hero { --hero-pad: .375rem; }
+  .portfolio-page.portfolio-home .hero-message { gap: .25rem; }
+  .portfolio-page.portfolio-home .hero #hero-title { font-size: 2rem; line-height: 1; }
+  .portfolio-page.portfolio-home .hero #hero-title > span { padding-bottom: 0; }
+  .portfolio-page.portfolio-home .hero .lede { line-height: 1.35; }
+}
 /* Pair the introduction only if there is space for readable copy, the
    complete photograph and the actions. A rem-based container also responds
    to enlarged text, even when the viewport width stays the same. */
@@ -1208,16 +1227,14 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
     .portfolio-page.portfolio-home .hero #hero-title > span:last-child { color: var(--accent); }
   }
 }
-/* On short phones let the wordmark and menu set the header height so the
-   photo has room below the new links. Keep the original touch targets. */
-@media screen and (max-width: 63.999rem) and (max-height: 36rem) {
+/* Keep the compact phone header independent of toolbar height. */
+@media screen and (max-width: 22rem), screen and (min-width: 32rem) and (max-width: 63.999rem) and (max-height: 36rem) {
   .portfolio-page.portfolio-home .header-inner {
     min-height: auto;
     grid-template-rows: auto;
   }
 }
-/* Short, wide screens need fewer text rows. Keep the three words in
-   their original order and let them wrap when zoom or space requires it. */
+/* The headline can share one line on short, wide screens. */
 @media screen and (min-width: 32rem) and (max-height: 36rem) {
   .portfolio-page.portfolio-home .hero {
     --hero-pad: .3rem;
@@ -1233,13 +1250,10 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   }
   .portfolio-page.portfolio-home .hero .lede { max-width: 100%; line-height: 1.35; }
   .portfolio-page.portfolio-home .hero #hero-title {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    gap: 0 .3em;
     font-size: clamp(2rem, 5.5vw, 3rem);
     font-size: clamp(2rem, min(5.5vw, 8svh), 3rem);
   }
+  .portfolio-page.portfolio-home .hero #hero-title > span:first-child { flex-basis: auto; }
 }
 @media print {
   .portfolio-page.portfolio-home .hero-image { width: min(100%, 25rem); }

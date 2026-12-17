@@ -11,7 +11,7 @@ async function expectNoOverflow(page) {
 
 test('mobile navigation and project layouts remain usable', async ({ page }) => {
   await page.goto('./');
-  await expect(page.getByRole('heading', { name: /Curiosity/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Creativity with Purpose', level: 1, exact: true })).toBeVisible();
   await expectNoOverflow(page);
   const menu = page.locator('.menu-toggle');
   await expect(menu).toBeVisible();
@@ -249,7 +249,7 @@ test('the hero retains its identity and three readable colour steps in both them
   await expect(page.locator('.hero .lede')).toHaveText('Research-informed software for positive social outcomes. I create accessible digital resources for learning, inclusion and community participation.');
   await expect(page.locator('.site-header .brand--wordmark')).toHaveAccessibleName(/Social Fabric Software/);
   await expect(page.locator('.brand-wordmark-light')).toBeVisible();
-  await expect(page.locator('#hero-title > span')).toHaveText(['Curiosity', 'Creativity', 'Purpose']);
+  await expect(page.locator('#hero-title > span')).toHaveText(['Creativity', 'with', 'Purpose']);
   for (const scheme of ['light', 'dark']) {
     await page.emulateMedia({ colorScheme: scheme });
     await expect(page.locator('html')).toHaveAttribute('data-theme', scheme);
@@ -304,20 +304,33 @@ test('closed overview cards reflow cleanly across phone, tablet, laptop and wide
   }
 });
 
-test('the introduction stays readable on entry and return in either motion mode', async ({ page }) => {
-  await page.goto('./');
-  await page.evaluate(() => window.portfolioFontReady);
+test('the headline and photograph enter once, stay visible on return and respect reduced motion', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.heroEntrances = [];
+    document.addEventListener('animationstart', event => {
+      if (event.target.closest('.hero')) window.heroEntrances.push(event.target.textContent.trim() || event.target.tagName);
+    });
+  });
   for (const reducedMotion of ['no-preference', 'reduce']) {
     await page.emulateMedia({ reducedMotion });
-    await page.evaluate(() => {
+    await page.goto('./');
+    const expected = reducedMotion === 'reduce' ? [] : ['Creativity', 'IMG', 'Purpose', 'with'];
+    const entrances = () => page.evaluate(() => [...window.heroEntrances].sort());
+    await expect.poll(entrances).toEqual(expected);
+    await expect(page.locator('.hero .is-revealing')).toHaveCount(0);
+    await page.evaluate(async () => {
       window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' });
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       window.scrollTo({ top: 0, behavior: 'instant' });
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     });
+    expect(await entrances()).toEqual(expected);
     const hero = page.locator('.hero');
     expect(await hero.evaluate(el => el.getAnimations({ subtree: true }).map(animation => animation.animationName))).toEqual([]);
-    for (const element of await hero.locator('#hero-title > span, .hero-image, .actions a').all()) {
+    for (const element of await hero.locator('#hero-title > span, .hero-image img, .actions a').all()) {
       await expect(element).toHaveCSS('opacity', '1');
       await expect(element).toHaveCSS('animation-name', 'none');
+      await expect(element).toHaveCSS('transform', 'none');
     }
   }
 });
