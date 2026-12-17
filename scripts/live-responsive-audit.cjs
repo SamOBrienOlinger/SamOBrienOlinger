@@ -37,7 +37,7 @@ async function inspect(page,where){
   const read = ()=>page.evaluate(()=>{
     const doc=document.documentElement;
     const rects = [...document.querySelectorAll('h1,h2,main p,header button,header a,main summary')].filter(el=>{
-      if(!el.clientWidth||el.scrollWidth<=el.clientWidth+2||el.closest('[hidden],[aria-hidden=true]'))return false;
+      if(!el.clientWidth||el.scrollWidth<=el.clientWidth+2||el.closest('.sr-only,[hidden],[aria-hidden=true]'))return false;
       return ['hidden','clip'].includes(getComputedStyle(el).overflowX);
     }).slice(0,4).map(el=>[el.tagName,el.className,el.clientWidth,el.scrollWidth]);
     return {extra:doc.scrollWidth-doc.clientWidth,viewport:doc.clientWidth,clipped:rects};
@@ -96,6 +96,16 @@ async function menus(page,key,route){
       await nav.waitFor({state:'visible',timeout:2200});
       await settle(page);
       await inspect(page,{...where,open:true});
+      if(key==='saggart'){
+        const geom=await page.evaluate(()=>{
+          const brand=document.querySelector('.site-header .brand span');
+          const menu=document.querySelector('#site-menu');
+          const header=document.querySelector('.site-header');
+          return {header:header.offsetHeight,brandWidth:brand.offsetWidth,brandHeight:brand.offsetHeight,menu:menu.clientHeight,link:menu.querySelector('[data-nav=quiz]').offsetHeight,position:getComputedStyle(header).position};
+        });
+        if(geom.menu<geom.link||geom.header>h)problem('cramped header',{...where,...geom});
+        else log('SAGGART',{...where,...geom});
+      }
       result.menus++;
       for(const sel of targets)await trial(page,sel,where);
       if(key==='portfolio'){
@@ -129,10 +139,15 @@ async function saved(browser){
       const p=await import('/encounters/progress.mjs?v=civic-redesign-20261129-1');
       return {key:p.progressStorageKey('garda'),value:p.packProgress(p.recordProgress(p.emptyProgress(),startEncounter('garda-communication','garda')))};
     });
+    // Changing only the fragment does not run an init script. Navigate from
+    // a separate document so storage is ready before the first English render.
+    await page.goto('about:blank');
     await page.addInitScript(({key,value})=>localStorage.setItem(key,value),seed);
     for(const lang of ['en','fr','ar']){
       await pause(1200);
       await page.goto(base('stopped')+'/garda/?lang='+lang+'#about/learning');
+      const seeded=await page.evaluate(key=>!!localStorage.getItem(key),seed.key);
+      if(!seeded)problem('fixture',{lang});
       const label=page.locator('.flow-save .decision-number');
       try{await label.waitFor({state:'visible',timeout:10000})}
       catch(e){problem('label missing',{lang,title:await page.title(),url:page.url(),body:(await page.locator('body').innerText()).slice(0,140)});continue}
@@ -153,6 +168,58 @@ async function saved(browser){
         result.saved++;
         if(!m.oneLine||!m.fits||!m.pageFits)problem('label layout',{lang,w,scale,m});
         else log('SAVED',{lang,w,scale,m});
+      }
+    }
+  }finally{await ctx.close()}
+}
+// Compare the actual live page with isolated CSS experiments in disposable
+// browser contexts. Neither style is saved to a site or applied to the audit.
+async function compare(browser,key){
+  const [host,trigger,panel]=sites[key];
+  const ctx=await browser.newContext({hasTouch:true,isMobile:engine!=='firefox',reducedMotion:'reduce',viewport:{width:320,height:568}});
+  const page=await ctx.newPage();
+  page.setDefaultTimeout(4500);
+  try{
+    await page.goto(base(key)+'/',{timeout:30000});
+    const reject=page.locator('#site-privacy-banner [data-reject]');
+    if(await reject.isVisible())await reject.tap();
+    await page.evaluate(()=>document.fonts.ready);
+    for(const mode of ['published','temporary CSS']){
+      if(mode==='temporary CSS')await page.addStyleTag({content:key==='portfolio'
+        ? '@media (max-width:63.999rem){.site-header:has(#site-nav.is-open){max-height:100dvh;overflow-y:auto;overscroll-behavior:contain}}'
+        : '@media (max-width:30rem){:root body .site-header .nav{gap:8px}:root body .site-header .brand{gap:8px}:root body .site-header .brand-logo{width:44px;height:44px}:root body .site-header .nav-toggle{width:48px;min-height:48px;padding:0}}'});
+      for(const [w,h,scale] of [[320,568,100],[320,568,150],[320,568,200],[353,568,200],[360,640,200],[375,667,200],[390,844,200],[568,320,100],[568,320,200],[667,320,200],[844,390,200]]){
+        const row={key,mode,w,h,scale};
+        try{
+          await size(page,w,h,scale);
+          const btn=page.locator(trigger).first();
+          if(await btn.getAttribute('aria-expanded')!=='true')await btn.tap();
+          await page.locator(panel).first().waitFor({state:'visible'});
+          await settle(page);
+          Object.assign(row,await page.evaluate(panel=>{
+            const header=document.querySelector('header'),menu=document.querySelector(panel);
+            return {header:header.offsetHeight,menu:menu.clientHeight,extra:document.documentElement.scrollWidth-document.documentElement.clientWidth};
+          },panel));
+          for(const [name,sel] of (key==='portfolio'?[['theme','#site-nav .theme-toggle'],['contact','#contact > summary'],['email','#contact .contact-actions a[href^="mailto"]'],['social','#contact .social a']]:[['quiz','#site-menu [data-nav=quiz]'],['about','#site-menu [data-nav=about]']])){
+            const target=page.locator(sel);
+            if(!await target.isVisible()){row[name]='hidden'; continue}
+            await target.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
+            await settle(page);
+            const pos=await position(target);
+            row[name]=pos.centerHit;
+            if(pos.centerHit){
+              await target.tap({trial:name!=='contact',timeout:1500});
+              await settle(page);
+            }
+          }
+          if(mode==='temporary CSS' && (row.extra>2 || Object.values(row).some(x=>x===false||x==='hidden') || row.menu<48))log('EXPERIMENT REVIEW',row);
+        }catch(e){row.error=e.message.slice(0,160)}
+        finally{
+          log('COMPARE',row);
+          await page.keyboard.press('Escape');
+          await page.keyboard.press('Escape');
+          if(await page.locator(trigger).first().getAttribute('aria-expanded')==='true')await page.locator(trigger).first().tap().catch(()=>{});
+        }
       }
     }
   }finally{await ctx.close()}
@@ -198,6 +265,7 @@ async function main(){
       await ctx.close();
     }
     await saved(browser).catch(e=>problem('saved case',e.message.slice(0,400)));
+    for(const key of ['portfolio','saggart'])await compare(browser,key).catch(e=>log('EXPERIMENT ERROR',{key,error:e.message.slice(0,200)}));
   }finally{await browser.close()}
   log('TOTAL',result);
   if(result.problems)process.exitCode=1;
