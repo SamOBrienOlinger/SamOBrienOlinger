@@ -44,7 +44,7 @@ async function checkStaticMatrix(page) {
   }
   await expect(page.locator('#software-title, #approach-title, #working-together-title'))
     .toHaveText(['Projects', 'Background', 'Working together']);
-  await expect(page.locator('#approach-panel > summary .approach-summary-copy > p')).toBeVisible();
+  await expect(page.locator('#approach-panel > summary .approach-summary-copy > p, #approach-panel > .hierarchy-content > p')).toHaveCount(1);
   for (const width of [320, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     for (const size of ['100%', '200%']) {

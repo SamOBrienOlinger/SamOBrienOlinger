@@ -19,7 +19,6 @@
     element.classList.remove('dropdown-opening', 'dropdown-closing');
     if (element.parentElement?.matches(primary)) {
       element.inert = false;
-      stack?.style.removeProperty('min-height');
     }
   }
   function stopAll(event) {
@@ -62,10 +61,13 @@
       paddingBottom: style.paddingBottom, borderTopWidth: style.borderTopWidth,
       borderBottomWidth: style.borderBottomWidth };
     if (main) {
+      // Switch between the two measured heights. Starting from zero here
+      // would briefly shorten the page and pull the headings down the screen.
+      const previous = parseFloat(stack?.style.getPropertyValue('--section-height'));
+      if (!closing && previous > 1) Object.assign(start, end, { height: previous + 'px' });
       start.opacity = 0;
       end.opacity = 1;
     }
-    const bounds = main && stack?.getBoundingClientRect();
     const state = closing ? 'dropdown-closing' : 'dropdown-opening';
     element.classList.add(state);
     let animation;
@@ -76,12 +78,6 @@
       return;
     }
     if (closing) element.inert = true;
-    if (bounds) {
-      // Compact headings and a collapsing body can briefly make the page
-      // shorter than the viewport. Keep the current scroll position possible.
-      const visible = Math.max(0, innerHeight - bounds.top);
-      stack.style.minHeight = Math.min(visible, bounds.height) + 'px';
-    }
     animation.id = closing ? 'portfolio-dropdown-close' : 'portfolio-dropdown-open';
     active.set(element, animation);
     animation.finished.then(() => {
@@ -148,12 +144,10 @@
       if (!pending.has(panel)) return;
       pending.delete(panel);
       // The homepage disclosures each contain one direct content wrapper.
-      // Existing toggle listeners may reorder the top-level cards first.
       const content = [...panel.children].find(child => child.tagName !== 'SUMMARY');
       animateBody(content);
     };
-    // Measure after section-close.js has arranged the cards but before the
-    // browser can paint the fully expanded content for a frame.
+    // Start the reveal before the browser can paint a fully expanded frame.
     if (panel.matches(primary) && window.MutationObserver) {
       new MutationObserver(onToggle).observe(panel, { attributeFilter: ['open'] });
     } else {

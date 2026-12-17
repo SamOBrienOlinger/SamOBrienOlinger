@@ -192,7 +192,7 @@ test('navigation remains available without JavaScript', async ({ browser }) => {
   await expect(page.locator('#working-together .collaboration-options')).toBeVisible();
   await expect(page.locator('#working-together .collaboration-options li')).toHaveCount(4);
   await expect(page.locator('#approach-panel')).not.toHaveAttribute('open', '');
-  await expect(page.locator('#approach-panel > summary .approach-summary-copy > p')).toBeHidden();
+  await expect(page.locator('#approach-panel > summary .approach-summary-copy > p')).toBeVisible();
   // Native exclusivity hides the other panel without losing its nested state.
   await page.locator('#approach-panel > summary').click();
   await expect(page.locator('#working-together-panel')).not.toHaveAttribute('open', '');

@@ -454,7 +454,7 @@ test('the desktop overview stays readable and scrollable while open panels and e
         const expanded = await page.locator('[data-focus-reveal]').evaluate((stack, primary) => {
           const bounds = stack.getBoundingClientRect();
           const cards = Array.from(stack.querySelectorAll(primary));
-          const active = cards.find(card => card.open).getBoundingClientRect();
+          const active = cards.find(card => card.open).querySelector(':scope > .hierarchy-content').getBoundingClientRect();
           const inactive = cards.filter(card => !card.open).map(card => card.getBoundingClientRect());
           return {
             fullWidth: Math.abs(active.left - bounds.left) <= 1 && Math.abs(active.right - bounds.right) <= 1,
@@ -464,10 +464,14 @@ test('the desktop overview stays readable and scrollable while open panels and e
             noOverflow: document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1
           };
         }, primary);
-        expect(expanded, phase + ': opening ' + id + ' places the full-width selection below the compact choices')
+        expect(expanded, phase + ': opening ' + id + ' places the full-width selection below the fixed choices')
           .toEqual({ fullWidth: true, inactiveAbove: true, separated: true, noOverflow: true });
-        expect(await panel.evaluate(element => element.getBoundingClientRect().height), phase + ': opened content grows naturally')
-          .toBeGreaterThan(closedHeight + 1);
+        expect(await panel.evaluate(element => element.getBoundingClientRect().height), phase + ': card stays the same size')
+          .toBeCloseTo(closedHeight, 0);
+        await expect.poll(() => page.evaluate(() => {
+          const content = document.querySelector('[name="portfolio-focus"][open] > .hierarchy-content');
+          return document.querySelector('.site-footer').getBoundingClientRect().top - content.getBoundingClientRect().bottom;
+        })).toBeGreaterThanOrEqual(-1);
         await page.locator('.back-to-top').scrollIntoViewIfNeeded();
         await expect(page.locator('.back-to-top')).toBeInViewport({ ratio: 1 });
         await summary.press('Enter');
