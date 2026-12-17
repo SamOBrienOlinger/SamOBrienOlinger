@@ -113,10 +113,14 @@ test('stalled fonts cannot hide the diagram or shift it when they eventually arr
     await expect(page.locator('.site-header')).toHaveClass(/nav-ready/);
     const contactControl = await page.locator('.menu-toggle').isVisible()
       ? '.menu-toggle' : '#contact > summary';
+    const compact = await page.evaluate(() => matchMedia('(width < 52rem)').matches);
+    const description = compact ? '#approach-panel > .hierarchy-content > p'
+      : '#approach-panel > summary .approach-summary-copy > p';
     const essentialSelectors = [
       ['.hero-name', 1], ['.hero-role', 1], ['#hero-title > span', 3], ['.hero .lede', 1],
       ['#work-panel > summary #software-title', 1], ['#approach-panel > summary #approach-title', 1],
-      ['#approach-panel > summary .approach-summary-copy > p', 1],
+      ['details[name="portfolio-focus"] > summary > .accordion-icon', 3],
+      ...(compact ? [] : [[description, 1]]),
       ['#working-together-panel > summary #working-together-title', 1],
       [contactControl, 1]
     ];
@@ -130,11 +134,15 @@ test('stalled fonts cannot hide the diagram or shift it when they eventually arr
         }
         return { text: element.textContent.trim(), readable };
       }));
-    expect(essentialContent).toHaveLength(11);
+    expect(essentialContent).toHaveLength(compact ? 13 : 14);
     expect(essentialContent.filter(element => !element.readable),
       'Identity, project choices and contact details must be readable before fonts or entrance effects finish').toEqual([]);
     await expect(page.locator('[data-credentials-venn]')).toBeHidden();
     await openExperience(page);
+    // Phone descriptions are inside their panels. Verify the copy still
+    // renders before the delayed fonts become available.
+    await expect(page.locator(description)).toBeVisible();
+    await expect(page.locator(description)).toContainText('advocacy, applied social research');
     await expect(page.locator('[data-credentials-venn]')).toBeVisible();
     const figure = page.locator('[data-credentials-venn]');
     await figure.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
