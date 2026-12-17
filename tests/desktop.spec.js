@@ -57,9 +57,13 @@ async function heroGeometry(page) {
         && rect.left >= -1 && rect.right <= viewportWidth + 1 && rect.width > 0 && rect.height > 0),
       separate: boxes.every((rect, index) => boxes.slice(index + 1).every(next => gap(rect, next) >= -1)),
       textFits,
-      wordsSeparate: wordBoxes.length === 3 && wordBoxes.every((rect, index) =>
-        wordBoxes.slice(index + 1).every(next => gap(rect, next) >= -1)),
-      twoLines: wordBoxes[1].top >= wordBoxes[0].bottom - 1 && Math.abs(wordBoxes[2].top - wordBoxes[1].top) < 1,
+      wordsStacked: wordBoxes.length === 3 && wordBoxes.slice(1).every((rect, index) =>
+        rect.top >= wordBoxes[index].bottom - 1),
+      wordsIntact: Array.from(heading.children).every(word => {
+        const range = document.createRange();
+        range.selectNodeContents(word);
+        return range.getClientRects().length === 1;
+      }),
       paragraphFont: parseFloat(getComputedStyle(lede).fontSize),
       headingFont: parseFloat(getComputedStyle(heading).fontSize),
       uncropped: photograph.complete && photograph.naturalWidth > 0 && getComputedStyle(photograph).objectFit === 'contain'
@@ -69,11 +73,11 @@ async function heroGeometry(page) {
   });
 }
 
-function expectReadableHero(metrics, phase, scale, twoLines = true) {
-  for (const property of ['readable', 'contained', 'separate', 'textFits', 'uncropped', 'noOverflow', 'wordsSeparate']) {
+function expectReadableHero(metrics, phase, scale) {
+  for (const property of ['readable', 'contained', 'separate', 'textFits', 'uncropped', 'noOverflow', 'wordsStacked']) {
     expect(metrics[property], `${phase}: ${property}; ${JSON.stringify(metrics)}`).toBe(true);
   }
-  if (scale === 1 && twoLines) expect(metrics.twoLines, phase + ': keep “with Purpose” together').toBe(true);
+  if (scale === 1) expect(metrics.wordsIntact, phase + ': one complete word per line').toBe(true);
   expect(metrics.paragraphFont, phase + ': paragraph remains readable without shrinking enlarged text').toBeGreaterThanOrEqual(15 * scale);
   expect(metrics.headingFont, phase + ': headline keeps its emphasis when text grows').toBeGreaterThanOrEqual(30 * scale);
 }
@@ -106,9 +110,14 @@ test.describe('headline, introduction and whale photograph', () => {
             await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
             const phase = `${width}×${height}px / ${scale * 100}% text / ${theme}`;
             const metrics = await heroGeometry(page);
-            expectReadableHero(metrics, phase, scale, !(width >= 512 && height <= 576));
+            expectReadableHero(metrics, phase, scale);
             expect(metrics.heading.top, phase + ': headline follows identity').toBeGreaterThanOrEqual(metrics.identity.bottom - 1);
-            expect(metrics.lede.top, phase + ': introduction follows the headline').toBeGreaterThanOrEqual(metrics.heading.bottom - 1);
+            if (scale === 1 && width >= 568 && height <= 576) {
+              expect(metrics.lede.left, phase + ': landscape introduction beside headline').toBeGreaterThan(metrics.heading.right);
+              expect(metrics.actions.left, phase + ': landscape actions beside headline').toBeGreaterThan(metrics.heading.right);
+            } else {
+              expect(metrics.lede.top, phase + ': introduction follows the headline').toBeGreaterThanOrEqual(metrics.heading.bottom - 1);
+            }
             expect(metrics.actions.top, phase).toBeGreaterThanOrEqual(metrics.lede.bottom - 1);
             if (scale === 1 && width >= 1120 && height >= 736) {
               expect(metrics.image.left, phase).toBeGreaterThan(metrics.actions.right);
@@ -122,7 +131,7 @@ test.describe('headline, introduction and whale photograph', () => {
                 { message: phase + ': photograph fits within the initial viewport' }).toBeLessThanOrEqual(height + 1);
             }
             const capture = (testInfo.project.name === 'Android Chrome 360' && [390, 1044].includes(width))
-              || (testInfo.project.name === 'iOS WebKit 375' && width === 375)
+              || (testInfo.project.name === 'iOS WebKit 375' && [375, 568, 812].includes(width))
               || (testInfo.project.name === 'Desktop Firefox' && width === 320);
             if (capture && scale === 1) {
               const name = `hero-${width}x${page.viewportSize().height}-${theme}.png`;

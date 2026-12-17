@@ -1140,7 +1140,7 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
 .portfolio-page.portfolio-home .hero-message {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "identity" "title" "lede";
+  grid-template-areas: "identity" "title" "lede" "actions";
   gap: .45rem;
   min-width: 0;
   width: 100%;
@@ -1156,10 +1156,7 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   margin: 0;
 }
 .portfolio-page.portfolio-home .hero #hero-title {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-start;
-  gap: 0 .24em;
+  display: block;
   width: 100%;
   margin: 0;
   font-size: clamp(2rem, 9vw, 3.75rem);
@@ -1168,7 +1165,6 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   text-align: left;
   overflow-wrap: anywhere;
 }
-.portfolio-page.portfolio-home .hero #hero-title > span:first-child { flex-basis: 100%; }
 .portfolio-page.portfolio-home .hero .lede {
   max-width: 62ch;
   margin: 0;
@@ -1204,7 +1200,8 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
 @media screen and (max-width: 22rem) {
   .portfolio-page.portfolio-home .hero { --hero-pad: .375rem; }
   .portfolio-page.portfolio-home .hero-message { gap: .25rem; }
-  .portfolio-page.portfolio-home .hero #hero-title { font-size: 2rem; line-height: 1; }
+  .portfolio-page.portfolio-home .hero .hero-role { font-size: .875rem; letter-spacing: -.015em; }
+  .portfolio-page.portfolio-home .hero #hero-title { font-size: 1.875rem; line-height: 1; }
   .portfolio-page.portfolio-home .hero #hero-title > span { padding-bottom: 0; }
   .portfolio-page.portfolio-home .hero .lede { line-height: 1.35; }
 }
@@ -1234,7 +1231,8 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
     grid-template-rows: auto;
   }
 }
-/* The headline can share one line on short, wide screens. */
+/* Use the space beside the three-line headline on short, wide screens.
+   At larger text sizes the introduction returns to a single column. */
 @media screen and (min-width: 32rem) and (max-height: 36rem) {
   .portfolio-page.portfolio-home .hero {
     --hero-pad: .3rem;
@@ -1253,7 +1251,14 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
     font-size: clamp(2rem, 5.5vw, 3rem);
     font-size: clamp(2rem, min(5.5vw, 8svh), 3rem);
   }
-  .portfolio-page.portfolio-home .hero #hero-title > span:first-child { flex-basis: auto; }
+  @container paired-hero (min-width: 32rem) {
+    .portfolio-page.portfolio-home .hero-message {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      grid-template-areas: "identity identity" "title lede" "title actions";
+      column-gap: 1rem;
+    }
+    .portfolio-page.portfolio-home .hero #hero-title { align-self: center; }
+  }
 }
 @media print {
   .portfolio-page.portfolio-home .hero-image { width: min(100%, 25rem); }
@@ -1296,9 +1301,6 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
 
 /* UX refinement: preserve the existing palette and full catalogue, expose the
    three selected projects without requiring a disclosure to be opened. */
-.portfolio-page.portfolio-home .hero-message {
-  grid-template-areas: "identity" "title" "lede" "actions";
-}
 .portfolio-page.portfolio-home .hero .lede strong { color: var(--ink); }
 .portfolio-page.portfolio-home .hero .hero-project-actions {
   grid-area: actions;
@@ -1309,6 +1311,9 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   gap: .5rem;
   margin: .25rem 0 0;
   min-width: 0;
+}
+@media screen and (max-width: 22rem), screen and (min-width: 32rem) and (max-height: 36rem) {
+  .portfolio-page.portfolio-home .hero .hero-project-actions { margin-top: 0; }
 }
 .portfolio-page.portfolio-home .hero-project-actions .button {
   width: auto;
