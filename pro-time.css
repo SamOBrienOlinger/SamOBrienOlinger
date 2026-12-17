@@ -1193,7 +1193,7 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
 }
 /* Size the whole phone hero from its width so a changing browser toolbar
    or bottom safe area cannot resize the photo or move the content below. */
-@media screen and (width < 32rem) {
+@media screen and (max-width: 31.999rem) {
   .portfolio-page.portfolio-home .hero {
     --hero-pad: clamp(.5rem, 3vw, 1rem);
     --hero-gap: var(--hero-pad);
@@ -1204,7 +1204,8 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
 @media screen and (max-width: 22rem) {
   .portfolio-page.portfolio-home .hero { --hero-pad: .375rem; }
   .portfolio-page.portfolio-home .hero-message { gap: .25rem; }
-  .portfolio-page.portfolio-home .hero #hero-title { font-size: 2rem; }
+  .portfolio-page.portfolio-home .hero #hero-title { font-size: 2rem; line-height: 1; }
+  .portfolio-page.portfolio-home .hero #hero-title > span { padding-bottom: 0; }
   .portfolio-page.portfolio-home .hero .lede { line-height: 1.35; }
 }
 /* Pair the introduction only if there is space for readable copy, the

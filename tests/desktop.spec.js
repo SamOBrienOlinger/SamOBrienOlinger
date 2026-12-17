@@ -121,7 +121,10 @@ test.describe('headline, introduction and whale photograph', () => {
               await expect.poll(async () => (await heroGeometry(page)).image.bottom,
                 { message: phase + ': photograph fits within the initial viewport' }).toBeLessThanOrEqual(height + 1);
             }
-            if (testInfo.project.name === 'Android Chrome 360' && scale === 1 && [390, 1044].includes(width)) {
+            const capture = (testInfo.project.name === 'Android Chrome 360' && [390, 1044].includes(width))
+              || (testInfo.project.name === 'iOS WebKit 375' && width === 375)
+              || (testInfo.project.name === 'Desktop Firefox' && width === 320);
+            if (capture && scale === 1) {
               const name = `hero-${width}x${page.viewportSize().height}-${theme}.png`;
               const path = testInfo.outputPath(name);
               await page.screenshot({ path, fullPage: false });
