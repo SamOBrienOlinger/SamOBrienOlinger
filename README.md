@@ -131,13 +131,13 @@ Explore Yellowknife through local information and a replayable knowledge quiz.
 
 #### AllyIndex
 
-<a href="https://declan444.github.io/24-7-hackathon-team9/"><img src="assets/profile/IMG_1474.jpeg" width="560" alt="The AllyIndex welcome screen and quiz introduction."></a>
+<a href="https://allyindex.socialfabricsoftware.com/"><img src="assets/profile/IMG_1474.jpeg" width="560" alt="The AllyIndex welcome screen and quiz introduction."></a>
 
 **Team project**<br>
 Learning resources and a quiz introducing LGBTQIA+ history, terminology and allyship.
 
 <p>
-  <a href="https://declan444.github.io/24-7-hackathon-team9/"><img src="assets/profile/ux/live.svg" width="140" height="48" alt="Explore the AllyIndex team project"></a>
+  <a href="https://allyindex.socialfabricsoftware.com/"><img src="assets/profile/ux/live.svg" width="140" height="48" alt="Explore the AllyIndex team project"></a>
 </p>
 
 [My fork](https://github.com/SamOBrienOlinger/24-7-hackathon-team9)
