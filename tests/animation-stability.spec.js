@@ -328,12 +328,13 @@ test('dropdowns expand gradually while native state and reduced motion remain in
   await page.goto('./');
   await page.evaluate(() => window.portfolioFontReady);
   const calls = () => page.evaluate(() => window.dropdownMotionCalls);
-  const checkExpansion = async (target, body, duration) => {
+  const checkExpansion = async (target, body, duration, previousHeight) => {
     await expect.poll(async () => (await calls()).filter(call => call.target === target).length)
       .toBeGreaterThan(0);
     const call = (await calls()).filter(entry => entry.target === target).at(-1);
     expect(call.duration).toBe(duration);
-    expect(call.start).toBeLessThan(call.end);
+    if (previousHeight) expect(Math.abs(call.start - previousHeight)).toBeLessThanOrEqual(1);
+    else expect(call.start).toBeLessThan(call.end);
     await expect(body).not.toHaveClass(/dropdown-opening/);
     await expect(body).toBeVisible();
     expect(await body.evaluate(element => element.getBoundingClientRect().height)).toBeGreaterThan(1);
@@ -365,7 +366,7 @@ test('dropdowns expand gradually while native state and reduced motion remain in
       window.firstPanelFrame = new Promise(resolve => requestAnimationFrame(() => {
         const body = panel.querySelector(':scope > .hierarchy-content');
         resolve({
-          arranged: !panel.parentElement.nextElementSibling,
+          first: !panel.parentElement.previousElementSibling,
           animating: body.classList.contains('dropdown-opening'),
           partial: body.getBoundingClientRect().height < body.scrollHeight
         });
@@ -375,7 +376,7 @@ test('dropdowns expand gradually while native state and reduced motion remain in
   await work.locator(':scope > summary').click();
   await expect(work).toHaveAttribute('open', '');
   expect(await page.evaluate(() => window.firstPanelFrame)).toEqual({
-    arranged: true, animating: true, partial: true
+    first: true, animating: true, partial: true
   });
   await checkExpansion('work-panel', work.locator(':scope > .hierarchy-content'), 660);
   const project = page.locator('#featured-stopped-both-sides-panel');
@@ -386,8 +387,10 @@ test('dropdowns expand gradually while native state and reduced motion remain in
   for (const id of ['approach-panel', 'working-together-panel']) {
     const panel = page.locator('#' + id);
     const summary = panel.locator(':scope > summary');
+    const previousHeight = await page.evaluate(() =>
+      document.querySelector('[name="portfolio-focus"][open] > .hierarchy-content')?.getBoundingClientRect().height);
     await summary.press('Enter');
-    await checkExpansion(id, panel.locator(':scope > .hierarchy-content'), 660);
+    await checkExpansion(id, panel.locator(':scope > .hierarchy-content'), 660, previousHeight);
     await expect(page.locator('[name="portfolio-focus"][open]')).toHaveCount(1);
     await summary.press('Space');
     await expect(panel).not.toHaveAttribute('open', '');
@@ -442,4 +445,34 @@ test('main panel motion reverses on repeat activation and keeps closing content 
   await expect(body).toHaveJSProperty('inert', false);
   await expect(body).toBeVisible();
   expect(await page.locator('[data-focus-reveal]').evaluate(stack => stack.style.minHeight)).toBe('');
+});
+
+test('all three main headings stay still throughout opening, switching and closing', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('./');
+  await page.evaluate(async () => {
+    await window.portfolioFontReady;
+    const headings = [...document.querySelectorAll('details[name="portfolio-focus"] > summary')];
+    const measure = () => headings.flatMap(heading => {
+      const box = heading.getBoundingClientRect();
+      return [box.left, box.top + scrollY, box.width, box.height];
+    });
+    const baseline = measure();
+    window.cardDrift = 0;
+    function sample() {
+      const delta = measure().map((n, i) => Math.abs(n - baseline[i]));
+      window.cardDrift = Math.max(window.cardDrift, ...delta);
+      window.cardFrame = requestAnimationFrame(sample);
+    }
+    sample();
+  });
+  for (const id of ['work', 'approach', 'working-together', 'working-together']) {
+    await page.locator('#' + id + '-panel > summary').click();
+    await expect(page.locator('.dropdown-opening, .dropdown-closing')).toHaveCount(0);
+  }
+  expect(await page.evaluate(() => {
+    cancelAnimationFrame(window.cardFrame);
+    return window.cardDrift;
+  })).toBeLessThanOrEqual(1);
+  await expect(page.locator('details[name="portfolio-focus"][open]')).toHaveCount(0);
 });

@@ -8,27 +8,40 @@ const primarySections = [
 const primaryPanelSelector = '[data-focus-reveal] > section.portfolio-section > .hierarchy-panel';
 
 async function expectPrimaryOrder(page, activeSection) {
-  const expected = primarySections.map(choice => choice.section).filter(id => id !== activeSection);
-  if (activeSection) expected.push(activeSection);
+  const expected = primarySections.map(choice => choice.section);
+  if (activeSection) await expect(page.locator('#' + activeSection + '-panel')).toHaveAttribute('open', '');
   await expect.poll(() => page.locator('[data-focus-reveal] > section.portfolio-section')
     .evaluateAll(sections => sections.map(section => section.id))).toEqual(expected);
 }
 
-test.describe('selected section and compact alternatives', () => {
+async function cardPositions(page) {
+  return page.locator(primaryPanelSelector + ' > summary').evaluateAll(cards => cards.map(card => {
+    const { left, top, width, height } = card.getBoundingClientRect();
+    return [left, top + scrollY, width, height].map(Math.round);
+  }));
+}
+
+test.describe('stable section choices', () => {
   test.beforeEach(({}, testInfo) => {
     test.skip(!['Android Chrome 360', 'iOS WebKit 375', 'Desktop Firefox'].includes(testInfo.project.name),
       'Exercise the full selection matrix once per browser engine.');
   });
 
   for (const width of [320, 375, 390, 768, 1024, 1440]) {
-    test(`all three selections keep heading-only alternatives above the content at ${width}px and enlarged text`, async ({ page }, testInfo) => {
+    test(`all three headings stay in place above the content at ${width}px and enlarged text`, async ({ page }, testInfo) => {
       test.setTimeout(90000);
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.setViewportSize({ width, height: 900 });
       await page.goto('./');
       await page.evaluate(async () => { await (window.portfolioFontReady || document.fonts.ready); });
       for (const textSize of ['100%', '200%']) {
-        await page.evaluate(size => { document.documentElement.style.fontSize = size; }, textSize);
+        await page.evaluate(async size => {
+          document.documentElement.style.fontSize = size;
+          // Let the hero's ResizeObserver react to the font change before the
+          // baseline. The subsequent comparisons cover only accordion actions.
+          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        }, textSize);
+        const initial = await cardPositions(page);
         for (const [index, choice] of primarySections.entries()) {
           const phase = `${width}px / ${textSize} / ${choice.label}`;
           const panel = page.locator('#' + choice.panel);
@@ -38,24 +51,26 @@ test.describe('selected section and compact alternatives', () => {
           await expect(page.locator(primaryPanelSelector + '[open]'), phase).toHaveCount(1);
           await expectPrimaryOrder(page, choice.section);
           await expect(panel.locator(':scope > .hierarchy-content'), phase).toBeVisible();
+          expect(await cardPositions(page), phase).toEqual(initial);
+          await expect(panel.locator(':scope > summary p, :scope > .hierarchy-content > p')).toBeVisible();
           for (const sibling of primarySections.filter(item => item !== choice)) {
             const inactive = page.locator('#' + sibling.panel);
             await expect(inactive, phase).not.toHaveAttribute('open', '');
             await expect(inactive.locator(':scope > summary h2'), phase).toBeVisible();
-            await expect(inactive.locator(':scope > summary p'), phase).toBeHidden();
-            await expect(inactive.locator(':scope > summary'), phase).toHaveAccessibleName(sibling.label);
+            await expect(inactive.locator(':scope > summary p'), phase).toHaveCount(width >= 832 ? 1 : 0);
+            await expect(inactive.locator(':scope > summary'), phase).toHaveAccessibleName(new RegExp('^' + sibling.label));
           }
           await expect.poll(() => page.locator('[data-focus-reveal]').evaluate(stack => {
             const panels = Array.from(stack.querySelectorAll(':scope > section.portfolio-section > .hierarchy-panel'));
-            const active = panels.find(item => item.open).getBoundingClientRect();
-            const alternatives = panels.filter(item => !item.open).map(item => item.querySelector(':scope > summary'));
+            const active = panels.find(item => item.open).querySelector(':scope > .hierarchy-content').getBoundingClientRect();
+            const alternatives = panels.map(item => item.querySelector(':scope > summary'));
             const boxes = alternatives.map(item => item.getBoundingClientRect());
             const bounds = stack.getBoundingClientRect();
             return {
               above: boxes.every(box => box.bottom <= active.top + 1),
               fullWidth: Math.abs(active.left - bounds.left) <= 1 && Math.abs(active.right - bounds.right) <= 1,
-              separate: Math.max(boxes[1].left - boxes[0].right, boxes[0].left - boxes[1].right,
-                boxes[1].top - boxes[0].bottom, boxes[0].top - boxes[1].bottom) > 0,
+              separate: boxes.every((box, i) => boxes.slice(i + 1).every(other =>
+                box.right < other.left || box.left > other.right || box.bottom < other.top || box.top > other.bottom)),
               usable: alternatives.every((item, index) => boxes[index].width >= 44 && boxes[index].height >= 44
                 && item.scrollWidth <= item.clientWidth + 1 && item.scrollHeight <= item.clientHeight + 1),
               noOverflow: document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1
@@ -64,17 +79,14 @@ test.describe('selected section and compact alternatives', () => {
           if (testInfo.project.name === 'Android Chrome 360' && [320, 1440].includes(width)
             && textSize === '100%' && choice.section === 'work') {
             await page.locator('[data-focus-reveal] > section.portfolio-section').first().scrollIntoViewIfNeeded();
-            await page.screenshot({ path: testInfo.outputPath(`compact-sections-${width}.png`) });
+            await page.screenshot({ path: testInfo.outputPath(`stable-sections-${width}.png`) });
           }
-          // Both native keyboard activations must leave focus on a visible
-          // summary after the section returns to its original position.
+          // Both keyboard activations must return focus to the same summary.
           await panel.locator(':scope > .hierarchy-content > [data-section-close]').press(index % 2 ? 'Space' : 'Enter');
           await expect(page.locator(primaryPanelSelector + '[open]'), phase).toHaveCount(0);
           await expectPrimaryOrder(page);
           await expect(summary, phase).toBeFocused();
-          for (const restored of primarySections) {
-            await expect(page.locator('#' + restored.panel + ' > summary p'), phase).toBeVisible();
-          }
+          expect(await cardPositions(page), phase).toEqual(initial);
         }
       }
     });
@@ -90,8 +102,10 @@ test.describe('selected section and compact alternatives', () => {
     await expect(projectSummary).toBeFocused();
     const nestedProject = page.locator('#featured-stopped-both-sides-panel');
     await nestedProject.locator(':scope > summary').press('Enter');
-    await projectSummary.focus();
-    await page.keyboard.press('Shift+Tab');
+    await projects.locator(':scope > .hierarchy-content > [data-section-close]').focus();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#approach-panel > summary')).toBeFocused();
+    await page.keyboard.press('Tab');
     const workingSummary = page.locator('#working-together-panel > summary');
     await expect(workingSummary).toBeFocused();
     await workingSummary.press('Space');
@@ -181,12 +195,12 @@ test('Projects, Background and Working together are collapsed primary panels wit
   expect(await page.locator('[data-focus-reveal] > section.portfolio-section').evaluateAll(sections => sections.map(section => section.id)))
     .toEqual(['work', 'approach', 'working-together']);
   await expect(page.locator('#work-panel > summary #software-title')).toHaveText('Projects');
-  await expect(page.locator('#work-panel > summary p')).toHaveText('Explore all seven projects, with more detail, case studies and interactive examples. These independent projects are at different stages of development.');
+  await expect(page.locator('#work-panel > summary p, #work-panel > .hierarchy-content > p')).toHaveText('Explore all seven projects, with more detail, case studies and interactive examples. These independent projects are at different stages of development.');
   await expect(page.locator('#approach-panel > summary #approach-title')).toHaveText('Background');
   await expect(page.locator('#approach-panel > summary .approach-subheading, #approach-panel > summary .approach-slogan')).toHaveCount(0);
   await expect(page.locator('#approach-panel > summary .approach-principles')).toHaveCount(0);
-  await expect(page.locator('#approach-panel > summary .approach-summary-copy > p')).toHaveText('Learn more about how my background in advocacy, applied social research and public policy analysis informs the way I understand briefs, frame questions, communicate evidence and design digital resources.');
-  await expect(page.locator('#approach-panel > summary .approach-summary-copy > p')).toBeVisible();
+  await expect(page.locator('#approach-panel > summary .approach-summary-copy > p, #approach-panel > .hierarchy-content > p')).toHaveText('Learn more about how my background in advocacy, applied social research and public policy analysis informs the way I understand briefs, frame questions, communicate evidence and design digital resources.');
+  await expect(page.locator('#approach-panel > summary .approach-summary-copy > p, #approach-panel > .hierarchy-content > p')).toHaveCount(1);
   await expect(page.locator('#work-panel')).not.toHaveAttribute('open', '');
   await expect(page.locator('#approach-panel')).not.toHaveAttribute('open', '');
   await expect(page.locator('#work-panel > .hierarchy-content')).toBeHidden();
@@ -269,9 +283,9 @@ test('professional language is specific about evidence, audiences and intended o
   await expect(page.locator('.hero .lede')).toHaveText('Research-informed software for positive social outcomes. I create accessible digital resources for learning, inclusion and community participation.');
   await expect(page.locator('#research-section-panel > summary p')).toHaveText('My background in advocacy, applied social research and public policy analysis informs how I frame questions, communicate evidence and design digital resources. Knowledge translation means making that evidence understandable and useful. The publications below illustrate the experience I bring to this work.');
   await expect(page.locator('#people-section-panel > summary')).toContainText('community development, social inclusion and advocacy');
-  await expect(page.locator('#working-together-panel > summary .focus-label > p')).toContainText('community organisations, charities, researchers, educators');
-  await expect(page.locator('#approach-panel > summary .approach-summary-copy > p')).toHaveText('Learn more about how my background in advocacy, applied social research and public policy analysis informs the way I understand briefs, frame questions, communicate evidence and design digital resources.');
-  await expect(page.locator('#approach-panel > summary .approach-summary-copy > p')).toBeVisible();
+  await expect(page.locator('#working-together-panel > summary .focus-label > p, #working-together-panel > .hierarchy-content > p')).toContainText('community organisations, charities, researchers, educators');
+  await expect(page.locator('#approach-panel > summary .approach-summary-copy > p, #approach-panel > .hierarchy-content > p')).toHaveText('Learn more about how my background in advocacy, applied social research and public policy analysis informs the way I understand briefs, frame questions, communicate evidence and design digital resources.');
+  await expect(page.locator('#approach-panel > summary .approach-summary-copy > p, #approach-panel > .hierarchy-content > p')).toHaveCount(1);
   await expect(page.locator('#people .approach-summary-copy')).toHaveCount(0);
   await page.locator('#approach-panel > summary').click();
   await page.locator('#people-section-panel > summary').click();

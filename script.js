@@ -152,13 +152,9 @@
   const desktop = window.matchMedia('(min-width: 64rem)');
   const navLinks = Array.from(navigation.querySelectorAll('a[href^="#"]'));
   const sections = navLinks.map(link => document.getElementById(link.hash.slice(1))).filter(Boolean);
-  // The chosen main section moves below the other two headings. Resolve its
-  // current order when reading the page, rather than caching the initial order.
-  const orderedSections = () => sections.slice()
-    .sort((a, b) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
   function sectionForHash(hash) {
     const target = document.getElementById(hash.slice(1));
-    return target && orderedSections().reverse().find(section => section.contains(target));
+    return target && sections.slice().reverse().find(section => section.contains(target));
   }
   let navigationTarget = sectionForHash(window.location.hash);
 
@@ -268,8 +264,7 @@
     const anchorClearance = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
     const readingLine = Math.max(Math.min(window.innerHeight * .32, 260), anchorClearance + 1);
     let current = '';
-    const currentSections = orderedSections();
-    for (const section of currentSections) {
+    for (const section of sections) {
       if (section.getBoundingClientRect().top <= readingLine) current = section.id;
     }
     if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 3) {
@@ -277,7 +272,13 @@
       // Honour the visible link target until the reader starts scrolling manually.
       const targetBox = navigationTarget?.getBoundingClientRect();
       current = targetBox && targetBox.bottom > anchorClearance && targetBox.top < window.innerHeight
-        ? navigationTarget.id : currentSections[currentSections.length - 1]?.id || current;
+        ? navigationTarget.id : sections[sections.length - 1]?.id || current;
+    }
+    // The three controls now share one content area. A neighbouring card
+    // crossing the reading line must not take over the selected link.
+    const selected = sections.find(section => section.querySelector(':scope > details[data-section-disclosure][open]'));
+    if (selected && ((current && current !== 'top') || selected.getBoundingClientRect().top <= readingLine)) {
+      current = selected.id;
     }
     markActive(current);
   }
