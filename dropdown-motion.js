@@ -139,7 +139,7 @@
   }, true);
 
   for (const panel of disclosures) {
-    panel.addEventListener('toggle', () => {
+    const onToggle = () => {
       if (!panel.open) {
         pending.delete(panel);
         stopWithin(panel);
@@ -151,7 +151,14 @@
       // Existing toggle listeners may reorder the top-level cards first.
       const content = [...panel.children].find(child => child.tagName !== 'SUMMARY');
       animateBody(content);
-    });
+    };
+    // Measure after section-close.js has arranged the cards but before the
+    // browser can paint the fully expanded content for a frame.
+    if (panel.matches(primary) && window.MutationObserver) {
+      new MutationObserver(onToggle).observe(panel, { attributeFilter: ['open'] });
+    } else {
+      panel.addEventListener('toggle', onToggle);
+    }
   }
 
   const menu = home.querySelector('.menu-toggle');

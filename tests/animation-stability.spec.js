@@ -359,8 +359,24 @@ test('dropdowns expand gradually while native state and reduced motion remain in
   }
 
   const work = page.locator('#work-panel');
+  // Sample before the first paint, independent of how quickly CI drives the next action.
+  await work.evaluate(panel => {
+    panel.querySelector('summary').addEventListener('click', () => {
+      window.firstPanelFrame = new Promise(resolve => requestAnimationFrame(() => {
+        const body = panel.querySelector(':scope > .hierarchy-content');
+        resolve({
+          arranged: !panel.parentElement.nextElementSibling,
+          animating: body.classList.contains('dropdown-opening'),
+          partial: body.getBoundingClientRect().height < body.scrollHeight
+        });
+      }));
+    }, { once: true });
+  });
   await work.locator(':scope > summary').click();
   await expect(work).toHaveAttribute('open', '');
+  expect(await page.evaluate(() => window.firstPanelFrame)).toEqual({
+    arranged: true, animating: true, partial: true
+  });
   await checkExpansion('work-panel', work.locator(':scope > .hierarchy-content'), 660);
   const project = page.locator('#featured-stopped-both-sides-panel');
   await project.locator(':scope > summary').click();
