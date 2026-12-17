@@ -125,6 +125,9 @@ test('stalled fonts cannot hide the diagram or shift it when they eventually arr
       [contactControl, 1]
     ];
     for (const [selector, count] of essentialSelectors) await expect(page.locator(selector)).toHaveCount(count);
+    // The title finishes its own entrance while the font requests are still blocked.
+    await expect(page.locator('#hero-title > span.is-revealing')).toHaveCount(0, { timeout: 3000 });
+    expect(await page.evaluate(() => document.fonts.status)).toBe('loading');
     const essentialContent = await page.locator(essentialSelectors.map(([selector]) => selector).join(', '))
       .evaluateAll(elements => elements.map(element => {
         let readable = element.getBoundingClientRect().width > 0 && element.getBoundingClientRect().height > 0;
@@ -136,7 +139,7 @@ test('stalled fonts cannot hide the diagram or shift it when they eventually arr
       }));
     expect(essentialContent).toHaveLength(compact ? 13 : 14);
     expect(essentialContent.filter(element => !element.readable),
-      'Identity, project choices and contact details must be readable before fonts or entrance effects finish').toEqual([]);
+      'Identity, project choices and contact details must be readable while fonts are stalled').toEqual([]);
     await expect(page.locator('[data-credentials-venn]')).toBeHidden();
     await openExperience(page);
     // Phone descriptions are inside their panels. Verify the copy still

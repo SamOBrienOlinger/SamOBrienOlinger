@@ -21,8 +21,8 @@
   <link rel="preload" href="assets/fonts/together-sans/TogetherSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/together-sans/TogetherSans-Medium.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/together-sans/TogetherSans-Bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=20261212-navbar-wordmark-reflow">
-  <link rel="stylesheet" href="pro-time.css?v=20261217-stable-choices">
+  <link rel="stylesheet" href="styles.css?v=20261217-hero">
+  <link rel="stylesheet" href="pro-time.css?v=20261217-hero">
   <link rel="stylesheet" href="showcase-demos.css?v=20261129">
   <link rel="stylesheet" href="perspective-mini.css?v=20261214-samples">
   <script src="font-readiness.js?v=20261128" defer></script>
@@ -174,7 +174,7 @@
       <div class="hero-layout"><div class="hero-copy">
         <div class="hero-message">
         <div class="hero-introduction"><p class="hero-name">Sam O’Brien-Olinger</p><p class="hero-role">Software developer and social researcher</p></div>
-        <h1 id="hero-title"><span>Curiosity</span> <span>Creativity</span> <span>Purpose</span></h1>
+        <h1 id="hero-title"><span>Creativity</span> <span>with</span> <span>Purpose</span></h1>
         <p class="lede"><strong>Research-informed software for positive social outcomes.</strong> I create accessible digital resources for learning, inclusion and community participation.</p>
         <div class="actions hero-project-actions">
           <a class="button primary" href="#selected-projects">Explore my work</a>
@@ -183,6 +183,24 @@
         </div>
         <figure class="hero-image"><img src="assets/images/sleepy-sperm-whales.jpeg" width="1045" height="691" alt="A pod of sperm whales sleeping vertically beneath a diver" decoding="async" fetchpriority="high"></figure>
       </div></div>
+      <script>
+        // Start once, during parsing. Neither scrolling nor font loading can replay the entrance.
+        (() => {
+          const motion = window.matchMedia?.('(prefers-reduced-motion: no-preference)');
+          if (!motion?.matches) return;
+          function reveal(element) {
+            if (!motion.matches) return;
+            const finish = () => element.classList.remove('is-revealing');
+            element.addEventListener('animationend', finish, { once: true });
+            element.addEventListener('animationcancel', finish, { once: true });
+            element.classList.add('is-revealing');
+          }
+          document.querySelectorAll('#hero-title > span').forEach(reveal);
+          const photo = document.querySelector('.hero-image img');
+          if (photo.complete) reveal(photo);
+          else photo.addEventListener('load', () => reveal(photo), { once: true });
+        })();
+      </script>
     </section>
 
     <div class="section about-section" id="about">

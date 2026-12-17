@@ -57,7 +57,9 @@ async function heroGeometry(page) {
         && rect.left >= -1 && rect.right <= viewportWidth + 1 && rect.width > 0 && rect.height > 0),
       separate: boxes.every((rect, index) => boxes.slice(index + 1).every(next => gap(rect, next) >= -1)),
       textFits,
-      wordStack: wordBoxes.length === 3 && wordBoxes.slice(1).every((rect, index) => rect.top >= wordBoxes[index].bottom - 1),
+      wordsSeparate: wordBoxes.length === 3 && wordBoxes.every((rect, index) =>
+        wordBoxes.slice(index + 1).every(next => gap(rect, next) >= -1)),
+      twoLines: wordBoxes[1].top >= wordBoxes[0].bottom - 1 && Math.abs(wordBoxes[2].top - wordBoxes[1].top) < 1,
       paragraphFont: parseFloat(getComputedStyle(lede).fontSize),
       headingFont: parseFloat(getComputedStyle(heading).fontSize),
       uncropped: photograph.complete && photograph.naturalWidth > 0 && getComputedStyle(photograph).objectFit === 'contain'
@@ -67,10 +69,11 @@ async function heroGeometry(page) {
   });
 }
 
-function expectReadableHero(metrics, phase, scale, stackedWords = true) {
-  for (const property of ['readable', 'contained', 'separate', 'textFits', 'uncropped', 'noOverflow', ...(stackedWords ? ['wordStack'] : [])]) {
+function expectReadableHero(metrics, phase, scale, twoLines = true) {
+  for (const property of ['readable', 'contained', 'separate', 'textFits', 'uncropped', 'noOverflow', 'wordsSeparate']) {
     expect(metrics[property], `${phase}: ${property}; ${JSON.stringify(metrics)}`).toBe(true);
   }
+  if (scale === 1 && twoLines) expect(metrics.twoLines, phase + ': keep “with Purpose” together').toBe(true);
   expect(metrics.paragraphFont, phase + ': paragraph remains readable without shrinking enlarged text').toBeGreaterThanOrEqual(15 * scale);
   expect(metrics.headingFont, phase + ': headline keeps its emphasis when text grows').toBeGreaterThanOrEqual(30 * scale);
 }
@@ -91,7 +94,7 @@ test.describe('headline, introduction and whale photograph', () => {
       await page.goto('./');
       await page.evaluate(async () => { await (window.portfolioFontReady || document.fonts.ready); });
       await expect.poll(() => page.locator('.hero-image img').evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true);
-      await expect(page.locator('#hero-title > span')).toHaveText(['Curiosity', 'Creativity', 'Purpose']);
+      await expect(page.locator('#hero-title > span')).toHaveText(['Creativity', 'with', 'Purpose']);
       for (const [width, height] of [[320, 568], [375, 667], [390, 844], [568, 320], [812, 375],
         [768, 900], [1024, 768], [1044, 904], [1120, 768], [1280, 650], [1366, 768], [1440, 900], [1758, 832]]) {
         await page.setViewportSize({ width, height });
@@ -130,6 +133,35 @@ test.describe('headline, introduction and whale photograph', () => {
       await expect(page.locator('[data-focus-reveal] > section.portfolio-section')).toHaveCount(3);
       expect(errors).toEqual([]);
     } finally { await context.close(); }
+  });
+
+  test('scrolling and height-only toolbar changes keep the phone photograph in place', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' });
+    await page.goto('./');
+    await page.evaluate(() => document.fonts.ready);
+    const measure = () => page.locator('.hero-image img').evaluate(async image => {
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const rect = image.getBoundingClientRect();
+      return {
+        width: rect.width, height: rect.height, left: rect.left, top: rect.top + scrollY,
+        projects: document.querySelector('#selected-projects').getBoundingClientRect().top + scrollY
+      };
+    });
+    for (const width of [320, 375, 393, 430]) {
+      await page.setViewportSize({ width, height: 700 });
+      await page.evaluate(() => scrollTo(0, 0));
+      const before = await measure();
+      expect(before.width).toBeGreaterThan(width * .85);
+      for (const [height, scroll] of [[760, 150], [667, 260], [568, 180], [700, 0]]) {
+        await page.evaluate(top => scrollTo(0, top), scroll);
+        await page.setViewportSize({ width, height });
+        const after = await measure();
+        if (scroll) expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
+        for (const key of Object.keys(before)) {
+          expect(Math.abs(after[key] - before[key]), `${width}×${height} ${key}`).toBeLessThanOrEqual(1);
+        }
+      }
+    }
   });
 
   test('pending fonts leave the stacked hero readable before and after the fonts arrive', async ({ browser }) => {
