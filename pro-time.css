@@ -1190,14 +1190,27 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
 /* Size the whole phone hero from its width so a changing browser toolbar
    or bottom safe area cannot resize the photo or move the content below. */
 @media screen and (max-width: 31.999rem) {
+  .portfolio-page.portfolio-home :is(.header-inner, .hero) {
+    --gutter: clamp(1rem, 7.5vw, 2rem);
+  }
+  .portfolio-page.portfolio-home .header-inner {
+    min-height: 4.5rem;
+    grid-template-rows: minmax(3.5rem, auto);
+  }
   .portfolio-page.portfolio-home .hero {
-    --hero-pad: clamp(.5rem, 3vw, 1rem);
+    --hero-pad: clamp(.5rem, 2.5vw, 1rem);
     --hero-gap: var(--hero-pad);
   }
-  .portfolio-page.portfolio-home .hero #hero-title { font-size: clamp(2rem, 10.5vw, 3.25rem); }
+  .portfolio-page.portfolio-home .hero-message { gap: .3rem; }
+  .portfolio-page.portfolio-home .hero .hero-name { font-size: 1rem; }
+  .portfolio-page.portfolio-home .hero .hero-role { font-size: .875rem; }
+  .portfolio-page.portfolio-home .hero #hero-title { font-size: clamp(2rem, 9.75vw, 3.25rem); }
+  .portfolio-page.portfolio-home .hero .lede,
+  .portfolio-page.portfolio-home .hero-project-actions .button { font-size: .9375rem; }
   .portfolio-page.portfolio-home .hero-image { width: 100%; }
 }
 @media screen and (max-width: 22rem) {
+  .portfolio-page.portfolio-home :is(.header-inner, .hero) { --gutter: 1rem; }
   .portfolio-page.portfolio-home .hero { --hero-pad: .375rem; }
   .portfolio-page.portfolio-home .hero-message { gap: .25rem; }
   .portfolio-page.portfolio-home .hero .hero-role { font-size: .875rem; letter-spacing: -.015em; }
