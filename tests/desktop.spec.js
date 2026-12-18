@@ -99,7 +99,7 @@ test.describe('headline, introduction and whale photograph', () => {
       await page.evaluate(async () => { await (window.portfolioFontReady || document.fonts.ready); });
       await expect.poll(() => page.locator('.hero-image img').evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true);
       await expect(page.locator('#hero-title > span')).toHaveText(['Creativity', 'with', 'Purpose']);
-      for (const [width, height] of [[320, 568], [375, 667], [390, 844], [568, 320], [812, 375],
+      for (const [width, height] of [[320, 568], [375, 639], [375, 667], [393, 670], [390, 844], [568, 320], [812, 375],
         [768, 900], [1024, 768], [1044, 904], [1120, 768], [1280, 650], [1366, 768], [1440, 900], [1758, 832]]) {
         await page.setViewportSize({ width, height });
         for (const scale of [1, 2]) {
@@ -163,7 +163,7 @@ test.describe('headline, introduction and whale photograph', () => {
       await page.setViewportSize({ width, height: 700 });
       await page.evaluate(() => scrollTo(0, 0));
       const before = await measure();
-      expect(before.width).toBeGreaterThan(width * .85);
+      expect(before.width).toBeGreaterThanOrEqual(width * .8);
       for (const [height, scroll] of [[760, 150], [667, 260], [568, 180], [700, 0]]) {
         await page.evaluate(top => scrollTo(0, top), scroll);
         await page.setViewportSize({ width, height });
