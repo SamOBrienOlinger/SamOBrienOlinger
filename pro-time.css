@@ -1350,8 +1350,14 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   }
 }
 .portfolio-page .selected-projects {
-  margin-block: 0 clamp(1.75rem, 3vw, 2.5rem);
+  --project-inset: calc(var(--gutter) / 2);
+  margin-block: .625rem clamp(1.75rem, 3vw, 2.5rem);
+  margin-inline: calc(-1 * var(--project-inset));
+  padding: clamp(1rem, 2vw, 1.5rem) var(--project-inset) 1rem;
   min-width: 0;
+  background-color: var(--soft);
+  background-color: color-mix(in srgb, var(--soft) 92%, var(--accent));
+  border-radius: 1.5rem;
 }
 .portfolio-page .selected-projects h2 {
   margin: 0 0 1.25rem;
