@@ -1314,6 +1314,8 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
 
 /* UX refinement: preserve the existing palette and full catalogue, expose the
    three selected projects without requiring a disclosure to be opened. */
+.portfolio-page.portfolio-home .hero .lede p { margin: 0; }
+.portfolio-page.portfolio-home .hero .lede p + p { margin-top: .75em; }
 .portfolio-page.portfolio-home .hero .lede strong { color: var(--ink); }
 .portfolio-page.portfolio-home .hero .hero-project-actions {
   grid-area: actions;
@@ -1327,6 +1329,9 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
 }
 @media screen and (max-width: 22rem), screen and (min-width: 32rem) and (max-height: 36rem) {
   .portfolio-page.portfolio-home .hero .hero-project-actions { margin-top: 0; }
+}
+@media screen and (max-width: 31.999rem), screen and (max-height: 36rem) {
+  .portfolio-page.portfolio-home .hero .lede p + p { margin-top: .25rem; }
 }
 .portfolio-page.portfolio-home .hero-project-actions .button {
   width: auto;
@@ -1349,15 +1354,11 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   min-width: 0;
 }
 .portfolio-page .selected-projects h2 {
-  margin: 0 0 .45rem;
+  margin: 0 0 1.25rem;
+  text-align: center;
   font-size: clamp(1.65rem, 3.2vw, 2.4rem);
   color: var(--ink);
   line-height: 1.15;
-}
-.portfolio-page .selected-projects-intro {
-  max-width: 65ch;
-  margin: 0 0 1.25rem;
-  color: var(--muted);
 }
 .portfolio-page .selected-project-grid {
   display: grid;
@@ -1444,7 +1445,7 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
    document order and let them wrap independently at larger text sizes. */
 @media screen and (width < 58rem) {
   .portfolio-page .selected-projects { margin-top: 1.25rem; }
-  .portfolio-page :is(.selected-projects-intro, .selected-project-category) { display: none; }
+  .portfolio-page .selected-project-category { display: none; }
   .portfolio-page .selected-projects h2 { margin-bottom: .85rem; }
   .portfolio-page .selected-project-card {
     display: grid;

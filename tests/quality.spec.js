@@ -598,6 +598,9 @@ test('selected projects and collaboration are discoverable before expanding the 
   await expect(page.locator('#work-panel')).not.toHaveAttribute('open', '');
   const selected = page.locator('#selected-projects');
   await expect(selected.getByRole('heading', { level: 2 })).toHaveText('Selected projects');
+  await expect(selected.getByRole('heading', { level: 2 })).toHaveCSS('text-align', 'center');
+  await expect(selected.locator(':scope > p')).toHaveCount(0);
+  await expect(page.locator('.hero .lede > p')).toHaveCount(2);
   const cards = selected.locator('.selected-project-card');
   await expect(cards).toHaveCount(3);
   await expect(cards.locator('h3')).toHaveText(['Stopped: Both Sides', 'Journeys to Ireland', 'Saggart & Citywest Together']);

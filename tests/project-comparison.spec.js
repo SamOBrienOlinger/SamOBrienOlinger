@@ -12,7 +12,7 @@ test('one visit to selected work offers side-by-side thumbnails and usable proje
     await expect(page).toHaveURL(/#selected-projects$/);
     const selected = page.locator('#selected-projects');
     await expect(selected).toBeFocused();
-    await expect(selected.locator('.selected-projects-intro')).toBeHidden();
+    await expect(selected.locator('.selected-projects-intro')).toHaveCount(0);
     await expect(page.locator('#work-panel')).toHaveJSProperty('open', false);
     const cards = selected.locator('li');
     for (const [index, card] of (await cards.all()).entries()) {
@@ -23,10 +23,14 @@ test('one visit to selected work offers side-by-side thumbnails and usable proje
       expect(thumb.x + thumb.width).toBeLessThan(title.x);
       expect(Math.abs(thumb.y + thumb.height / 2 - title.y - title.height / 2)).toBeLessThan(2);
       for (const link of await card.getByRole('link').all()) {
-        const bounds = await link.boundingBox();
+        // Read height directly to avoid rounding when Firefox subtracts fractional coordinates.
+        const bounds = await link.evaluate(a => {
+          const { height, bottom } = a.getBoundingClientRect();
+          return { height, bottom };
+        });
         expect(bounds.height).toBeGreaterThanOrEqual(44);
         if (width === 390 && index < 2) {
-          expect(bounds.y + bounds.height).toBeLessThanOrEqual(height);
+          expect(bounds.bottom).toBeLessThanOrEqual(height);
           expect(await link.evaluate(a => {
             const rect = a.getBoundingClientRect();
             return rect.top >= document.querySelector('.site-header').getBoundingClientRect().bottom

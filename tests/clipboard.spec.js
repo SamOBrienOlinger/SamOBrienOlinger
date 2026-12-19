@@ -2,9 +2,7 @@ const { test, expect } = require('@playwright/test');
 
 test('selected page text copies and pastes without HTML or file attachments', async ({ page }) => {
   await page.goto('./');
-  const text = (await page.locator('.lede').textContent()).trim();
-  await page.evaluate(() => {
-    // The introduction spans a bold opening sentence and a text node.
+  const text = await page.evaluate(() => {
     const range = document.createRange();
     range.selectNodeContents(document.querySelector('.lede'));
     window.getSelection().removeAllRanges();
@@ -17,7 +15,9 @@ test('selected page text copies and pastes without HTML or file attachments', as
         text: event.clipboardData.getData('text/plain')
       };
     }, { once: true });
+    return window.getSelection().toString();
   });
+  await expect(page.locator('.lede')).toHaveText(text);
 
   const modifier = process.platform === 'darwin' ? 'Meta' : 'Control';
   await page.keyboard.press(`${modifier}+C`);
