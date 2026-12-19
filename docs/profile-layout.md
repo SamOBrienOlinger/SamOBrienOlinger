@@ -1,42 +1,11 @@
-# Profile layout and maintenance
+# Maintaining the GitHub profile
 
-[Back to the profile](../README.md) · [Existing artwork and credits](repository-guide.md)
+[Profile README](../README.md) · [Portfolio and credits](repository-guide.md)
 
-## What the profile changes
+The README follows the [homepage](https://www.socialfabricsoftware.com/#top). Keep the three selected projects in homepage order. Each has a direct link and a case study. The seven project summaries use native GitHub disclosures. Interactive examples open on the portfolio using the sample element IDs.
 
-The README is the branded introduction inside GitHub, not a replacement for GitHub's native app or web interface. It reuses Social Fabric Software's dark palette: navy `#111e2d`, surface `#172638`, light text `#edf4ff` and blue `#b7d5ed`.
+The wordmarks and project thumbnails are shared with the website. The six linked SVG buttons live in `assets/profile/home`. Edit their labels, titles and README alt text together. The earlier profile generators write to other directories.
 
-The reading order is Work, Experience, Research, Approach, Contact. All nine projects have immediately visible artwork, a description and a link to the site or preview. The portfolio's project order is preserved.
+The two JPEG introductions are static captures of the homepage hero at viewport widths of 1150 and 390 CSS pixels in light mode with reduced motion. To refresh them, hide `.hero-project-actions` during capture, set 24px vertical padding on `.hero`, remove vertical padding from `.hero-layout` and capture just `.hero` after fonts and the whale photo load. Keep the actions as separate links in the README and synchronize the introduction's alt text. The narrow version is selected through 760px.
 
-Project links use 48-pixel-high SVG images, with destination-specific alternative text. Section navigation uses 44-pixel-high, pale-blue rounded links with navy labels, visually secondary to the main calls to action. Buttons can wrap onto another line rather than forcing a narrow screen to scroll sideways. Section headings have separate desktop and mobile graphics. Custom anchors preserve both the shorter navigation links and the previous section URLs.
-
-The original whale artwork, its 1.2-second pause and 0.8-second reveal, and its reduced-motion alternative are unchanged. The existing LinkedIn and GitHub logo buttons are reused. No changes are made to portfolio HTML, CSS, JavaScript, publishing configuration, profile settings, avatar or repository pins.
-
-## Rebuild and check
-
-From the repository root:
-
-```bash
-python3 scripts/build-profile-assets.py
-python3 scripts/build-profile-layout.py
-python3 scripts/check-profile-layout.py
-```
-
-The first script builds the existing artwork in `assets/profile/ui`. The second builds the 18 section-heading, action-button and navigation components in `assets/profile/ux`. It uses Python's standard library and makes no network requests. The check script validates link visibility, custom anchors, local asset references, SVG structure, navigation buttons and visible project previews. It does not test whether external services are available.
-
-## Validation scope
-
-The September 2026 update was checked in offline Chromium layouts at widths of 320, 375, 390, 430, 680, 768, 1024 and 1440 pixels. New SVG components were rendered and checked for text clipping. The layout fixtures retained the dimensions of the unchanged artwork; they were not live GitHub screenshots. The tested layouts had no horizontal overflow, kept 48-pixel-high action images, and allowed keyboard operation of all six preview disclosures and navigation to the contact anchor.
-
-A live GitHub-rendered visual check and testing in GitHub's native iOS app remain separate checks. Local tests do not prove that every GitHub client renders all Markdown features identically.
-
-## GitHub-managed controls
-
-The app's header, navigation, background theme and repository overview layout are controlled by GitHub, not README code. Avatar, short bio, social profile fields and pinned repositories are account-level controls and are not changed by these files. The full interactive Social Fabric Software design remains on the portfolio website.
-
-Relevant GitHub documentation:
-
-- [About personal profiles](https://docs.github.com/en/account-and-profile/concepts/personal-profile)
-- [Custom anchors, images and the picture element](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax)
-- [Pinning items to your profile](https://docs.github.com/en/account-and-profile/how-tos/profile-customization/pinning-items-to-your-profile)
-- [GitHub's Markdown rendering and HTML sanitization](https://github.com/github/markup)
+Run `python3 scripts/check-profile-layout.py` from the repository root. Check the rendered profile at desktop and phone widths, in light and dark modes. Verify that the three selected project links remain visible and that each sample opens its corresponding panel on the website.

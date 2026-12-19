@@ -1,218 +1,194 @@
-# <img src="assets/profile/portfolio-logo.png" width="36" alt=""> Social Fabric Software
-
-**Sam O’Brien-Olinger · Software developer and social researcher · Dublin, Ireland**
-
-I build accessible digital tools for learning and participation, informed by social research, policy analysis and community experience.
-
-[Live portfolio](https://www.socialfabricsoftware.com/#top) · [Project collection](#work) · [Research](#research) · [Contact](#contact)
-
-- **Try a frontend detail:** The `pro-time` portfolio preview includes a small, optional perspective-switch interaction in its featured work section. [Inspect the component](perspective-mini.js).
-- **Interactive learning:** [Stopped: Both Sides](https://stopped-both-sides.socialfabricsoftware.com/) explores rights and decisions through public and Garda perspectives.
-- **Community information and digital inclusion:** [Saggart & Citywest Together](https://saggart-citywest-together.socialfabricsoftware.com/) brings together local knowledge, practical guidance and opportunities for participation.
-- **Migration and settlement:** [Journeys to Ireland](https://journeystoireland.socialfabricsoftware.com/) uses fictional characters, source-linked explanations and practical information for public learning.
-- **Frontend and API development:** [SpoodleSpace’s UI preview](https://spoodlespace.socialfabricsoftware.com/) demonstrates the interface; the [API source](https://github.com/SamOBrienOlinger/drf-spoodle-space) documents the backend.
-
-<picture>
-  <source media="(max-width: 680px)" srcset="assets/profile/ui/hero-mobile.svg">
-  <img src="assets/profile/ui/hero.svg" width="100%" alt="Curiosity. Creativity. Purpose. A pod of sperm whales beneath a diver.">
-</picture>
+<a name="top"></a>
+<a href="https://www.socialfabricsoftware.com/#top"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/ui/social-fabric-wordmark-dark.svg"><img src="assets/profile/ui/social-fabric-wordmark-light.svg" width="405" alt="Social Fabric Software"></picture></a>
 
 <p>
-  <a href="https://www.socialfabricsoftware.com/"><img src="assets/profile/ux/portfolio.svg" width="144" height="48" alt="Visit the Social Fabric Software portfolio"></a>
-  <a href="#contact"><img src="assets/profile/ui/lets-talk.svg" width="120" height="48" alt="Jump to contact details"></a>
-</p>
-<p>
-  <a href="https://www.linkedin.com/in/sam-o-brien-olinger-b658283a/"><img src="assets/profile/ui/linkedin-long.svg" width="176" height="48" alt="Find me on LinkedIn"></a>
-  <a href="https://github.com/SamOBrienOlinger"><img src="assets/profile/ui/github.svg" width="128" height="48" alt="Sam O’Brien-Olinger on GitHub"></a>
+<a href="#work"><img src="assets/profile/home/work.svg" alt="All projects" height="42"></a>
+<a href="#approach"><img src="assets/profile/home/approach.svg" alt="Background" height="42"></a>
+<a href="#working-together"><img src="assets/profile/home/working-together.svg" alt="Working together" height="42"></a>
+<a href="#contact"><img src="assets/profile/home/contact.svg" alt="Contact" height="42"></a>
 </p>
 
-<p>
-  <a href="#work"><img src="assets/profile/ux/nav-work.svg" width="84" height="44" alt="Work"></a>
-  <a href="#experience"><img src="assets/profile/ux/nav-experience.svg" width="124" height="44" alt="Experience"></a>
-  <a href="#research"><img src="assets/profile/ux/nav-research.svg" width="112" height="44" alt="Research"></a>
-  <a href="#approach"><img src="assets/profile/ux/nav-approach.svg" width="112" height="44" alt="Approach"></a>
-  <a href="#contact"><img src="assets/profile/ux/nav-contact.svg" width="100" height="44" alt="Contact"></a>
-</p>
+<a href="https://www.socialfabricsoftware.com/#top"><picture>
+  <source media="(max-width: 760px)" srcset="assets/profile/home/intro-390.jpg">
+  <img src="assets/profile/home/intro-1150.jpg" width="100%" alt="Sam O’Brien-Olinger · Software developer and social researcher. Creativity with Purpose. Research-informed software for positive social outcomes. I create accessible digital resources for learning, inclusion and community participation. A diver floats above sleeping sperm whales.">
+</picture></a>
+
+<a href="#selected-projects"><img src="assets/profile/home/selected-projects.svg" alt="Explore my work" height="42"></a> <a href="#collaborate"><img src="assets/profile/home/collaborate.svg" alt="Work with me" height="42"></a>
+
+<a name="selected-projects"></a>
+<a name="explore-my-work"></a>
+
+## Selected projects
+
+Research-informed digital resources for learning, access to information and community participation.
+
+<a href="https://stopped-both-sides.socialfabricsoftware.com/"><img src="assets/images/project-thumbnails/stopped-both-sides.webp" width="160" align="left" alt="Stopped: Both Sides"></a>
+
+**[Stopped: Both Sides](https://stopped-both-sides.socialfabricsoftware.com/)**
+
+See how a Garda and a member of the public can interpret the same encounter.
+
+<a href="https://stopped-both-sides.socialfabricsoftware.com/">Explore project</a> · <a href="https://www.socialfabricsoftware.com/case-studies/stopped-both-sides.html">Case study</a>
+
+<br clear="all">
+
+<a href="https://journeystoireland.socialfabricsoftware.com/"><img src="assets/images/project-thumbnails/journeys-to-ireland.webp" width="160" align="left" alt="Journeys to Ireland"></a>
+
+**[Journeys to Ireland](https://journeystoireland.socialfabricsoftware.com/)**
+
+Explore a fictional move to Ireland and find links to official guidance.
+
+<a href="https://journeystoireland.socialfabricsoftware.com/">Explore project</a> · <a href="https://www.socialfabricsoftware.com/case-studies/journeys-to-ireland.html">Case study</a>
+
+<br clear="all">
+
+<a href="https://saggart-citywest-together.socialfabricsoftware.com/"><img src="assets/images/project-thumbnails/saggart-citywest.webp" width="160" align="left" alt="Saggart & Citywest Together"></a>
+
+**[Saggart & Citywest Together](https://saggart-citywest-together.socialfabricsoftware.com/)**
+
+Find local services, discover events and get involved in community life.
+
+<a href="https://saggart-citywest-together.socialfabricsoftware.com/">Explore project</a> · <a href="https://www.socialfabricsoftware.com/case-studies/saggart-citywest.html">Case study</a>
+
+<br clear="all">
+
+[Browse all seven projects](#work)
 
 <a name="work"></a>
-<a name="explore-my-work"></a>
-<h2><picture><source media="(max-width: 680px)" srcset="assets/profile/ux/work-mobile.svg"><img src="assets/profile/ux/work.svg" width="100%" alt="Explore my work"></picture></h2>
 
-This GitHub profile brings together community information resources, interactive learning and full-stack applications. Open a project to explore the resource. The portfolio presents seven featured projects together. Each project opens in its own accordion.
+## Projects
 
-### Saggart & Citywest Together
+<details>
+<summary><strong>Stopped: Both Sides</strong></summary>
 
-**Community connection** · HTML, CSS, JavaScript
+Switch perspectives and choose how to respond in a fictional Garda encounter.
 
-<a href="https://saggart-citywest-together.socialfabricsoftware.com/"><img src="assets/profile/projects/saggart-citywest-hero.jpg" width="560" alt="Open Saggart &amp; Citywest Together: local supports, facts and history in a designed community portal."></a>
+<a href="https://stopped-both-sides.socialfabricsoftware.com/">Explore project</a> · <a href="https://www.socialfabricsoftware.com/case-studies/stopped-both-sides.html">Case study</a> · [Try the example](https://www.socialfabricsoftware.com/#perspective-peek)
 
-Local supports, facts, history and ways to connect. Includes a source directory, translation controls and an integrated history gallery.
+</details>
 
-<p>
-  <a href="https://saggart-citywest-together.socialfabricsoftware.com/"><img src="assets/profile/ux/live.svg" width="140" height="48" alt="Open the Saggart & Citywest Together website"></a>
-</p>
+<details>
+<summary><strong>Saggart & Citywest Together</strong></summary>
 
-### SpoodleSpace
+Explore village history, transport connections and ways to get involved in the neighbourhood.
 
-**Full-stack application** · React, Python, Django REST Framework
+<a href="https://saggart-citywest-together.socialfabricsoftware.com/">Explore project</a> · <a href="https://www.socialfabricsoftware.com/case-studies/saggart-citywest.html">Case study</a> · [Try the example](https://www.socialfabricsoftware.com/#community-demo)
 
-<a href="https://spoodlespace.socialfabricsoftware.com/"><img src="assets/profile/ui/spoodlespace.svg" width="560" alt="Open the SpoodleSpace interface preview, shown across desktop, laptop and mobile."></a>
+</details>
 
-A dog-community application with profiles, posts, comments, likes and following, built with a React frontend and a Django REST API.
+<details>
+<summary><strong>SpoodleSpace</strong></summary>
 
-<p>
-  <a href="https://spoodlespace.socialfabricsoftware.com/"><img src="assets/profile/ux/preview.svg" width="148" height="48" alt="Open the SpoodleSpace interface-only preview"></a>
-</p>
+Draft a post about a fictional dog. The design preview uses sample content. Accounts require a configured backend. [Design preview](https://samobrienolinger.github.io/spoodle-space-pp5/) · [API code](https://github.com/SamOBrienOlinger/drf-spoodle-space)
 
-The public preview uses sample content and local drafting. Accounts and live API activity are unavailable in that deployment; the full application requires a configured backend. [View the backend API code](https://github.com/SamOBrienOlinger/drf-spoodle-space).
+<a href="https://spoodlespace.socialfabricsoftware.com/">Explore project</a> · <a href="https://www.socialfabricsoftware.com/case-studies/spoodlespace.html">Case study</a> · [Try the example](https://www.socialfabricsoftware.com/#draft-demo)
 
-### Beaver v Otter
-
-**Playful learning** · JavaScript, HTML, CSS
-
-<a href="https://samobrienolinger.github.io/beaver-v-otter/"><img src="assets/profile/projects/beaver-otter-hero.png" width="560" alt="Play Beaver v Otter: beaver and otter characters standing together over a river landscape."></a>
-
-Ten data centres. Two animals. One river. A choice-based game exploring the dynamics between energy consumption and everyday decisions that change our waterways and natural environments.
-
-<p>
-  <a href="https://samobrienolinger.github.io/beaver-v-otter/"><img src="assets/profile/ux/live.svg" width="140" height="48" alt="Play Beaver v Otter"></a>
-</p>
-
-### More to explore
+</details>
 
 <a name="a-new-life-in-ireland"></a>
+<details>
+<summary><strong>Journeys to Ireland</strong></summary>
 
-#### Journeys to Ireland
+Follow Kwame’s journey from Ghana to Ireland and weigh his options before booking a flight.
 
-<a href="https://journeystoireland.socialfabricsoftware.com/"><img src="assets/profile/projects/journeys-ireland-hero.webp" width="560" alt="People walking beside a river, with rural fields and a welcoming city in the distance."></a>
+<a href="https://journeystoireland.socialfabricsoftware.com/">Explore project</a> · <a href="https://www.socialfabricsoftware.com/case-studies/journeys-to-ireland.html">Case study</a> · [Try the example](https://www.socialfabricsoftware.com/#journey-demo)
 
-**Interactive learning** · React, TypeScript, Vite<br>
-Every journey to Ireland is different. Follow one of twelve fictional people through choices, circumstances and life in Ireland.
+</details>
 
-<p>
-  <a href="https://journeystoireland.socialfabricsoftware.com/"><img src="assets/profile/ux/live.svg" width="140" height="48" alt="Explore Journeys to Ireland"></a>
-</p>
+<details>
+<summary><strong>AllyIndex</strong></summary>
 
-#### Stopped: Both Sides
+Explore LGBTQ+ terminology, history and allyship through self-guided learning and a quiz. [Team repository](https://github.com/declan444/24-7-hackathon-team9) · [My fork](https://github.com/SamOBrienOlinger/24-7-hackathon-team9)
 
-<p>
-  <a href="https://stopped-both-sides.socialfabricsoftware.com/"><img src="assets/profile/projects/stopped-public-hero.webp" width="280" alt="Public perspective: a fictional character speaking with a city scene and layered dialogue."></a>
-  <a href="https://stopped-both-sides.socialfabricsoftware.com/"><img src="assets/profile/projects/stopped-garda-hero.webp" width="280" alt="Garda perspective: a fictional Garda character considering a stop decision."></a>
-</p>
+<a href="https://allyindex.socialfabricsoftware.com/">Explore project</a>
 
-**Interactive learning** · JavaScript modules, HTML, CSS<br>
-Explore rights, responsibilities and fair decision-making in Ireland through public and Garda perspectives.
+</details>
 
-<p>
-  <a href="https://stopped-both-sides.socialfabricsoftware.com/"><img src="assets/profile/ux/live.svg" width="140" height="48" alt="Explore Stopped: Both Sides"></a>
-</p>
+<details>
+<summary><strong>Beaver v Otter</strong></summary>
 
-#### Beetlejuice
+Play as a beaver or an otter and decide how to protect a river ecosystem as demand for water grows.
 
-<a href="https://samobrienolinger.github.io/Beetlejuice-Beetlejuice-Beetlejuice/"><img src="assets/profile/IMG_1458.jpeg" width="560" alt="A Beetlejuice welcome panel against a purple bats-and-moon backdrop."></a>
+<a href="https://samobrienolinger.github.io/beaver-v-otter/">Explore project</a>
 
-**Playful experience**<br>
-A browser experience inspired by the world of Beetlejuice.
+</details>
 
-<p>
-  <a href="https://samobrienolinger.github.io/Beetlejuice-Beetlejuice-Beetlejuice/"><img src="assets/profile/ux/live.svg" width="140" height="48" alt="Explore the Beetlejuice website"></a>
-</p>
+<details>
+<summary><strong>Know Yellowknife</strong></summary>
 
-#### Know Yellowknife
+Explore Yellowknife’s peoples, languages and civic life, then test your knowledge with a ten-question quiz.
 
-<a href="https://know-yellowknife.socialfabricsoftware.com/"><img src="assets/profile/projects/yellowknife-hero.webp" width="560" alt="Graphic novel illustration of Yellowknife’s skyline among mountains and water."></a>
+<a href="https://know-yellowknife.socialfabricsoftware.com/">Explore project</a> · [Try the example](https://www.socialfabricsoftware.com/#sky-demo)
 
-**Place-based learning**<br>
-Explore Yellowknife through local information and a replayable knowledge quiz.
-
-<p>
-  <a href="https://know-yellowknife.socialfabricsoftware.com/"><img src="assets/profile/ux/live.svg" width="140" height="48" alt="Explore Know Yellowknife"></a>
-</p>
-
-#### AllyIndex
-
-<a href="https://allyindex.socialfabricsoftware.com/"><img src="assets/profile/IMG_1474.jpeg" width="560" alt="The AllyIndex welcome screen and quiz introduction."></a>
-
-**Team project**<br>
-Learning resources and a quiz introducing LGBTQIA+ history, terminology and allyship.
-
-<p>
-  <a href="https://allyindex.socialfabricsoftware.com/"><img src="assets/profile/ux/live.svg" width="140" height="48" alt="Explore the AllyIndex team project"></a>
-</p>
-
-[My fork](https://github.com/SamOBrienOlinger/24-7-hackathon-team9)
-
-#### The White Whale vs Old Thunder
-
-<a href="https://samobrienolinger.github.io/the-white-whale-vs-old-thunder/"><img src="assets/profile/projects/white-whale-hero.jpeg" width="560" alt="The Pequod sailing through lightning above Moby Dick's ocean battle."></a>
-
-**Literary game**<br>
-Choose Moby Dick or Ahab in a coordinate-hunt game with two playable perspectives.
-
-<p>
-  <a href="https://samobrienolinger.github.io/the-white-whale-vs-old-thunder/"><img src="assets/profile/ux/live.svg" width="140" height="48" alt="Play The White Whale vs Old Thunder"></a>
-</p>
-
-[Browse the full interactive portfolio](https://www.socialfabricsoftware.com/#work) · [Portfolio data model](#portfolio-entity-relationship-diagram)
-
-<a name="experience"></a>
-<a name="work-in-context"></a>
-<h2><picture><source media="(max-width: 680px)" srcset="assets/profile/ux/experience-mobile.svg"><img src="assets/profile/ux/experience.svg" width="100%" alt="Work in context"></picture></h2>
-
-**Junior Software Developer · Department of Social Protection**<br>
-Executive Officer, bringing software development together with a background in public service, research and community work.
-
-**JavaScript · TypeScript · React · Python · Django · REST APIs · SQL · PostgreSQL · HTML & CSS · Git**
-
-<a name="research"></a>
-<a name="a-foundation-in-evidence"></a>
-<h2><picture><source media="(max-width: 680px)" srcset="assets/profile/ux/research-mobile.svg"><img src="assets/profile/ux/research.svg" width="100%" alt="Research and writing"></picture></h2>
-
-**PhD in Sociology, University College Dublin.** My work draws on applied social research and policy analysis to examine context, interpret evidence and communicate complex information for different audiences.
-
-[Police, Race and Culture in the ‘New Ireland’](https://link.springer.com/book/10.1057/9781137490452) · Author, Palgrave Macmillan<br>
-[Routledge International Handbook of Police Ethnography](https://www.routledge.com/Routledge-International-Handbook-of-Police-Ethnography/Fleming-Charman/p/book/9780367539399) · Author of Chapter 34, “Police Ethnography and Human Agency”<br>
-
-[Research & background](docs/research-and-background.md) · [Practice, sector language and current sources](docs/practice-and-language.md)
+</details>
 
 <a name="approach"></a>
 <a name="people-first-then-the-technology"></a>
-<h2><picture><source media="(max-width: 680px)" srcset="assets/profile/ux/approach-mobile.svg"><img src="assets/profile/ux/approach.svg" width="100%" alt="People first. Then the technology."></picture></h2>
 
-**Understand the people. Simplify the information. Build something useful.**
+## Background
 
-My background spans sociology, public policy, adult education and community development. I bring that experience to frontend and backend development, with attention to accessible design, clear communication and the difference between implemented features and evaluated outcomes.
+Social research, public policy, software development and community work inform one another in my practice.
 
-Diploma in Full Stack Software Development · Code Institute, Advanced Front End · [View credential](https://www.credential.net/profile/samobrienolinger167622/wallet)
+<a name="research"></a>
+<a name="a-foundation-in-evidence"></a>
+<details>
+<summary><strong>Research</strong></summary>
+
+**PhD in Sociology, University College Dublin.** I draw on applied social research and policy analysis to frame questions and make evidence easier to understand and use.
+
+[Police, Race and Culture in the ‘New Ireland’](https://link.springer.com/book/10.1057/9781137490452) · Author, Palgrave Macmillan
+
+[Routledge International Handbook of Police Ethnography](https://www.routledge.com/Routledge-International-Handbook-of-Police-Ethnography/Fleming-Charman/p/book/9780367539399) · Author of Chapter 34, “Police Ethnography and Human Agency”
+
+[Research & background](docs/research-and-background.md) · [Practice, sector language and current sources](docs/practice-and-language.md)
+
+</details>
+
+<a name="experience"></a>
+<a name="work-in-context"></a>
+<details>
+<summary><strong>Experience</strong></summary>
+
+My work in community development, social inclusion and advocacy shapes the questions I ask when designing a resource. Whose knowledge matters? What barriers exist? How can the information be easier to find, understand and use?
+
+I co-founded [Saggart & Citywest Together](https://saggart-citywest-together.socialfabricsoftware.com/) and hold a [Diploma in Full Stack Software Development](https://www.credential.net/profile/samobrienolinger167622/wallet) from Code Institute.
+
+</details>
+
+[Explore my background](https://www.socialfabricsoftware.com/#approach) · [Research](#research) · [Experience](#experience)
+
+<a name="collaborate"></a>
+<a name="working-together"></a>
+<a name="good-things-start-with-a-conversation"></a>
+
+## Working together
+
+I welcome conversations with community organisations, charities, researchers, educators and public-interest initiatives about accessible digital resources, interactive learning and bringing research into practical use.
+
+<details>
+<summary><strong>Ways we could work together</strong></summary>
+
+- Make local information easier to find and use.
+- Develop an interactive scenario for learners.
+- Turn research or policy guidance into a practical tool.
+- Plan a project with community partners and agree how to evaluate it.
+
+</details>
 
 <a name="contact"></a>
-<a name="good-things-start-with-a-conversation"></a>
-<h2><picture><source media="(max-width: 680px)" srcset="assets/profile/ux/contact-mobile.svg"><img src="assets/profile/ux/contact.svg" width="100%" alt="Let’s talk"></picture></h2>
 
-I welcome conversations with community organisations, charities, researchers, educators and public-interest initiatives about digital resources, learning and collaboration. Potential areas include accessible information resources, scenario-based learning, knowledge translation and community-informed project development. A first conversation can establish the purpose, intended users, partners and realistic scope.
+[Email Sam](mailto:samobrienolinger@gmail.com) · [Find me on LinkedIn](https://www.linkedin.com/in/sam-o-brien-olinger-b658283a/) · [Live portfolio](https://www.socialfabricsoftware.com/#top)
 
-<p>
-  <a href="mailto:samobrienolinger@gmail.com"><img src="assets/profile/ui/email.svg" width="188" height="48" alt="Email Sam O’Brien-Olinger"></a>
-</p>
-<p>
-  <a href="https://www.linkedin.com/in/sam-o-brien-olinger-b658283a/"><img src="assets/profile/ui/linkedin-long.svg" width="176" height="48" alt="Find me on LinkedIn"></a>
-  <a href="https://github.com/SamOBrienOlinger"><img src="assets/profile/ui/github.svg" width="128" height="48" alt="Visit Sam O’Brien-Olinger on GitHub"></a>
-</p>
-
-[Portfolio](https://www.socialfabricsoftware.com/) · [Back to work](#work)
+---
 
 <a name="portfolio-entity-relationship-diagram"></a>
+<details>
+<summary>Earlier projects and repository documentation</summary>
 
-## Portfolio entity relationship diagram
+<a href="https://samobrienolinger.github.io/Beetlejuice-Beetlejuice-Beetlejuice/">Beetlejuice</a> · <a href="https://samobrienolinger.github.io/the-white-whale-vs-old-thunder/">The White Whale vs Old Thunder</a>
 
-The website features four projects with dedicated case-study pages: Stopped: Both Sides, Saggart & Citywest Together, SpoodleSpace and Journeys to Ireland. AllyIndex, Beaver v Otter and Know Yellowknife are featured alongside them, with direct links to their live resources and code. This GitHub profile retains the broader nine-project collection above.
+[Setup and credits](docs/repository-guide.md) · [Profile maintenance](docs/profile-layout.md) · [Portfolio diagram](docs/diagrams/portfolio-projects-and-credentials.svg) · [Preview sources](docs/pro-time-preview-sources.md)
 
-Website content is authored in HTML. Native HTML disclosures provide the seven project accordions. JavaScript progressively enhances navigation, themes and credential interactions. The diagram below shows the basic relationship between cards, their images and the credentials.
+</details>
 
-[Case-study pages and maintenance](docs/repository-guide.md#case-study-maintenance) · [Preview image sources](docs/pro-time-preview-sources.md) · [Local setup and release guidance](docs/repository-guide.md)
-
-[![The portfolio contains project cards and credentials. Every project card has preview artwork.](docs/diagrams/portfolio-projects-and-credentials.svg)](docs/diagrams/portfolio-projects-and-credentials.svg)
-
-<sub>© 2026 Sam O’Brien-Olinger · Social Fabric Software · [Setup & credits](docs/repository-guide.md) · [Profile maintenance](docs/profile-layout.md)</sub>
-
-The homepage's **The Work** and **The Approach** sections are independently expandable. The Approach contains separate Research and The People accordions. Section links open the relevant panel and its ancestors without opening supplementary details automatically.
+<sub>© 2026 Sam O’Brien-Olinger · Dublin, Ireland · [Back to top](#top)</sub>

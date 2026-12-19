@@ -68,7 +68,7 @@ def main():
     profile = Profile()
     profile.feed(text)
     assert not profile.errors, profile.errors
-    assert profile.depth == 0 and profile.disclosures == 0, 'Project previews must remain visible'
+    assert profile.depth == 0 and profile.disclosures == 11, 'Expected seven projects, two background panels, collaboration and archive'
     assert len(profile.anchors) == len(set(profile.anchors)), 'Duplicate custom anchors'
     anchors = set(profile.anchors)
     links = profile.links + [(url, 0) for url in re.findall(r'(?<!!)\[[^\]\n]+\]\(([^)]+)\)', text)]
@@ -80,9 +80,16 @@ def main():
     for src in profile.assets:
         assert src and not urlsplit(src).scheme, f'Asset is not repository-local: {src}'
         assert (ROOT / src).is_file() or src in manifest, f'Missing asset: {src}'
+    panels = text.split('## Projects\n', 1)[1].split('## Background', 1)[0]
+    assert re.findall(r'<summary><strong>(.*?)</strong></summary>', panels) == [
+        'Stopped: Both Sides', 'Saggart & Citywest Together', 'SpoodleSpace',
+        'Journeys to Ireland', 'AllyIndex', 'Beaver v Otter', 'Know Yellowknife',
+    ], 'Match the seven homepage project panels in order'
     for slug in PROJECTS:
         def matches_project(url, depth):
-            if depth != 0:
+            if depth != (0 if slug in ('stopped-both-sides.socialfabricsoftware.com',
+                                       'journeystoireland.socialfabricsoftware.com',
+                                       'saggart-citywest-together.socialfabricsoftware.com') else 1):
                 return False
             if slug.endswith('.socialfabricsoftware.com'):
                 target = urlsplit(url)
@@ -90,28 +97,26 @@ def main():
                         and target.path in ('', '/'))
             return slug in url and 'github.io/' in url
         assert any(matches_project(url, depth) for url, depth in profile.links), \
-            f'Website link hidden or missing: {slug}'
-    components = sorted((ROOT / 'assets/profile/ux').glob('*.svg'))
-    assert len(components) == 18, 'Expected 18 generated components'
-    for name in ('work', 'experience', 'research', 'approach', 'contact'):
-        assert f'assets/profile/ux/nav-{name}.svg' in profile.assets, f'Missing navigation button: {name}'
-        assert (f'#{name}', 0) in profile.links, f'Missing navigation destination: {name}'
-    opening = text.split('<picture>', 1)[0]
-    assert re.search(r'^I (?:build|create|design|develop)\b.+', opening, re.M), \
-        'Opening needs a concise first-person description of the work'
-    assert '[Live portfolio](https://www.socialfabricsoftware.com/' in opening, 'Opening needs the canonical portfolio link'
+            f'Website link missing or in wrong section: {slug}'
+    for name in ('work', 'approach', 'working-together', 'contact', 'selected-projects', 'collaborate'):
+        assert f'assets/profile/home/{name}.svg' in profile.assets, name
+        assert (f'#{name}', 0) in profile.links, name
+    for width in (390, 1150):
+        assert f'assets/profile/home/intro-{width}.jpg' in profile.assets
+    assert 'I create accessible digital resources' in text and 'Creativity with Purpose' in text
+    assert '[Live portfolio](https://www.socialfabricsoftware.com/' in text
+    components = sorted((ROOT / 'assets/profile/home').glob('*.svg'))
+    assert len(components) == 6
     for path in components:
         root = ET.parse(path).getroot()
         assert root.get('viewBox') and root.find('{http://www.w3.org/2000/svg}title') is not None, path
         assert not any('href' in key for node in root.iter() for key in node.attrib), path
-    preview = text.split('### SpoodleSpace', 1)[1].split('### ', 1)[0].lower()
+    preview = text.split('<strong>SpoodleSpace</strong>', 1)[1].split('</details>', 1)[0].lower()
     assert all(term in preview for term in ('preview', 'sample', 'account', 'backend')), \
         'SpoodleSpace preview must explain its sample content and account/backend limits'
     assert re.search(r'accounts?[^.]+(?:unavailable|require)', preview), \
         'Account availability in the public preview must be explicit'
-    print('PASS: all nine project site links visible; navigation resolves; all assets referenced; '
-          'all previews visible; 18 valid self-contained SVGs; five navigation buttons; '
-          'no page scripts or table layout.')
+    print('PASS: three visible projects, seven project panels, archive, navigation and assets.')
 
 
 if __name__ == '__main__':
