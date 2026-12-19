@@ -1,10 +1,10 @@
 <a name="top"></a>
 <p align="center">
 <a href="https://www.socialfabricsoftware.com/#top"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/ui/social-fabric-wordmark-dark.svg"><img src="assets/profile/ui/social-fabric-wordmark-light.svg" align="middle" width="296" alt="Social Fabric Software"></picture></a>
-<a href="#work"><img src="assets/profile/home/work.svg" alt="All projects" height="42" align="middle"></a>
-<a href="#approach"><img src="assets/profile/home/approach.svg" alt="Background" height="42" align="middle"></a>
-<a href="#working-together"><img src="assets/profile/home/working-together.svg" alt="Working together" height="42" align="middle"></a>
-<a href="#contact"><img src="assets/profile/home/contact.svg" alt="Contact" height="42" align="middle"></a>
+<a href="#work"><img src="assets/profile/home/work.svg" alt="All projects" height="48" align="middle"></a>
+<a href="#approach"><img src="assets/profile/home/approach.svg" alt="Background" height="48" align="middle"></a>
+<a href="#working-together"><img src="assets/profile/home/working-together.svg" alt="Working together" height="48" align="middle"></a>
+<a href="#contact"><img src="assets/profile/home/contact.svg" alt="Contact" height="48" align="middle"></a>
 </p>
 
 <a href="https://www.socialfabricsoftware.com/#top"><picture><source media="(max-width: 760px)" srcset="assets/profile/home/intro-390.jpg"><img src="assets/profile/home/intro-1150.jpg" width="100%" alt="Sam O’Brien-Olinger · Software developer and social researcher. Creativity with Purpose. Research-informed software for positive social outcomes. I create accessible digital resources for learning, inclusion and community participation. A diver floats above sleeping sperm whales."></picture></a>
