@@ -8,10 +8,7 @@
 <a href="#contact"><img src="assets/profile/home/contact.svg" alt="Contact" height="42"></a>
 </p>
 
-<a href="https://www.socialfabricsoftware.com/#top"><picture>
-  <source media="(max-width: 760px)" srcset="assets/profile/home/intro-390.jpg">
-  <img src="assets/profile/home/intro-1150.jpg" width="100%" alt="Sam O’Brien-Olinger · Software developer and social researcher. Creativity with Purpose. Research-informed software for positive social outcomes. I create accessible digital resources for learning, inclusion and community participation. A diver floats above sleeping sperm whales.">
-</picture></a>
+<a href="https://www.socialfabricsoftware.com/#top"><picture><source media="(max-width: 760px)" srcset="assets/profile/home/intro-390.jpg"><img src="assets/profile/home/intro-1150.jpg" width="100%" alt="Sam O’Brien-Olinger · Software developer and social researcher. Creativity with Purpose. Research-informed software for positive social outcomes. I create accessible digital resources for learning, inclusion and community participation. A diver floats above sleeping sperm whales."></picture></a>
 
 <a href="#selected-projects"><img src="assets/profile/home/selected-projects.svg" alt="Explore my work" height="42"></a> <a href="#collaborate"><img src="assets/profile/home/collaborate.svg" alt="Work with me" height="42"></a>
 
