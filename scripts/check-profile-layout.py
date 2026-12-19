@@ -88,20 +88,20 @@ def main():
     for index in range(3):
         for size in ('small', 'wide'):
             assert f'assets/profile/home/{size}-{index}.jpg' in profile.assets
+    featured = {'stopped-both-sides.socialfabricsoftware.com',
+                'journeystoireland.socialfabricsoftware.com',
+                'saggart-citywest-together.socialfabricsoftware.com'}
+    archive = {'Beetlejuice-Beetlejuice-Beetlejuice', 'the-white-whale-vs-old-thunder'}
     for slug in PROJECTS:
         def matches_project(url, depth):
-            if depth != (0 if slug in ('stopped-both-sides.socialfabricsoftware.com',
-                                       'journeystoireland.socialfabricsoftware.com',
-                                       'saggart-citywest-together.socialfabricsoftware.com') else
-                         1 if slug in ('Beetlejuice-Beetlejuice-Beetlejuice', 'the-white-whale-vs-old-thunder') else 2):
-                return False
             if slug.endswith('.socialfabricsoftware.com'):
                 target = urlsplit(url)
                 return (target.scheme == 'https' and target.hostname == slug
                         and target.path in ('', '/'))
             return slug in url and 'github.io/' in url
-        assert any(matches_project(url, depth) for url, depth in profile.links), \
-            f'Website link missing or in wrong section: {slug}'
+        depths = {depth for url, depth in profile.links if matches_project(url, depth)}
+        required = {1} if slug in archive else {0, 2} if slug in featured else {2}
+        assert required <= depths, f'Website link missing or in wrong section: {slug}'
     for name in ('work', 'approach', 'working-together', 'contact', 'selected-projects', 'collaborate'):
         assert f'assets/profile/home/{name}.svg' in profile.assets, name
         assert (f'#{name}', 0) in profile.links, name
