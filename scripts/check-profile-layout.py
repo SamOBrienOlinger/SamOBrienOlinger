@@ -68,7 +68,7 @@ def main():
     profile = Profile()
     profile.feed(text)
     assert not profile.errors, profile.errors
-    assert profile.depth == 0 and profile.disclosures == 11, 'Expected seven projects, two background panels, collaboration and archive'
+    assert profile.depth == 0 and profile.disclosures == 13, 'Expected three sections, seven projects, two background panels and archive'
     assert len(profile.anchors) == len(set(profile.anchors)), 'Duplicate custom anchors'
     anchors = set(profile.anchors)
     links = profile.links + [(url, 0) for url in re.findall(r'(?<!!)\[[^\]\n]+\]\(([^)]+)\)', text)]
@@ -80,24 +80,28 @@ def main():
     for src in profile.assets:
         assert src and not urlsplit(src).scheme, f'Asset is not repository-local: {src}'
         assert (ROOT / src).is_file() or src in manifest, f'Missing asset: {src}'
-    panels = text.split('## Projects\n', 1)[1].split('## Background', 1)[0]
+    panels = text.split('name="projects-panel"', 1)[1].split('name="background-panel"', 1)[0]
     assert re.findall(r'<summary><strong>(.*?)</strong></summary>', panels) == [
         'Stopped: Both Sides', 'Saggart & Citywest Together', 'SpoodleSpace',
         'Journeys to Ireland', 'AllyIndex', 'Beaver v Otter', 'Know Yellowknife',
     ], 'Match the seven homepage project panels in order'
+    for index in range(3):
+        for size in ('small', 'wide'):
+            assert f'assets/profile/home/{size}-{index}.jpg' in profile.assets
+    featured = {'stopped-both-sides.socialfabricsoftware.com',
+                'journeystoireland.socialfabricsoftware.com',
+                'saggart-citywest-together.socialfabricsoftware.com'}
+    archive = {'Beetlejuice-Beetlejuice-Beetlejuice', 'the-white-whale-vs-old-thunder'}
     for slug in PROJECTS:
         def matches_project(url, depth):
-            if depth != (0 if slug in ('stopped-both-sides.socialfabricsoftware.com',
-                                       'journeystoireland.socialfabricsoftware.com',
-                                       'saggart-citywest-together.socialfabricsoftware.com') else 1):
-                return False
             if slug.endswith('.socialfabricsoftware.com'):
                 target = urlsplit(url)
                 return (target.scheme == 'https' and target.hostname == slug
                         and target.path in ('', '/'))
             return slug in url and 'github.io/' in url
-        assert any(matches_project(url, depth) for url, depth in profile.links), \
-            f'Website link missing or in wrong section: {slug}'
+        depths = {depth for url, depth in profile.links if matches_project(url, depth)}
+        required = {1} if slug in archive else {0, 2} if slug in featured else {2}
+        assert required <= depths, f'Website link missing or in wrong section: {slug}'
     for name in ('work', 'approach', 'working-together', 'contact', 'selected-projects', 'collaborate'):
         assert f'assets/profile/home/{name}.svg' in profile.assets, name
         assert (f'#{name}', 0) in profile.links, name
@@ -106,7 +110,7 @@ def main():
     assert 'I create accessible digital resources' in text and 'Creativity with Purpose' in text
     assert '[Live portfolio](https://www.socialfabricsoftware.com/' in text
     components = sorted((ROOT / 'assets/profile/home').glob('*.svg'))
-    assert len(components) == 6
+    assert len(components) == 12
     for path in components:
         root = ET.parse(path).getroot()
         assert root.get('viewBox') and root.find('{http://www.w3.org/2000/svg}title') is not None, path

@@ -1,11 +1,10 @@
 <a name="top"></a>
-<a href="https://www.socialfabricsoftware.com/#top"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/ui/social-fabric-wordmark-dark.svg"><img src="assets/profile/ui/social-fabric-wordmark-light.svg" width="405" alt="Social Fabric Software"></picture></a>
-
-<p>
-<a href="#work"><img src="assets/profile/home/work.svg" alt="All projects" height="42"></a>
-<a href="#approach"><img src="assets/profile/home/approach.svg" alt="Background" height="42"></a>
-<a href="#working-together"><img src="assets/profile/home/working-together.svg" alt="Working together" height="42"></a>
-<a href="#contact"><img src="assets/profile/home/contact.svg" alt="Contact" height="42"></a>
+<p align="center">
+<a href="https://www.socialfabricsoftware.com/#top"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/profile/ui/social-fabric-wordmark-dark.svg"><img src="assets/profile/ui/social-fabric-wordmark-light.svg" align="middle" width="296" alt="Social Fabric Software"></picture></a>
+<a href="#work"><img src="assets/profile/home/work.svg" alt="All projects" height="48" align="middle"></a>
+<a href="#approach"><img src="assets/profile/home/approach.svg" alt="Background" height="48" align="middle"></a>
+<a href="#working-together"><img src="assets/profile/home/working-together.svg" alt="Working together" height="48" align="middle"></a>
+<a href="#contact"><img src="assets/profile/home/contact.svg" alt="Contact" height="48" align="middle"></a>
 </p>
 
 <a href="https://www.socialfabricsoftware.com/#top"><picture><source media="(max-width: 760px)" srcset="assets/profile/home/intro-390.jpg"><img src="assets/profile/home/intro-1150.jpg" width="100%" alt="Sam O’Brien-Olinger · Software developer and social researcher. Creativity with Purpose. Research-informed software for positive social outcomes. I create accessible digital resources for learning, inclusion and community participation. A diver floats above sleeping sperm whales."></picture></a>
@@ -19,41 +18,22 @@
 
 Research-informed digital resources for learning, access to information and community participation.
 
-<a href="https://stopped-both-sides.socialfabricsoftware.com/"><img src="assets/images/project-thumbnails/stopped-both-sides.webp" width="160" align="left" alt="Stopped: Both Sides"></a>
+<p align="center">
+<a href="https://stopped-both-sides.socialfabricsoftware.com/"><picture><source media="(max-width: 930px)" srcset="assets/profile/home/small-0.jpg"><img src="assets/profile/home/wide-0.jpg" alt="Stopped: Both Sides. See how a Garda and a member of the public can interpret the same encounter. Explore project."></picture></a>
+<a href="https://journeystoireland.socialfabricsoftware.com/"><picture><source media="(max-width: 930px)" srcset="assets/profile/home/small-1.jpg"><img src="assets/profile/home/wide-1.jpg" alt="Journeys to Ireland. Explore a fictional move to Ireland and find links to official guidance. Explore project."></picture></a>
+<a href="https://saggart-citywest-together.socialfabricsoftware.com/"><picture><source media="(max-width: 930px)" srcset="assets/profile/home/small-2.jpg"><img src="assets/profile/home/wide-2.jpg" alt="Saggart & Citywest Together. Find local services, discover events and get involved in community life. Explore project."></picture></a>
+</p>
 
-**[Stopped: Both Sides](https://stopped-both-sides.socialfabricsoftware.com/)**
-
-See how a Garda and a member of the public can interpret the same encounter.
-
-<a href="https://stopped-both-sides.socialfabricsoftware.com/">Explore project</a> · <a href="https://www.socialfabricsoftware.com/case-studies/stopped-both-sides.html">Case study</a>
-
-<br clear="all">
-
-<a href="https://journeystoireland.socialfabricsoftware.com/"><img src="assets/images/project-thumbnails/journeys-to-ireland.webp" width="160" align="left" alt="Journeys to Ireland"></a>
-
-**[Journeys to Ireland](https://journeystoireland.socialfabricsoftware.com/)**
-
-Explore a fictional move to Ireland and find links to official guidance.
-
-<a href="https://journeystoireland.socialfabricsoftware.com/">Explore project</a> · <a href="https://www.socialfabricsoftware.com/case-studies/journeys-to-ireland.html">Case study</a>
-
-<br clear="all">
-
-<a href="https://saggart-citywest-together.socialfabricsoftware.com/"><img src="assets/images/project-thumbnails/saggart-citywest.webp" width="160" align="left" alt="Saggart & Citywest Together"></a>
-
-**[Saggart & Citywest Together](https://saggart-citywest-together.socialfabricsoftware.com/)**
-
-Find local services, discover events and get involved in community life.
-
-<a href="https://saggart-citywest-together.socialfabricsoftware.com/">Explore project</a> · <a href="https://www.socialfabricsoftware.com/case-studies/saggart-citywest.html">Case study</a>
-
-<br clear="all">
+**Case studies** · [Stopped: Both Sides](https://www.socialfabricsoftware.com/case-studies/stopped-both-sides.html) · [Journeys to Ireland](https://www.socialfabricsoftware.com/case-studies/journeys-to-ireland.html) · [Saggart & Citywest Together](https://www.socialfabricsoftware.com/case-studies/saggart-citywest.html)
 
 [Browse all seven projects](#work)
 
 <a name="work"></a>
 
-## Projects
+<details>
+<summary><a name="projects-panel"><picture><source media="(max-width: 930px)" srcset="assets/profile/home/projects320.svg"><img src="assets/profile/home/projects800.svg" width="92%" align="middle" alt="Projects"></picture></a></summary>
+
+Explore all seven projects, with more detail, case studies and interactive examples. These independent projects are at different stages of development.
 
 <details>
 <summary><strong>Stopped: Both Sides</strong></summary>
@@ -119,10 +99,13 @@ Explore Yellowknife’s peoples, languages and civic life, then test your knowle
 
 </details>
 
+</details>
+
 <a name="approach"></a>
 <a name="people-first-then-the-technology"></a>
 
-## Background
+<details>
+<summary><a name="background-panel"><picture><source media="(max-width: 930px)" srcset="assets/profile/home/background320.svg"><img src="assets/profile/home/background800.svg" width="92%" align="middle" alt="Background"></picture></a></summary>
 
 Social research, public policy, software development and community work inform one another in my practice.
 
@@ -154,16 +137,16 @@ I co-founded [Saggart & Citywest Together](https://saggart-citywest-together.soc
 
 [Explore my background](https://www.socialfabricsoftware.com/#approach) · [Research](#research) · [Experience](#experience)
 
+</details>
+
 <a name="collaborate"></a>
 <a name="working-together"></a>
 <a name="good-things-start-with-a-conversation"></a>
 
-## Working together
+<details>
+<summary><a name="together-panel"><picture><source media="(max-width: 930px)" srcset="assets/profile/home/together320.svg"><img src="assets/profile/home/together800.svg" width="92%" align="middle" alt="Working together"></picture></a></summary>
 
 I welcome conversations with community organisations, charities, researchers, educators and public-interest initiatives about accessible digital resources, interactive learning and bringing research into practical use.
-
-<details>
-<summary><strong>Ways we could work together</strong></summary>
 
 - Make local information easier to find and use.
 - Develop an interactive scenario for learners.
