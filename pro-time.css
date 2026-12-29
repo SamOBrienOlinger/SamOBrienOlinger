@@ -754,6 +754,48 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
 }
 .portfolio-page .footer-inner { padding-block: 1rem; }
 
+/* The QR grid and its white margin span 37 units. Keep two pixels per unit. */
+.portfolio-home .footer-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 1rem;
+  padding-block: .625rem max(.625rem, env(safe-area-inset-bottom));
+}
+.portfolio-home .back-to-top { justify-self: start; }
+.footer-qr {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  padding: 0;
+  border: 0;
+  border-radius: .375rem;
+  background: white;
+  cursor: zoom-in;
+}
+.footer-qr img { border-radius: inherit; }
+@media (min-width: 34rem) {
+  .portfolio-home .footer-inner { grid-template-columns: 1fr auto 1fr; }
+  .footer-qr { grid-row: 1; }
+  .portfolio-home .back-to-top { justify-self: end; }
+}
+#portfolio-qr {
+  display: none;
+  padding: 0;
+  border: 0;
+  border-radius: .875rem;
+  background: white;
+  max-width: min(90vw, 75vh);
+}
+#portfolio-qr:popover-open { display: block; }
+#portfolio-qr::backdrop { background: rgb(8 18 30 / .68); }
+#portfolio-qr button {
+  width: 100%;
+  min-height: 2.75rem;
+  border: 0;
+  background: #152b46;
+  color: white;
+  outline-offset: -5px;
+}
+
 /* Portrait devices remain single-column; landscape tablets use two generous cards. */
 @media screen and (min-width: 52rem) {
   .portfolio-page #about .approach:is(.fixed-choices, :not(:has(> section > .hierarchy-panel[open]))) {

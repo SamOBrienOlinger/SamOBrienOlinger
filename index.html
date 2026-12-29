@@ -22,7 +22,7 @@
   <link rel="preload" href="assets/fonts/together-sans/TogetherSans-Medium.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/together-sans/TogetherSans-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css?v=20261217-hero">
-  <link rel="stylesheet" href="pro-time.css?v=20261219-selected-projects">
+  <link rel="stylesheet" href="pro-time.css?v=20261229-footer-qr">
   <link rel="stylesheet" href="showcase-demos.css?v=20261129">
   <link rel="stylesheet" href="perspective-mini.css?v=20261214-samples">
   <script src="font-readiness.js?v=20261128" defer></script>
@@ -714,7 +714,19 @@
 
 
   </main>
-  <footer class="site-footer"><div class="container footer-inner"><p class="footer-credit"><span>© <span id="year">2026</span> Sam O’Brien-Olinger</span></p><a class="back-to-top" href="#top">Back to top</a></div></footer>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-credit"><span>© <span id="year">2026</span> Sam O’Brien-Olinger</span></p>
+      <button type="button" class="footer-qr" popovertarget="portfolio-qr" title="Enlarge QR code">
+        <img src="assets/images/social-fabric-software-qr.svg" width="74" height="74" alt="Enlarge QR code for Social Fabric Software">
+      </button>
+      <a class="back-to-top" href="#top">Back to top</a>
+    </div>
+    <div id="portfolio-qr" popover>
+      <img src="assets/images/social-fabric-software-qr.svg" width="296" height="296" alt="QR code for https://www.socialfabricsoftware.com/#top">
+      <button type="button" popovertarget="portfolio-qr" popovertargetaction="hide">Close</button>
+    </div>
+  </footer>
   <dialog class="certificate-dialog" id="phd-certificate-dialog" aria-labelledby="phd-certificate-title">
     <header class="certificate-header">
       <h2 id="phd-certificate-title">PhD in Sociology</h2>
