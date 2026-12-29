@@ -235,6 +235,28 @@ test('the restored contact links have their original labels, destinations and ke
   await expect(linkedIn).toBeFocused();
 });
 
+test('the compact footer QR code enlarges and closes without leaving the page', async ({ page }) => {
+  await page.goto('./');
+  const footer = page.locator('.site-footer');
+  const trigger = footer.getByRole('button', { name: 'Enlarge QR code for Social Fabric Software' });
+  const image = trigger.locator('img');
+  await expect(image).toHaveCSS('width', '74px');
+  await expect(image).toHaveCSS('height', '74px');
+  await expect.poll(() => image.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+  const enlarged = footer.locator('#portfolio-qr');
+  await expect(enlarged).toBeHidden();
+  await trigger.click();
+  await expect(enlarged).toBeInViewport({ ratio: 1 });
+  await expect(enlarged.locator('img')).toHaveAttribute('src', await image.getAttribute('src'));
+  expect((await enlarged.locator('img').boundingBox()).width).toBeGreaterThan(74);
+  await enlarged.getByRole('button', { name: 'Close' }).click();
+  await expect(enlarged).toBeHidden();
+  await trigger.press('Enter');
+  await expect(enlarged).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(enlarged).toBeHidden();
+});
+
 test('the homepage and its expanded controls pass automated accessibility checks in both themes', async ({ page }) => {
   test.setTimeout(90000);
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });
