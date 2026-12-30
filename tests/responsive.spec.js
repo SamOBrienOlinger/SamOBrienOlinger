@@ -171,7 +171,7 @@ test('navigation remains available without JavaScript', async ({ browser }) => {
   await expect(page.locator('.featured-projects .featured-disclosure')).toHaveCount(7);
   await page.locator('#featured-saggart-citywest-panel > summary').click();
   await expect(page.locator('#featured-saggart-citywest-panel .project-links a.text-link')).toBeVisible();
-  await expect(page.locator('.publication-cover')).toHaveCount(7);
+  await expect(page.locator('.publication-cover')).toHaveCount(8);
   await expect(page.locator('#approach-panel > .hierarchy-content')).toBeHidden();
   await expect(page.locator('.background-section')).toBeHidden();
   await page.locator('#approach-panel > summary').click();

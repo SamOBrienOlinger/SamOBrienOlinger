@@ -350,7 +350,7 @@ test('essential projects, credentials and email survive disabled JavaScript', as
 });
 
 
-test('supplied LinkedIn wordmarks load and both profile links fit at ordinary and enlarged text sizes', async ({ page }) => {
+test('supplied LinkedIn wordmarks load and all profile links fit at ordinary and enlarged text sizes', async ({ page }) => {
   test.setTimeout(90000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const width of [320, 390, 1366]) {
@@ -363,14 +363,20 @@ test('supplied LinkedIn wordmarks load and both profile links fit at ordinary an
       await page.evaluate(value => { document.documentElement.style.fontSize = `${value * 100}%`; }, textScale);
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       await expect(page.locator('#people-section-panel')).toHaveAttribute('open', '');
+      const background = page.locator('.background-copy > .contact-actions');
+      const email = background.getByRole('link', { name: 'Send me an email', exact: true });
+      await expect(email).toBeVisible();
+      await expect(email).toHaveAttribute('href', 'mailto:samobrienolinger@gmail.com');
+      const findMe = { name: 'Find me on LinkedIn', exact: true };
+      const headerLink = page.locator('#contact').getByRole('link', findMe);
       const links = [
         page.getByRole('link', { name: 'Learn more on LinkedIn', exact: true }),
-        page.getByRole('link', { name: 'Find me on LinkedIn', exact: true })
+        background.getByRole('link', findMe),
+        headerLink
       ];
-      for (const [index, link] of links.entries()) {
-        // Check the background link before opening Contact: moving focus
-        // out of the header is deliberately supposed to dismiss the menu.
-        if (index === 1) {
+      for (const link of links) {
+        // Check the header last because moving focus away dismisses the menu.
+        if (link === headerLink) {
           const disclosure = await openContactMenu(page);
           await expect(disclosure, `${width}px / ${textScale * 100}% text: Contact opens`).toHaveAttribute('open', '');
         }
@@ -656,6 +662,6 @@ test('selected projects and collaboration are discoverable before expanding the 
   await page.getByRole('link', { name: 'Work with me', exact: true }).click();
   await expect(page).toHaveURL(/#working-together$/);
   await expect(page.locator('#working-together-panel')).toHaveAttribute('open', '');
-  await expect(page.getByRole('link', { name: 'Discuss a project', exact: true })).toHaveAttribute('href', 'mailto:samobrienolinger@gmail.com');
+  await expect(page.getByRole('link', { name: 'Discuss a project', exact: true })).toHaveAttribute('href', 'mailto:sam@socialfabricsoftware.com');
   await expect(page.getByRole('link', { name: 'Discuss a project', exact: true })).toBeVisible();
 });

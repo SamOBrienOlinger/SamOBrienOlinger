@@ -53,10 +53,20 @@ test('expanded Research and Experience content fits phones, dark mode and enlarg
   await page.locator('#research-section-panel > summary').click();
   await page.locator('#research-panel > summary').click();
   await expect(page.locator('#approach-panel > summary .approach-summary-copy > p, #approach-panel > .hierarchy-content > p')).toBeVisible();
-  await expect(page.locator('#research-publications .publication').first()).toBeVisible();
+  const episode = page.locator('#research-publications .publication').first();
+  await expect(episode).toBeVisible();
+  await expect(episode).toHaveAttribute('href', 'https://tortoiseshack.ie/25-policing-and-racism-in-ireland/');
+  await expect(episode.locator('strong')).toHaveText('Policing and Racism in Ireland');
+  await expect(episode.locator('.publication-relevance')).toHaveText(
+    'Policed in Ireland, the podcast that seeks to capture the experiences people have with the police, and put those voices front and centre. Hosted by Dr Vicky Conway'
+  );
+  const cover = episode.locator('.publication-cover');
+  await cover.scrollIntoViewIfNeeded();
+  await expect(cover).toHaveAttribute('src', 'assets/images/policed-episode-25.webp');
+  await expect.poll(() => cover.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
   await expect(page.locator('#approach-panel > summary .approach-summary-copy > p, #approach-panel > .hierarchy-content > p')).toHaveCount(1);
-  await expect(page.locator('#research .publication')).toHaveCount(8);
-  await expect(page.locator('#research .publication-cover')).toHaveCount(7);
+  await expect(page.locator('#research .publication')).toHaveCount(9);
+  await expect(page.locator('#research .publication-cover')).toHaveCount(8);
   for (const size of ['100%', '200%']) {
     await page.evaluate(value => document.documentElement.style.fontSize = value, size);
     const summaries = await page.locator('.accordion > summary:visible').evaluateAll(elements => elements.map(element => {
