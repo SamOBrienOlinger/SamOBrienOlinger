@@ -136,7 +136,7 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
 
 /* Keep the supplied wordmark contained when labels or text size wrap. */
 .portfolio-page .social-icon--linkedin { box-sizing: border-box; flex: 0 1 auto; width: 8rem; height: auto; max-width: 100%; padding: .3rem .5rem; border-radius: .45rem; background: #fff; object-fit: contain; }
-.portfolio-page #people-panel > a, .portfolio-page #contact .social a { flex-wrap: wrap; row-gap: .45rem; }
+.portfolio-page #people-panel > a, .portfolio-page :is(#contact, .background-copy) .social a { flex-wrap: wrap; row-gap: .45rem; }
 
 .background-section { background: var(--soft); border-block: 1px solid var(--line); }
 .background-layout { display: grid; gap: 2.5rem; align-items: center; }
@@ -539,8 +539,8 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   color: inherit;
 }
 
-/* Restore the original contact controls from main, inside the approved contact copy. */
-.portfolio-page #contact .contact-actions {
+/* Shared email and LinkedIn controls for the Contact menu and Background. */
+.portfolio-page :is(#contact, .background-copy) .contact-actions {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
   justify-content: center;
@@ -556,7 +556,7 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   background: #1b334e;
   color: #edf4ff;
 }
-.portfolio-page #contact .contact-actions .contact-button {
+.portfolio-page :is(#contact, .background-copy) .contact-actions .contact-button {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -573,7 +573,7 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   font-weight: 600;
   line-height: 1.35;
 }
-.portfolio-page #contact .contact-actions .social a {
+.portfolio-page :is(#contact, .background-copy) .contact-actions .social a {
   width: 100%;
   min-width: 0;
   height: 100%;
@@ -581,18 +581,18 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   gap: .5rem;
   padding: .5rem .75rem;
 }
-.portfolio-page #contact .contact-button-icon { flex-basis: 1.25rem; width: 1.25rem; height: 1.25rem; }
-.portfolio-page #contact .social-icon--linkedin { width: 6.5rem; padding: .2rem .35rem; }
-.portfolio-page #contact .contact-actions .social a > span {
+.portfolio-page :is(#contact, .background-copy) .contact-button-icon { flex-basis: 1.25rem; width: 1.25rem; height: 1.25rem; }
+.portfolio-page :is(#contact, .background-copy) .social-icon--linkedin { width: 6.5rem; padding: .2rem .35rem; }
+.portfolio-page :is(#contact, .background-copy) .contact-actions .social a > span {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.portfolio-page #contact .contact-actions :focus-visible { outline-color: #a7d9d4; }
+.portfolio-page :is(#contact, .background-copy) .contact-actions :focus-visible { outline-color: #a7d9d4; }
 @media (hover: hover) and (pointer: fine) {
-  .portfolio-page #contact .contact-actions .contact-button:hover { background: white; }
+  .portfolio-page :is(#contact, .background-copy) .contact-actions .contact-button:hover { background: white; }
 }
 @media (forced-colors: active) {
-  .portfolio-page #contact .contact-actions { border-color: ButtonText; }
+  .portfolio-page :is(#contact, .background-copy) .contact-actions { border-color: ButtonText; }
 }
 
 /* Keep the same overview geometry when a section is selected. */
@@ -882,7 +882,7 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   padding-block: clamp(.5rem, 1.2vw, .875rem);
 }
 .portfolio-page.portfolio-home #contact .contact-copy { max-width: 29rem; }
-.portfolio-page.portfolio-home #contact .contact-actions {
+.portfolio-page.portfolio-home :is(#contact, .background-copy) .contact-actions {
   width: 100%;
   max-width: 28rem;
   grid-template-columns: minmax(0, 1fr);
@@ -890,14 +890,19 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   padding: .375rem;
   border-radius: .875rem;
 }
-.portfolio-page.portfolio-home #contact .contact-actions :is(.contact-button, .social a) {
+.portfolio-page.portfolio-home :is(#contact, .background-copy) .contact-actions :is(.contact-button, .social a) {
   min-height: 2.75rem;
   padding: .45rem .625rem;
 }
-.portfolio-page.portfolio-home #contact .social-icon--linkedin {
+.portfolio-page.portfolio-home :is(#contact, .background-copy) .social-icon--linkedin {
   width: 5.75rem;
   max-width: 100%;
 }
+.portfolio-page.portfolio-home #approach .background-copy .contact-actions {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  margin-inline: 0;
+}
+.portfolio-page .background-copy .contact-button { flex-wrap: wrap; }
 @media screen and (min-width: 33rem) {
   .portfolio-page.portfolio-home #contact .contact-actions {
     grid-template-columns: repeat(2, minmax(0, 1fr));
