@@ -280,7 +280,7 @@ test('Navigation opens section panels and deep links reveal their ancestors', as
 
 test('professional language is specific about evidence, audiences and intended outcomes', async ({ page }) => {
   await page.goto('./');
-  await expect(page.locator('.hero .lede')).toHaveText('Research-informed software for positive social outcomes. I create accessible digital resources for learning, inclusion and community participation.');
+  await expect(page.locator('.hero .lede')).toHaveText('Research-informed software for positive social outcomes. I create accessible digital experiences that support community-led and self-directed learning, with a focus on diversity, equality, inclusion and social justice.');
   await expect(page.locator('#research-section-panel > summary p')).toHaveText('My background in advocacy, applied social research and public policy analysis informs how I frame questions, communicate evidence and design digital resources. Knowledge translation means making that evidence understandable and useful. The publications below illustrate the experience I bring to this work.');
   await expect(page.locator('#people-section-panel > summary')).toContainText('community development, social inclusion and advocacy');
   await expect(page.locator('#working-together-panel > summary .focus-label > p, #working-together-panel > .hierarchy-content > p')).toContainText('community organisations, charities, researchers, educators');
