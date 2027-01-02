@@ -1036,7 +1036,8 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   }
 }
 @media screen and (max-width: 63.999rem) {
-  .portfolio-page.portfolio-home .site-nav .nav-contact-menu { grid-column: 1 / -1; }
+  .portfolio-page.portfolio-home .site-nav .nav-contact-menu[open] { grid-column: 1 / -1; }
+  .portfolio-page.portfolio-home .site-nav .theme-toggle { width: 100%; }
   .portfolio-page.portfolio-home .site-nav .nav-contact-menu > .contact-dropdown {
     position: static; width: min(28rem, 100%); max-width: 100%;
     margin: .5rem auto 0; box-shadow: none;
@@ -1243,6 +1244,8 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
     min-height: 4rem;
     grid-template-rows: minmax(3rem, auto);
   }
+  /* Align both touch targets in the first row and leave clear space around them. */
+  .portfolio-page.portfolio-home .brand--wordmark { min-height: 2.75rem; }
   .portfolio-page.portfolio-home .hero {
     --hero-pad: clamp(1rem, 5vw, 1.5rem);
     --hero-gap: 1rem;
