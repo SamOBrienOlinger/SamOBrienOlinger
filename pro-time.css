@@ -1234,44 +1234,47 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   aspect-ratio: 1045 / 691;
   object-fit: contain;
 }
-/* Size the whole phone hero from its width so a changing browser toolbar
-   or bottom safe area cannot resize the photo or move the content below. */
+/* Keep phone spacing independent of browser toolbar height. */
 @media screen and (max-width: 31.999rem) {
   .portfolio-page.portfolio-home :is(.header-inner, .hero) {
-    --gutter: clamp(1rem, 7.5vw, 2rem);
+    --gutter: clamp(1rem, 5vw, 1.75rem);
   }
   .portfolio-page.portfolio-home .header-inner {
-    min-height: 4.5rem;
-    grid-template-rows: minmax(3.5rem, auto);
+    min-height: 4rem;
+    grid-template-rows: minmax(3rem, auto);
   }
   .portfolio-page.portfolio-home .hero {
-    --hero-pad: clamp(.5rem, 2.5vw, 1rem);
-    --hero-gap: var(--hero-pad);
+    --hero-pad: clamp(1rem, 5vw, 1.5rem);
+    --hero-gap: 1rem;
   }
-  .portfolio-page.portfolio-home .hero-message { gap: .3rem; }
+  .portfolio-page.portfolio-home .hero-message { gap: .875rem; }
   .portfolio-page.portfolio-home .hero .hero-name { font-size: 1rem; }
   .portfolio-page.portfolio-home .hero .hero-role { font-size: .875rem; }
-  .portfolio-page.portfolio-home .hero #hero-title { font-size: clamp(2rem, 9.75vw, 3.25rem); }
+  .portfolio-page.portfolio-home .hero #hero-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: .23em;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: clamp(1.875rem, 8.7vw, 2.75rem);
+    line-height: 1.1;
+  }
+  .portfolio-page.portfolio-home .hero #hero-title > span { padding-bottom: 0; }
+  .portfolio-page.portfolio-home .hero #hero-title > span:last-child { color: var(--accent); }
   .portfolio-page.portfolio-home .hero .lede,
   .portfolio-page.portfolio-home .hero-project-actions .button { font-size: .9375rem; }
+  .portfolio-page.portfolio-home .hero .lede { line-height: 1.5; }
+  .portfolio-page.portfolio-home .hero .lede p:first-child { text-wrap: balance; }
+  .portfolio-page.portfolio-home .hero .lede p + p { text-wrap: pretty; }
   .portfolio-page.portfolio-home .hero-image { width: 100%; }
 }
-/* Give the longer introduction room to wrap without sizing the photo to changing browser bars. */
-@media screen and (max-width: 25rem) {
-  .portfolio-page.portfolio-home .hero .lede { line-height: 1.35; }
-}
-@media screen and (max-width: 24rem) {
-  .portfolio-page.portfolio-home .hero { --gutter: 1rem; --hero-pad: .375rem; }
-  .portfolio-page.portfolio-home .hero-image { width: 80vw; }
-}
 @media screen and (max-width: 22rem) {
-  .portfolio-page.portfolio-home .header-inner { --gutter: 1rem; }
-  .portfolio-page.portfolio-home .hero { --hero-pad: .25rem; }
-  .portfolio-page.portfolio-home .hero-message { gap: .25rem; }
-  .portfolio-page.portfolio-home .hero .hero-role { font-size: .875rem; letter-spacing: -.015em; }
-  .portfolio-page.portfolio-home .hero #hero-title { font-size: 1.875rem; line-height: 1; }
-  .portfolio-page.portfolio-home .hero #hero-title > span { padding-bottom: 0; }
-  .portfolio-page.portfolio-home .hero .lede { line-height: 1.25; }
+  .portfolio-page.portfolio-home .hero { --hero-pad: .75rem; --hero-gap: .75rem; }
+  .portfolio-page.portfolio-home .hero-message { gap: .625rem; }
+  .portfolio-page.portfolio-home .hero .hero-role { letter-spacing: -.015em; }
+  .portfolio-page.portfolio-home .hero #hero-title { letter-spacing: -.07em; column-gap: .18em; }
+  .portfolio-page.portfolio-home .hero .lede { line-height: 1.38; }
+  .portfolio-page.portfolio-home .hero-image { width: 80vw; }
 }
 /* Pair the introduction only if there is space for readable copy, the
    complete photograph and the actions. A rem-based container also responds
@@ -1382,10 +1385,8 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   margin: .25rem 0 0;
   min-width: 0;
 }
-@media screen and (max-width: 22rem), screen and (min-width: 32rem) and (max-height: 36rem) {
+@media screen and (min-width: 32rem) and (max-height: 36rem) {
   .portfolio-page.portfolio-home .hero .hero-project-actions { margin-top: 0; }
-}
-@media screen and (max-width: 31.999rem), screen and (max-height: 36rem) {
   .portfolio-page.portfolio-home .hero .lede p + p { margin-top: .25rem; }
 }
 .portfolio-page.portfolio-home .hero-project-actions .button {
@@ -1396,13 +1397,19 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
   padding: .5rem .85rem;
   gap: .5rem;
 }
-/* Fit both actions on one line on narrow phones, allowing them to wrap
-   naturally when visitors enlarge the text. */
-@media screen and (max-width: 22rem) {
+/* Keep both actions aligned with the introduction and let them wrap at larger text sizes. */
+@media screen and (max-width: 31.999rem) {
+  .portfolio-page.portfolio-home .hero .hero-project-actions { gap: .75rem; margin-top: .125rem; }
   .portfolio-page.portfolio-home .hero-project-actions .button {
+    flex: 1 1 auto;
+    justify-content: center;
     padding-inline: .5rem;
-    font-size: .9375rem;
   }
+  .portfolio-page.portfolio-home .hero .lede p + p { margin-top: .625rem; }
+}
+@media screen and (max-width: 22rem) {
+  .portfolio-page.portfolio-home .hero .hero-project-actions { gap: .5rem; }
+  .portfolio-page.portfolio-home .hero .lede p + p { margin-top: .5rem; }
 }
 .portfolio-page .selected-projects {
   --project-inset: calc(var(--gutter) / 2);
