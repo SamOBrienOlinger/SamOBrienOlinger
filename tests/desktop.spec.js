@@ -51,12 +51,16 @@ async function heroGeometry(page) {
     const gap = (a, b) => Math.max(a.left - b.right, b.left - a.right, a.top - b.bottom, b.top - a.bottom);
     return {
       heading: headingBox, lede: ledeBox, image: imageBox, identity: identityBox, actions,
-      viewportHeight: innerHeight,
+      viewportHeight: innerHeight, viewportWidth,
+      paragraphGap: box(lede.lastElementChild).top - box(lede.firstElementChild).bottom,
       readable: [...textElements, photograph].every(readable),
       contained: boxes.every(rect => rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1
         && rect.left >= -1 && rect.right <= viewportWidth + 1 && rect.width > 0 && rect.height > 0),
       separate: boxes.every((rect, index) => boxes.slice(index + 1).every(next => gap(rect, next) >= -1)),
       textFits,
+      wordsInRow: wordBoxes.length === 3 && wordBoxes.slice(1).every((rect, index) =>
+        Math.abs(rect.top - wordBoxes[0].top) < 1 && rect.left > wordBoxes[index].right),
+      wordsSeparate: wordBoxes.every((rect, index) => wordBoxes.slice(index + 1).every(next => gap(rect, next) >= -1)),
       wordsStacked: wordBoxes.length === 3 && wordBoxes.slice(1).every((rect, index) =>
         rect.top >= wordBoxes[index].bottom - 1),
       wordsIntact: Array.from(heading.children).every(word => {
@@ -74,10 +78,21 @@ async function heroGeometry(page) {
 }
 
 function expectReadableHero(metrics, phase, scale) {
-  for (const property of ['readable', 'contained', 'separate', 'textFits', 'uncropped', 'noOverflow', 'wordsStacked']) {
+  for (const property of ['readable', 'contained', 'separate', 'textFits', 'uncropped', 'noOverflow', 'wordsSeparate']) {
     expect(metrics[property], `${phase}: ${property}; ${JSON.stringify(metrics)}`).toBe(true);
   }
-  if (scale === 1) expect(metrics.wordsIntact, phase + ': one complete word per line').toBe(true);
+  if (scale === 1) expect(metrics.wordsIntact, phase + ': keep each word intact').toBe(true);
+  if (metrics.viewportWidth < 512) {
+    // At enlarged text sizes the words can wrap to preserve readability.
+    if (scale === 1) expect(metrics.wordsInRow, phase + ': one-line phone headline').toBe(true);
+    expect(metrics.heading.top - metrics.identity.bottom, phase + ': byline space').toBeGreaterThanOrEqual(9);
+    expect(metrics.lede.top - metrics.heading.bottom, phase + ': headline space').toBeGreaterThanOrEqual(9);
+    expect(metrics.paragraphGap, phase + ': paragraph space').toBeGreaterThanOrEqual(7);
+    expect(metrics.actions.top - metrics.lede.bottom, phase + ': action space').toBeGreaterThanOrEqual(11);
+    expect(metrics.image.top - metrics.actions.bottom, phase + ': photo space').toBeGreaterThanOrEqual(11);
+  } else {
+    expect(metrics.wordsStacked, phase + ': stacked headline on wider layouts').toBe(true);
+  }
   expect(metrics.paragraphFont, phase + ': paragraph remains readable without shrinking enlarged text').toBeGreaterThanOrEqual(15 * scale);
   expect(metrics.headingFont, phase + ': headline keeps its emphasis when text grows').toBeGreaterThanOrEqual(30 * scale);
 }
@@ -99,7 +114,7 @@ test.describe('headline, introduction and whale photograph', () => {
       await page.evaluate(async () => { await (window.portfolioFontReady || document.fonts.ready); });
       await expect.poll(() => page.locator('.hero-image img').evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true);
       await expect(page.locator('#hero-title > span')).toHaveText(['Creativity', 'with', 'Purpose']);
-      for (const [width, height] of [[320, 568], [375, 639], [375, 667], [393, 670], [390, 844], [568, 320], [812, 375],
+      for (const [width, height] of [[320, 568], [375, 639], [375, 667], [393, 670], [390, 844], [430, 932], [568, 320], [812, 375],
         [768, 900], [1024, 768], [1044, 904], [1120, 768], [1280, 650], [1366, 768], [1440, 900], [1758, 832]]) {
         await page.setViewportSize({ width, height });
         for (const scale of [1, 2]) {
