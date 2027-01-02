@@ -1244,6 +1244,10 @@ html[data-theme="dark"] .portfolio-page #people-panel > a:focus-visible { outlin
     min-height: 4rem;
     grid-template-rows: minmax(3rem, auto);
   }
+  /* Enlarged text needs a full row for each navigation label. */
+  .portfolio-page.portfolio-home .site-nav {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  }
   /* Align both touch targets in the first row and leave clear space around them. */
   .portfolio-page.portfolio-home .brand--wordmark { min-height: 2.75rem; }
   .portfolio-page.portfolio-home .hero {
